@@ -1,0 +1,287 @@
+"""Chat endpoints and streaming LLM responses.
+
+This module handles:
+1. Sending a user message, appending to SQLite before calling LLM (crash-resilient)
+2. Streaming token-by-token response via Server-Sent Events (SSE)
+3. Persisting the full assistant reply in SQLite once complete
+4. Listing and loading past sessions for the left sidebar
+5. Deleting sessions
+
+Imports from ../pdf-qa-pipeline/:
+- None yet for retrieval grounding. Per specification:
+  "Domain classification, embedding/vector store, knowledge graph, query router/retrieval
+   synthesis — none of this exists yet. Chat responses for now should be plain LLM calls with
+   NO retrieval/citation grounding — that gets wired in once those modules exist. Don't
+   simulate fake citations."
+"""
+
+import json
+import logging
+import uuid
+from typing import Any, AsyncGenerator, Optional
+import httpx
+from fastapi import APIRouter, HTTPException, status
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from chat_store import chat_store
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+
+class SendMessageRequest(BaseModel):
+    """Payload to send a message to a new or existing chat session."""
+    message: str = Field(..., min_length=1, description="User's prompt or question")
+    session_id: Optional[str] = Field(
+        default=None,
+        description="Session UUID. If omitted or empty, a new session is created.",
+    )
+
+
+class SessionTitleUpdate(BaseModel):
+    """Payload to rename a session."""
+    title: str = Field(..., min_length=1, description="New session title")
+
+
+def _truncate_title(text: str, max_chars: int = 40) -> str:
+    """Derives a concise session title from the first user message."""
+    cleaned = " ".join(text.strip().split())
+    if len(cleaned) <= max_chars:
+        return cleaned
+    return cleaned[:max_chars].rstrip() + "..."
+
+
+async def _stream_ollama(
+    base_url: str, model: str, messages: list[dict[str, str]]
+) -> AsyncGenerator[str, None]:
+    """Streams token chunks from local Ollama via /api/chat."""
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        async with client.stream(
+            "POST",
+            f"{base_url}/api/chat",
+            json={
+                "model": model,
+                "messages": [{"role": m["role"], "content": m["content"]} for m in messages],
+                "stream": True,
+            },
+        ) as resp:
+            if resp.status_code != 200:
+                err_text = await resp.aread()
+                raise HTTPException(
+                    status_code=resp.status_code,
+                    detail=f"Ollama streaming error: {err_text.decode('utf-8', errors='ignore')}",
+                )
+
+            async for line in resp.aiter_lines():
+                if not line:
+                    continue
+                try:
+                    payload = json.loads(line)
+                    chunk = payload.get("message", {}).get("content", "")
+                    if chunk:
+                        yield chunk
+                    if payload.get("done", False):
+                        break
+                except json.JSONDecodeError:
+                    continue
+
+
+async def _stream_openai_compatible(
+    base_url: str,
+    model: str,
+    api_key: Optional[str],
+    messages: list[dict[str, str]],
+    is_openrouter: bool = False,
+) -> AsyncGenerator[str, None]:
+    """Streams token chunks from OpenAI-compatible or OpenRouter API via /chat/completions."""
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    if is_openrouter:
+        headers["HTTP-Referer"] = "https://github.com/zongovita/pdf-qa-webapp"
+        headers["X-Title"] = "PDF QA Webapp"
+
+    endpoint = f"{base_url.rstrip('/')}/chat/completions"
+    payload = {
+        "model": model,
+        "messages": [{"role": m["role"], "content": m["content"]} for m in messages],
+        "stream": True,
+    }
+
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        async with client.stream("POST", endpoint, headers=headers, json=payload) as resp:
+            if resp.status_code != 200:
+                err_text = await resp.aread()
+                raise HTTPException(
+                    status_code=resp.status_code,
+                    detail=f"Remote LLM streaming error: {err_text.decode('utf-8', errors='ignore')}",
+                )
+
+            async for line in resp.aiter_lines():
+                if not line or not line.startswith("data: "):
+                    continue
+                data_str = line[len("data: "):].strip()
+                if data_str == "[DONE]":
+                    break
+                try:
+                    data = json.loads(data_str)
+                    choices = data.get("choices", [])
+                    if choices:
+                        delta = choices[0].get("delta", {})
+                        chunk = delta.get("content", "")
+                        if chunk:
+                            yield chunk
+                except json.JSONDecodeError:
+                    continue
+
+
+@router.post("/send")
+async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
+    """Sends a message, persists to SQLite BEFORE LLM invocation, and streams response.
+
+    Features:
+    - Session creation: If `session_id` is missing/new, creates session in SQLite.
+    - Pre-persistence: User message is stored in SQLite before making any network call,
+      preventing data loss if a timeout or crash occurs during LLM generation.
+    - Model selection: Dynamically reads active connection from SQLite (Ollama or remote).
+    - Streaming: Yields Server-Sent Events (SSE) chunks formatted as `data: {"type": ...}\n\n`.
+    - Post-persistence: Once generation completes, stores assistant message in SQLite.
+    """
+    user_prompt = req.message.strip()
+    if not user_prompt:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Message content cannot be empty.",
+        )
+
+    # 1. Resolve or create chat session
+    session_id = req.session_id
+    is_new_session = False
+
+    if not session_id:
+        session_id = str(uuid.uuid4())
+        initial_title = _truncate_title(user_prompt)
+        chat_store.create_session(title=initial_title, session_id=session_id)
+        is_new_session = True
+    else:
+        existing = chat_store.get_session(session_id)
+        if not existing:
+            initial_title = _truncate_title(user_prompt)
+            chat_store.create_session(title=initial_title, session_id=session_id)
+            is_new_session = True
+
+    # 2. PERSIST USER MESSAGE BEFORE CALLING LLM (Crash-resilience requirement)
+    chat_store.add_message(session_id=session_id, role="user", content=user_prompt)
+
+    # 3. Retrieve active LLM config dynamically from single source of truth
+    from routes.llm import get_current_active_llm
+    active_llm = await get_current_active_llm()
+    if not active_llm:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No active LLM connection configured. Please select an installed Ollama model or connect an API key in Settings.",
+        )
+
+    provider = active_llm["provider"].lower()
+    model = active_llm["model"]
+    base_url = active_llm.get("base_url") or "http://localhost:11434"
+    api_key = active_llm.get("api_key")
+
+    # 4. Fetch session history for context
+    session_data = chat_store.get_session(session_id)
+    history_messages = session_data["messages"] if session_data else []
+
+    # 5. Define streaming generator
+    async def event_generator() -> AsyncGenerator[str, None]:
+        # Send initial event with session metadata
+        yield f"data: {json.dumps({'type': 'session_info', 'session_id': session_id, 'is_new': is_new_session})}\n\n"
+
+        assistant_full_response = []
+
+        try:
+            if provider == "ollama":
+                token_stream = _stream_ollama(base_url, model, history_messages)
+            else:
+                is_openrouter = provider == "openrouter"
+                token_stream = _stream_openai_compatible(
+                    base_url=base_url,
+                    model=model,
+                    api_key=api_key,
+                    messages=history_messages,
+                    is_openrouter=is_openrouter,
+                )
+
+            async for token in token_stream:
+                assistant_full_response.append(token)
+                yield f"data: {json.dumps({'type': 'token', 'token': token})}\n\n"
+
+            # Generation completed -> Persist assistant message in SQLite
+            full_text = "".join(assistant_full_response)
+            saved_msg = chat_store.add_message(
+                session_id=session_id, role="assistant", content=full_text
+            )
+
+            # Signal completion to frontend
+            yield f"data: {json.dumps({'type': 'done', 'session_id': session_id, 'message_id': saved_msg['message_id']})}\n\n"
+
+        except Exception as e:
+            logger.exception("Error during LLM streaming: %s", e)
+            yield f"data: {json.dumps({'type': 'error', 'detail': str(e)})}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.get("/sessions")
+async def list_chat_sessions() -> dict[str, Any]:
+    """Returns list of past chat sessions for the sidebar, most recent first.
+
+    Guaranteed persistence across app restarts via SQLite.
+    """
+    sessions = chat_store.list_sessions()
+    return {"sessions": sessions}
+
+
+@router.get("/sessions/{session_id}")
+async def get_chat_session(session_id: str) -> dict[str, Any]:
+    """Retrieves full conversation history for a specific session."""
+    session = chat_store.get_session(session_id)
+    if not session:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Session with ID '{session_id}' not found.",
+        )
+    return {"session": session}
+
+
+@router.delete("/sessions/{session_id}")
+async def delete_chat_session(session_id: str) -> dict[str, Any]:
+    """Deletes a chat session and all its messages."""
+    deleted = chat_store.delete_session(session_id)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Session with ID '{session_id}' not found.",
+        )
+    return {"status": "deleted", "session_id": session_id}
+
+
+@router.patch("/sessions/{session_id}")
+async def rename_chat_session(session_id: str, req: SessionTitleUpdate) -> dict[str, Any]:
+    """Renames an existing chat session."""
+    updated = chat_store.update_session_title(session_id, req.title.strip())
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Session with ID '{session_id}' not found.",
+        )
+    return {"status": "updated", "session_id": session_id, "title": req.title.strip()}

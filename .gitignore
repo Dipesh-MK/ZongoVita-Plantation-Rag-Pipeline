@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+zongovita/
+pdf-qa-pipeline/zongovita/
+
+# SQLite & App Data
+*.db
+*.db-shm
+*.db-wal
+pdf-qa-webapp/backend/data/*.db*
+pdf-qa-webapp/backend/data/staging/*
+!pdf-qa-webapp/backend/data/staging/.gitkeep
+pdf-qa-webapp/backend/data/uploads/*
+!pdf-qa-webapp/backend/data/uploads/.gitkeep
+data/images/*
+!data/images/.gitkeep
+
+# Archives & Large Blobs
+*.zip
+*.tar.gz
+*.tgz
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

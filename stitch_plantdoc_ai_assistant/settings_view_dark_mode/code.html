@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-primary": "#94ccff", "secondary-fixed": "#cce5ff", "tertiary-container": "#5c647a", "on-primary-fixed": "#001d32", "outline": "#707881", "primary-container": "#0369a1", "surface-dim": "#cbdbf5", "inverse-on-surface": "#eaf1ff", "outline-variant": "#c0c7d1", "secondary-fixed-dim": "#93ccff", "surface-tint": "#006399", "on-primary": "#ffffff", "on-tertiary-fixed": "#131b2e", "error-container": "#ffdad6", "surface-bright": "#f8f9ff", "surface": "#f8f9ff", "tertiary-fixed-dim": "#bec6e0", "on-surface": "#0b1c30", "surface-variant": "#d3e4fe", "surface-container-highest": "#d3e4fe", "primary-fixed-dim": "#94ccff", "secondary-container": "#5bb8fe", "surface-container": "#e5eeff", "primary": "#00507d", "on-tertiary-fixed-variant": "#3f465c", "tertiary": "#444c62", "surface-container-low": "#eff4ff", "on-secondary-fixed-variant": "#004b73", "on-secondary-container": "#00476e", "secondary": "#006398", "inverse-surface": "#213145", "on-background": "#0b1c30", "on-tertiary": "#ffffff", "error": "#ba1a1a", "on-error": "#ffffff", "on-secondary-fixed": "#001d31", "surface-container-lowest": "#ffffff", "surface-container-high": "#dce9ff", "on-surface-variant": "#40474f", "on-tertiary-container": "#dae1fc", "on-error-container": "#93000a", "on-primary-container": "#cbe4ff", "primary-fixed": "#cde5ff", "background": "#f8f9ff", "on-secondary": "#ffffff", "tertiary-fixed": "#dae2fd", "on-primary-fixed-variant": "#004b74" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "space-lg": "1.25rem", "space-sm": "0.375rem", "gutter": "1rem", "margin": "1rem", "space-md": "0.75rem", "space-xl": "1.75rem", "gutter-compact": "0.5rem", "margin-expanded": "1.5rem", "space-xs": "0.25rem" }, fontFamily: { "headline-sm": ["Inter"], "code-md": ["JetBrains Mono"], "body-sm": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Inter"], "display-lg": ["Inter"], "code-sm": ["JetBrains Mono"], "headline-md": ["Inter"], "label-md": ["JetBrains Mono"], "body-md": ["Inter"], "label-sm": ["JetBrains Mono"], "display-lg-mobile": ["Inter"] }, fontSize: { "headline-sm": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }], "code-md": ["13px", { lineHeight: "18px", letterSpacing: "-0.01em", fontWeight: "500" }], "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }], "body-lg": ["15px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "400" }], "headline-lg": ["24px", { lineHeight: "32px", letterSpacing: "-0.015em", fontWeight: "600" }], "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }], "code-sm": ["11px", { lineHeight: "14px", letterSpacing: "0em", fontWeight: "500" }], "headline-md": ["20px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.03em", fontWeight: "600" }], "body-md": ["13px", { lineHeight: "18px", letterSpacing: "0em", fontWeight: "400" }], "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.05em", fontWeight: "600" }], "display-lg-mobile": ["26px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-[280px] bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col justify-between select-none"><div class="flex flex-col min-h-0"><div class="h-14 px-margin border-b border-outline-variant flex items-center justify-between bg-surface-container-low"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[18px]">precision_manufacturing</span></div><span class="font-headline-sm text-headline-sm text-primary tracking-tight">PlantDoc AI</span></div><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-DEFAULT bg-surface-variant text-on-surface-variant font-code-sm">v2.4-mfg</span></div><div class="p-space-md border-b border-outline-variant bg-surface-container-lowest"><button class="w-full flex items-center justify-between px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors text-left" type="button"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">add</span><span class="font-headline-sm text-headline-sm font-medium">New Chat</span></div><kbd class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-lowest/20 text-on-primary tracking-wider">Ctrl+N</kbd></button></div><div class="overflow-y-auto px-space-xs py-space-sm space-y-space-md"><div class="space-y-1"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Today</div><div class="space-y-0.5"><div class="group relative flex items-center justify-between px-space-md py-1.5 rounded-DEFAULT hover:bg-surface-container-low transition-colors cursor-pointer"><div class="flex items-center gap-space-sm min-w-0 pr-6"><span class="material-symbols-outlined text-outline text-[16px] shrink-0">chat_bubble_outline</span><div class="truncate"><p class="font-body-sm text-body-sm text-on-surface truncate">Hydraulic Pump HP-402 Manual</p><span class="font-code-sm text-code-sm text-outline">2h ago</span></div></div><button class="absolute right-2 opacity-0 group-hover:opacity-100 p-1 text-outline hover:text-error transition-all" title="Delete Chat"><span class="material-symbols-outlined text-[15px]">delete</span></button></div><div class="group relative flex items-center justify-between px-space-md py-1.5 rounded-DEFAULT hover:bg-surface-container-low transition-colors cursor-pointer"><div class="flex items-center gap-space-sm min-w-0 pr-6"><span class="material-symbols-outlined text-outline text-[16px] shrink-0">chat_bubble_outline</span><div class="truncate"><p class="font-body-sm text-body-sm text-on-surface truncate">Boiler B-12 Overheat Tripping</p><span class="font-code-sm text-code-sm text-outline">5h ago</span></div></div><button class="absolute right-2 opacity-0 group-hover:opacity-100 p-1 text-outline hover:text-error transition-all" title="Delete Chat"><span class="material-symbols-outlined text-[15px]">delete</span></button></div></div></div><div class="space-y-1"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Yesterday</div><div class="group relative flex items-center justify-between px-space-md py-1.5 rounded-DEFAULT hover:bg-surface-container-low transition-colors cursor-pointer"><div class="flex items-center gap-space-sm min-w-0 pr-6"><span class="material-symbols-outlined text-outline text-[16px] shrink-0">chat_bubble_outline</span><div class="truncate"><p class="font-body-sm text-body-sm text-on-surface truncate">Conveyor Belt C-3 Tension Specs</p><span class="font-code-sm text-code-sm text-outline">Yesterday</span></div></div><button class="absolute right-2 opacity-0 group-hover:opacity-100 p-1 text-outline hover:text-error transition-all" title="Delete Chat"><span class="material-symbols-outlined text-[15px]">delete</span></button></div></div><div class="space-y-1"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Previous 7 Days</div><div class="group relative flex items-center justify-between px-space-md py-1.5 rounded-DEFAULT hover:bg-surface-container-low transition-colors cursor-pointer"><div class="flex items-center gap-space-sm min-w-0 pr-6"><span class="material-symbols-outlined text-outline text-[16px] shrink-0">chat_bubble_outline</span><div class="truncate"><p class="font-body-sm text-body-sm text-on-surface truncate">Turbine Oil ISO VG 46 Replacements</p><span class="font-code-sm text-code-sm text-outline">3d ago</span></div></div><button class="absolute right-2 opacity-0 group-hover:opacity-100 p-1 text-outline hover:text-error transition-all" title="Delete Chat"><span class="material-symbols-outlined text-[15px]">delete</span></button></div></div></div></div><div class="border-t border-outline-variant bg-surface-container-lowest p-space-sm"><nav class="space-y-1" data-active-classes="bg-surface-container text-on-surface font-semibold"><a class="flex items-center justify-between px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="document-repository" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">description</span><span class="font-body-md text-body-md">Documents</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">14 PDFs</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2 rounded-DEFAULT transition-colors bg-surface-container text-on-surface font-semibold" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-body-md text-body-md">Settings</span></a><div class="flex items-center justify-between px-space-md py-2 rounded-DEFAULT opacity-50 cursor-not-allowed select-none text-on-surface-variant"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">rate_review</span><span class="font-body-md text-body-md">Review Queue</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container text-outline font-code-sm">Coming soon</span></div></nav><div class="mt-space-sm pt-space-xs border-t border-outline-variant/60 flex items-center justify-between px-space-md py-1"><span class="font-label-sm text-label-sm text-outline font-code-sm">APPEARANCE</span><div class="flex items-center bg-surface-container-low p-0.5 rounded-DEFAULT border border-outline-variant"><button class="p-1 rounded-DEFAULT bg-surface-container-lowest text-primary shadow-xs" type="button"><span class="material-symbols-outlined text-[15px]">light_mode</span></button><button class="p-1 rounded-DEFAULT text-outline hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[15px]">dark_mode</span></button></div></div></div></aside><div class="pl-[280px]"><header class="fixed top-0 left-[280px] right-0 h-14 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs group cursor-pointer"><h1 class="font-headline-sm text-headline-sm text-on-surface">Hydraulic Pump HP-402 Manual</h1><button class="p-1 text-outline group-hover:text-primary transition-colors" title="Rename diagnostic session" type="button"><span class="material-symbols-outlined text-[16px]">edit</span></button></div><div class="h-4 w-px bg-outline-variant"></div><div class="flex items-center gap-1.5 px-space-sm py-1 rounded-DEFAULT bg-surface-container-low border border-outline-variant"><span class="material-symbols-outlined text-outline text-[16px]">factory</span><span class="font-label-md text-label-md text-on-surface">Plant 4 - Press &amp; Stamping Unit</span><span class="material-symbols-outlined text-outline text-[14px]">arrow_drop_down</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-2 px-space-sm py-1 rounded-DEFAULT border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low transition-colors" data-path="system-settings" href="#"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span></span><span class="font-label-sm text-label-sm font-code-sm text-on-surface">qwen2.5vl-local</span><span class="material-symbols-outlined text-outline text-[14px]">tune</span></a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-14 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<div class="p-space-lg max-w-7xl mx-auto w-full space-y-space-lg">
+<!-- Top System Breadcrumb & Header Metadata Bar -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="space-y-1">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-outline">
+<span>PLANTDOC OS</span>
+<span>/</span>
+<span>DIAGNOSTIC RUNTIME</span>
+<span>/</span>
+<span class="text-primary font-semibold">CORE INFERENCE SETTINGS</span>
+</div>
+<div class="flex items-center gap-space-md">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">System Settings</h1>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">NODE: LOCAL-HOST-RTX4090</span>
+</div>
+</div>
+<!-- Tab Switcher Segmented Control -->
+<div class="flex items-center bg-surface-container-low p-1 rounded-DEFAULT">
+<button class="flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all" id="tab-btn-llm" onclick="switchSettingsTab('llm')" type="button">
+<span class="material-symbols-outlined text-[16px]">hub</span>
+<span>LLM Connection</span>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<button class="flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md text-outline hover:text-on-surface transition-all" id="tab-btn-appearance" onclick="switchSettingsTab('appearance')" type="button">
+<span class="material-symbols-outlined text-[16px]">palette</span>
+<span>Appearance</span>
+</button>
+</div>
+</div>
+<!-- TAB A: LLM CONNECTION PANE -->
+<div class="space-y-space-lg" id="tab-content-llm">
+<!-- Top Active Status Banner with Emerald Telemetry Accent -->
+<div class="relative overflow-hidden rounded-lg bg-surface-container-lowest shadow-sm p-space-md md:p-space-lg">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="space-y-1 pl-space-xs">
+<div class="flex items-center gap-2">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-primary-container"></span>
+</span>
+<span class="font-label-sm text-label-sm font-code-sm text-outline tracking-wider uppercase">ACTIVE INFERENCE ENGINE</span>
+<span class="font-code-sm text-code-sm px-1.5 py-0.5 rounded-DEFAULT bg-primary-fixed text-on-primary-fixed font-semibold">qwen2.5vl-local</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface">Industrial Multimodal Engine bound to Diagnostic Session #HP-402</p>
+</div>
+<!-- Micro-Telemetry HUD Strip -->
+<div class="flex items-center flex-wrap gap-space-md bg-surface-container-low px-space-md py-space-sm rounded-DEFAULT">
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-outline block">ROUNDTRIP LATENCY</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-sm text-headline-sm font-code-md text-on-surface">18</span>
+<span class="font-code-sm text-code-sm text-outline">ms</span>
+</div>
+</div>
+<div class="h-6 w-px bg-surface-container-highest"></div>
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-outline block">RUNTIME</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">terminal</span>
+<span class="font-code-md text-code-md text-on-surface">Ollama v0.5.4</span>
+</div>
+</div>
+<div class="h-6 w-px bg-surface-container-highest"></div>
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-outline block">VRAM RESERVATION</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-sm text-headline-sm font-code-md text-on-surface">21.4</span>
+<span class="font-code-sm text-code-sm text-outline">/ 24 GB</span>
+</div>
+</div>
+<div class="h-6 w-px bg-surface-container-highest"></div>
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-outline block">PRECISION</span>
+<span class="font-code-md text-code-md px-1.5 py-0.5 rounded-DEFAULT bg-surface-variant text-on-surface-variant">Q4_K_M</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Layout Grid: Local Models vs Remote API Configurations -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Section 1: Local Model Selector (Left Column 7/12) -->
+<div class="lg:col-span-7 space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">memory</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Local Models Detected</h2>
+</div>
+<button class="flex items-center gap-1.5 px-space-md py-1 rounded-DEFAULT bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shadow-xs font-label-md text-label-md" id="rescan-btn" onclick="triggerRescan()" type="button">
+<span class="material-symbols-outlined text-[16px] text-outline" id="rescan-icon">autorenew</span>
+<span>Rescan Local Ports</span>
+</button>
+</div>
+<!-- Cards Stack -->
+<div class="space-y-space-sm">
+<!-- Model 1 (Active) -->
+<div class="relative bg-surface-container-lowest rounded-DEFAULT p-space-md shadow-sm transition-all cursor-pointer">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="pt-0.5">
+<span class="material-symbols-outlined text-primary text-[20px]">radio_button_checked</span>
+</div>
+<div class="space-y-1 min-w-0">
+<div class="flex items-center flex-wrap gap-2">
+<span class="font-code-md text-code-md font-semibold text-on-surface truncate">qwen2.5vl-local</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-DEFAULT bg-secondary-container/20 text-on-secondary-fixed-variant font-code-sm">7B PARAMETERS</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-DEFAULT bg-primary text-on-primary font-code-sm font-semibold">ACTIVE</span>
+</div>
+<div class="flex items-center flex-wrap gap-x-space-md gap-y-1 text-outline font-body-sm text-body-sm">
+<span class="flex items-center gap-1 text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                        Reachable (18ms)
+                      </span>
+<span>Port :11434</span>
+<span class="font-code-sm text-code-sm">RAM: 5.2GB / VRAM: 7.8GB</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">High-fidelity vision encoder with schematic tabular parsing capabilities.</p>
+</div>
+</div>
+<div class="shrink-0 flex flex-col items-end gap-1">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">GPU #0</span>
+<span class="font-code-sm text-code-sm text-outline">v0.9.1</span>
+</div>
+</div>
+</div>
+<!-- Model 2 -->
+<div class="relative bg-surface-container-lowest rounded-DEFAULT p-space-md shadow-sm hover:bg-surface-container-low transition-all cursor-pointer">
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="pt-0.5">
+<span class="material-symbols-outlined text-outline text-[20px]">radio_button_unchecked</span>
+</div>
+<div class="space-y-1 min-w-0">
+<div class="flex items-center flex-wrap gap-2">
+<span class="font-code-md text-code-md font-semibold text-on-surface truncate">deepseek-r1:14b-plant-finetuned</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-DEFAULT bg-surface-container-high text-on-surface-variant font-code-sm">14B Q5_K_M</span>
+</div>
+<div class="flex items-center flex-wrap gap-x-space-md gap-y-1 text-outline font-body-sm text-body-sm">
+<span class="flex items-center gap-1 text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                        Reachable (32ms)
+                      </span>
+<span>Port :11434</span>
+<span class="font-code-sm text-code-sm">VRAM required: ~11.4GB</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Finetuned on mechanical failure logs, hydraulic schematics, and ISO standards.</p>
+</div>
+</div>
+<div class="shrink-0 flex flex-col items-end gap-1">
+<button class="px-space-sm py-1 rounded-DEFAULT bg-surface-container text-on-surface hover:bg-primary hover:text-on-primary font-label-sm text-label-sm transition-colors" type="button">
+                    Load Model
+                  </button>
+<span class="font-code-sm text-code-sm text-outline">v1.2.0</span>
+</div>
+</div>
+</div>
+<!-- Model 3 (Offline) -->
+<div class="relative bg-surface-container-low rounded-DEFAULT p-space-md opacity-85 cursor-not-allowed">
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md min-w-0">
+<div class="pt-0.5">
+<span class="material-symbols-outlined text-outline text-[20px]">radio_button_unchecked</span>
+</div>
+<div class="space-y-1 min-w-0">
+<div class="flex items-center flex-wrap gap-2">
+<span class="font-code-md text-code-md font-semibold text-on-surface truncate">llama3.2-vision:11b</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-DEFAULT bg-surface-container text-outline font-code-sm">11B RAW</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-DEFAULT bg-error-container text-on-error-container font-code-sm font-semibold">OFFLINE</span>
+</div>
+<div class="flex items-center flex-wrap gap-x-space-md gap-y-1 text-outline font-body-sm text-body-sm">
+<span class="flex items-center gap-1 text-error">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                        Model unloaded from memory
+                      </span>
+<span>Target: Port :11435</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Instance process not responding or swapped out to cold NVMe storage.</p>
+</div>
+</div>
+<div class="shrink-0 flex flex-col items-end gap-1">
+<button class="px-space-sm py-1 rounded-DEFAULT bg-surface-container-high text-on-surface hover:bg-surface-variant font-label-sm text-label-sm transition-colors" type="button">
+                    Initialize
+                  </button>
+<span class="font-code-sm text-code-sm text-outline">Cold Cache</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Hardware Utilization Overview Card -->
+<div class="bg-surface-container-lowest rounded-DEFAULT p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase font-code-sm">NVIDIA RTX 4090 DEDICATED TELEMETRY</span>
+<span class="font-label-sm text-label-sm font-code-sm text-primary">DRIVER 550.54.14</span>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between font-code-sm text-code-sm">
+<span class="text-on-surface-variant">VRAM ALLOCATION (21.4 GB / 24.0 GB)</span>
+<span class="text-on-surface font-semibold">89.1%</span>
+</div>
+<!-- Custom Visual Gauge Bar -->
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden flex">
+<div class="bg-primary h-full" style="width: 68%;"></div>
+<div class="bg-secondary-container h-full" style="width: 21.1%;"></div>
+<div class="bg-transparent h-full" style="width: 10.9%;"></div>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Core Temp: 58°C</span>
+<span>Power Draw: 242W / 450W</span>
+<span>PCIe 4.0 x16 @ 31.5 GB/s</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 2: Connect a Remote API (Right Column 5/12) -->
+<div class="lg:col-span-5 space-y-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">cloud_sync</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Connect a Remote API</h2>
+</div>
+<div class="bg-surface-container-lowest rounded-DEFAULT p-space-md shadow-sm space-y-space-md">
+<!-- Provider Selector -->
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface font-semibold">GATEWAY PROVIDER</label>
+<div class="relative">
+<select class="w-full h-10 px-space-md rounded-DEFAULT bg-surface-container-low text-on-surface font-code-md text-code-md appearance-none focus:outline-none focus:bg-surface-container cursor-pointer transition-colors">
+<option selected="" value="openrouter">OpenRouter (High-Availability Cloud)</option>
+<option value="openai">Direct OpenAI Compatible Endpoint</option>
+<option value="anthropic">Anthropic Claude Enterprise Gateway</option>
+<option value="azure">Azure AI Plant Foundry Instance</option>
+<option value="custom">Custom SGI Airgapped Gateway</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-space-md text-outline">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Masked API Key Input with Eye Toggle -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block font-label-md text-label-md text-on-surface font-semibold">API AUTHENTICATION KEY</label>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-primary">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+<span>AES-256 VAULT PROTECTED</span>
+</div>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-10 pl-space-md pr-10 rounded-DEFAULT bg-surface-container-low text-on-surface font-code-md text-code-md focus:outline-none focus:bg-surface-container transition-colors tracking-wider" id="api-key-input" type="password" value="sk-or-v1-98a44b1c20e44f809a76bc3881df391d17f8a7e4b9"/>
+<button class="absolute right-2 p-1 text-outline hover:text-on-surface transition-colors" onclick="togglePasswordVisibility()" title="Toggle key visibility" type="button">
+<span class="material-symbols-outlined text-[18px]" id="eye-icon">visibility</span>
+</button>
+</div>
+<span class="block font-body-sm text-body-sm text-outline">Key is retained in encrypted local workstation enclave only.</span>
+</div>
+<!-- Base URL Input -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block font-label-md text-label-md text-on-surface font-semibold">ENDPOINT BASE URL</label>
+<span class="font-label-sm text-label-sm text-outline font-code-sm">DEFAULT IN USE</span>
+</div>
+<input class="w-full h-10 px-space-md rounded-DEFAULT bg-surface-container-low text-on-surface font-code-md text-code-md focus:outline-none focus:bg-surface-container transition-colors" type="text" value="https://openrouter.ai/api/v1"/>
+</div>
+<!-- Connection Status Verification Card -->
+<div class="p-space-sm rounded-DEFAULT bg-surface-container-low space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase font-code-sm">ENDPOINT VERIFICATION STATUS</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-DEFAULT bg-surface-variant text-on-surface-variant font-code-sm">HTTP 200 OK</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold">Connection verified (142ms latency)</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant flex items-center justify-between">
+<span>Model routing pool: <span class="font-code-sm text-code-sm text-on-surface">qwen/qwen-2.5-vl-72b-instruct</span></span>
+<span class="text-primary font-code-sm">SSL TLS 1.3</span>
+</div>
+</div>
+<!-- Action Buttons Group -->
+<div class="pt-space-xs space-y-space-sm">
+<button class="w-full h-10 flex items-center justify-center gap-2 rounded-DEFAULT bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-headline-sm text-headline-sm" id="test-conn-btn" onclick="testConnection()" type="button">
+<span class="material-symbols-outlined text-[18px]" id="test-conn-icon">electrical_services</span>
+<span>Test Connection</span>
+</button>
+<button class="w-full h-11 flex items-center justify-center gap-2 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-container transition-all font-headline-sm text-headline-sm shadow-sm active:translate-y-[1px]" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save &amp; Set as Active Model</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB B: APPEARANCE PANE (HIDDEN BY DEFAULT) -->
+<div class="hidden space-y-space-lg" id="tab-content-appearance">
+<div class="max-w-3xl space-y-space-lg">
+<!-- Header Info -->
+<div class="space-y-1">
+<h2 class="font-headline-md text-headline-md text-on-surface">Workstation Display &amp; Ergonomics</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Calibrate color modes and high-contrast rendering for high-ambient lighting shopfloors or darkened control rooms.</p>
+</div>
+<!-- Three-Way Segmented Control -->
+<div class="bg-surface-container-lowest rounded-DEFAULT p-space-lg shadow-sm space-y-space-md">
+<label class="block font-label-md text-label-md text-on-surface font-semibold">THEME PROFILE PREFERENCE</label>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+<!-- Option 1: Light -->
+<div class="group relative p-space-md rounded-DEFAULT bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer space-y-space-sm" id="mode-card-light" onclick="selectAppearanceMode('light')">
+<div class="flex items-center justify-between">
+<div class="w-8 h-8 rounded-DEFAULT bg-surface-container-lowest flex items-center justify-center text-outline group-hover:text-on-surface transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[20px]">light_mode</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px] opacity-0" id="mode-check-light">check_circle</span>
+</div>
+<div class="space-y-0.5">
+<span class="block font-headline-sm text-headline-sm text-on-surface">Light Mode</span>
+<span class="block font-body-sm text-body-sm text-outline">High-ambient daylight inspection environments.</span>
+</div>
+</div>
+<!-- Option 2: Dark (Currently Selected) -->
+<div class="group relative p-space-md rounded-DEFAULT bg-surface-container-high transition-all cursor-pointer space-y-space-sm" id="mode-card-dark" onclick="selectAppearanceMode('dark')">
+<div class="flex items-center justify-between">
+<div class="w-8 h-8 rounded-DEFAULT bg-primary flex items-center justify-center text-on-primary shadow-xs">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[18px]" id="mode-check-dark">check_circle</span>
+</div>
+<div class="space-y-0.5">
+<span class="block font-headline-sm text-headline-sm text-on-surface">Dark Mode</span>
+<span class="block font-body-sm text-body-sm text-on-surface-variant font-medium">Reduced glare for 24/7 SCADA consoles.</span>
+</div>
+</div>
+<!-- Option 3: System -->
+<div class="group relative p-space-md rounded-DEFAULT bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer space-y-space-sm" id="mode-card-system" onclick="selectAppearanceMode('system')">
+<div class="flex items-center justify-between">
+<div class="w-8 h-8 rounded-DEFAULT bg-surface-container-lowest flex items-center justify-center text-outline group-hover:text-on-surface transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[20px]">desktop_windows</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px] opacity-0" id="mode-check-system">check_circle</span>
+</div>
+<div class="space-y-0.5">
+<span class="block font-headline-sm text-headline-sm text-on-surface">System Synchronized</span>
+<span class="block font-body-sm text-body-sm text-outline">Adopts OS level time-of-day configuration.</span>
+</div>
+</div>
+</div>
+<!-- Secondary Display Settings -->
+<div class="pt-space-md space-y-space-md">
+<div class="flex items-center justify-between p-space-md rounded-DEFAULT bg-surface-container-low">
+<div class="space-y-0.5 pr-space-md">
+<span class="block font-headline-sm text-headline-sm text-on-surface">High-Contrast CAD &amp; Schematic Outlining</span>
+<span class="block font-body-sm text-body-sm text-outline">Sharpens line weights in the PDF viewer panel for vector diagrams and wiring schematics.</span>
+</div>
+<div class="relative inline-block w-11 h-6 select-none shrink-0">
+<input checked="" class="sr-only peer" id="toggle-contrast" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-on-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary cursor-pointer" onclick="document.getElementById('toggle-contrast').click()"></div>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-md rounded-DEFAULT bg-surface-container-low">
+<div class="space-y-0.5 pr-space-md">
+<span class="block font-headline-sm text-headline-sm text-on-surface">Monospace Font For All Equipment Identifiers</span>
+<span class="block font-body-sm text-body-sm text-outline">Enforces strict JetBrains Mono rendering on all part serial numbers and citation tags.</span>
+</div>
+<div class="relative inline-block w-11 h-6 select-none shrink-0">
+<input checked="" class="sr-only peer" id="toggle-mono" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-on-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary cursor-pointer" onclick="document.getElementById('toggle-mono').click()"></div>
+</div>
+</div>
+</div>
+<div class="flex justify-end pt-space-sm">
+<button class="px-space-lg py-2 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-container transition-colors font-headline-sm text-headline-sm shadow-sm" type="button">
+              Apply Display Preferences
+            </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchSettingsTab(tabId) {
+    const btnLlm = document.getElementById('tab-btn-llm');
+    const btnAppearance = document.getElementById('tab-btn-appearance');
+    const paneLlm = document.getElementById('tab-content-llm');
+    const paneAppearance = document.getElementById('tab-content-appearance');
+
+    if (tabId === 'llm') {
+      paneLlm.classList.remove('hidden');
+      paneAppearance.classList.add('hidden');
+
+      btnLlm.className = 'flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all';
+      btnAppearance.className = 'flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md text-outline hover:text-on-surface transition-all';
+    } else {
+      paneLlm.classList.add('hidden');
+      paneAppearance.classList.remove('hidden');
+
+      btnAppearance.className = 'flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all';
+      btnLlm.className = 'flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md text-outline hover:text-on-surface transition-all';
+    }
+  }
+
+  function togglePasswordVisibility() {
+    const input = document.getElementById('api-key-input');
+    const icon = document.getElementById('eye-icon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.textContent = 'visibility_off';
+    } else {
+      input.type = 'password';
+      icon.textContent = 'visibility';
+    }
+  }
+
+  function triggerRescan() {
+    const icon = document.getElementById('rescan-icon');
+    icon.classList.add('animate-spin');
+    setTimeout(() => {
+      icon.classList.remove('animate-spin');
+    }, 1000);
+  }
+
+  function testConnection() {
+    const btn = document.getElementById('test-conn-btn');
+    const icon = document.getElementById('test-conn-icon');
+    const originalText = btn.innerHTML;
+    
+    btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span><span>Probing Gateway...</span>';
+    btn.disabled = true;
+    
+    setTimeout(() => {
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px] text-primary">done_all</span><span class="text-primary font-semibold">Ping OK: 138ms</span>';
+      btn.disabled = false;
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+      }, 2500);
+    }, 1200);
+  }
+
+  function selectAppearanceMode(mode) {
+    const modes = ['light', 'dark', 'system'];
+    modes.forEach(m => {
+      const card = document.getElementById('mode-card-' + m);
+      const check = document.getElementById('mode-check-' + m);
+      if (m === mode) {
+        card.className = 'group relative p-space-md rounded-DEFAULT bg-surface-container-high transition-all cursor-pointer space-y-space-sm';
+        check.className = 'material-symbols-outlined text-primary text-[18px]';
+      } else {
+        card.className = 'group relative p-space-md rounded-DEFAULT bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer space-y-space-sm';
+        check.className = 'material-symbols-outlined text-outline text-[18px] opacity-0';
+      }
+    });
+  }
+</script></main></div></body></html>

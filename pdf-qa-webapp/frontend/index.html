@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>PlantDoc AI - Industrial Diagnostic Assistant</title>
+  
+  <!-- Material Symbols & Typography -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS CDN & Design System Tokens from Stitch -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "inverse-primary": "#94ccff",
+            "secondary-fixed": "#cce5ff",
+            "tertiary-container": "#5c647a",
+            "on-primary-fixed": "#001d32",
+            "outline": "#707881",
+            "primary-container": "#0369a1",
+            "surface-dim": "#cbdbf5",
+            "inverse-on-surface": "#eaf1ff",
+            "outline-variant": "#c0c7d1",
+            "secondary-fixed-dim": "#93ccff",
+            "surface-tint": "#006399",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed": "#131b2e",
+            "error-container": "#ffdad6",
+            "surface-bright": "#f8f9ff",
+            "surface": "#f8f9ff",
+            "tertiary-fixed-dim": "#bec6e0",
+            "on-surface": "#0b1c30",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "primary-fixed-dim": "#94ccff",
+            "secondary-container": "#5bb8fe",
+            "surface-container": "#e5eeff",
+            "primary": "#00507d",
+            "on-tertiary-fixed-variant": "#3f465c",
+            "tertiary": "#444c62",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-fixed-variant": "#004b73",
+            "on-secondary-container": "#00476e",
+            "secondary": "#006398",
+            "inverse-surface": "#213145",
+            "on-background": "#0b1c30",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#001d31",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-surface-variant": "#40474f",
+            "on-tertiary-container": "#dae1fc",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#cbe4ff",
+            "primary-fixed": "#cde5ff",
+            "background": "#f8f9ff",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed": "#dae2fd",
+            "on-primary-fixed-variant": "#004b74"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          spacing: {
+            "space-lg": "1.25rem",
+            "space-sm": "0.375rem",
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.75rem",
+            "gutter-compact": "0.5rem",
+            "margin-expanded": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          fontFamily: {
+            "headline-sm": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "display-lg": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "display-lg-mobile": ["Inter"]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="css/styles.css" rel="stylesheet"/>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased overflow-x-hidden">
+
+  <!-- =========================================================================
+       LEFT SIDEBAR (Navigation, Session History, Theme Controls)
+       ========================================================================= -->
+  <aside class="fixed left-0 top-0 h-full w-[280px] bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col justify-between select-none">
+    <div class="flex flex-col min-h-0 flex-1">
+      <!-- Brand & Version Bar -->
+      <div class="h-14 px-margin border-b border-outline-variant flex items-center justify-between bg-surface-container-low shrink-0">
+        <div class="flex items-center gap-space-sm cursor-pointer" onclick="window.app?.switchView('chat')">
+          <div class="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">precision_manufacturing</span>
+          </div>
+          <span class="font-headline-sm text-headline-sm text-primary tracking-tight">PlantDoc AI</span>
+        </div>
+        <span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-DEFAULT bg-surface-variant text-on-surface-variant font-code-sm">v2.4-mfg</span>
+      </div>
+
+      <!-- + New Chat Button -->
+      <div class="p-space-md border-b border-outline-variant bg-surface-container-lowest shrink-0">
+        <button id="new-chat-btn" class="w-full flex items-center justify-between px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors text-left shadow-sm" type="button">
+          <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span class="font-headline-sm text-headline-sm font-medium">New Chat</span>
+          </div>
+          <kbd class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-lowest/20 text-on-primary tracking-wider font-code-sm">Ctrl+N</kbd>
+        </button>
+      </div>
+
+      <!-- Past Chat Sessions List (Dynamically populated from SQLite) -->
+      <div id="sessions-list" class="flex-1 overflow-y-auto px-space-xs py-space-sm space-y-1">
+        <!-- Rendered by chat.js -->
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Section -->
+    <div class="border-t border-outline-variant bg-surface-container-lowest p-space-sm shrink-0">
+      <nav class="space-y-1">
+        <a id="nav-chat" href="#" class="flex items-center gap-space-sm px-space-md py-2 rounded-DEFAULT bg-surface-container text-on-surface font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[18px]">chat</span>
+          <span class="font-body-md text-body-md">Diagnostic Chat</span>
+        </a>
+        <a id="nav-documents" href="#" class="flex items-center justify-between px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-[18px]">description</span>
+            <span class="font-body-md text-body-md">Documents</span>
+          </div>
+          <span id="sidebar-docs-count" class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">0 PDFs</span>
+        </a>
+        <a id="nav-settings" href="#" class="flex items-center gap-space-sm px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[18px]">settings</span>
+          <span class="font-body-md text-body-md">Settings</span>
+        </a>
+        <!-- Disabled Review Queue Stub (per spec) -->
+        <a id="nav-review-queue" href="#" class="flex items-center justify-between px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <div class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined text-[18px]">rate_review</span>
+            <span class="font-body-md text-body-md">Review Queue</span>
+          </div>
+          <span id="review-queue-count" class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">0</span>
+        </a>
+      </nav>
+
+      <!-- Appearance Switcher (Light / Dark Mode) -->
+      <div class="mt-space-sm pt-space-xs border-t border-outline-variant/60 flex items-center justify-between px-space-md py-1">
+        <span class="font-label-sm text-label-sm text-outline font-code-sm">APPEARANCE</span>
+        <div class="flex items-center bg-surface-container-low p-0.5 rounded-DEFAULT border border-outline-variant">
+          <button id="theme-light-btn" class="p-1 rounded-DEFAULT text-outline hover:text-on-surface" title="Switch to Light Theme" type="button">
+            <span class="material-symbols-outlined text-[15px]">light_mode</span>
+          </button>
+          <button id="theme-dark-btn" class="p-1 rounded-DEFAULT bg-surface-container-lowest text-primary shadow-xs" title="Switch to Dark Theme" type="button">
+            <span class="material-symbols-outlined text-[15px]">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       MAIN CONTENT SHELL
+       ========================================================================= -->
+  <div class="pl-[280px]">
+    <!-- Top Header Bar -->
+    <header class="fixed top-0 left-[280px] right-0 h-14 bg-surface-container-low border-b border-outline-variant z-40 flex items-center justify-between px-space-lg">
+      <div class="flex items-center gap-space-md min-w-0">
+        <div class="flex items-center gap-space-xs group cursor-pointer min-w-0">
+          <h1 id="session-title-header" class="font-headline-sm text-headline-sm text-on-surface truncate">
+            New Diagnostic Chat
+          </h1>
+          <button id="rename-session-btn" class="p-1 text-outline group-hover:text-primary transition-colors shrink-0" title="Rename Session" type="button">
+            <span class="material-symbols-outlined text-[16px]">edit</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-space-md shrink-0">
+        <!-- Active Model Badge -->
+        <a id="header-settings-btn" href="#" class="flex items-center gap-2 px-space-sm py-1 rounded-DEFAULT border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low transition-colors" title="View or change LLM settings">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span>
+          </span>
+          <span id="active-model-header-badge" class="font-label-sm text-label-sm font-code-sm text-on-surface">Loading...</span>
+          <span class="material-symbols-outlined text-outline text-[14px]">tune</span>
+        </a>
+        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 text-on-primary">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Viewport Area -->
+    <main class="relative pt-14 bg-surface min-h-screen">
+      
+      <!-- =====================================================================
+           VIEW 1: MAIN DIAGNOSTIC CHAT WORKBENCH
+           ===================================================================== -->
+      <div id="view-chat" class="flex flex-col w-full">
+        <div class="flex flex-col w-full p-space-md xl:p-space-lg max-w-6xl mx-auto">
+          
+          <!-- Dominant Chat Thread Column -->
+          <div class="flex flex-col flex-1 min-w-0 bg-inverse-surface rounded-xl shadow-xl overflow-hidden">
+            <!-- Sub-Bar Diagnostic Header -->
+            <div class="flex flex-wrap items-center justify-between px-space-lg py-space-sm bg-inverse-surface text-inverse-on-surface gap-space-md border-b border-outline-variant/30">
+              <div class="flex items-center gap-space-sm min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0 shadow-sm">
+                  <span class="material-symbols-outlined text-[18px]">chat</span>
+                </div>
+                <div class="min-w-0">
+                  <span class="font-headline-sm text-headline-sm text-surface-bright truncate tracking-tight">Diagnostic Chat</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-space-sm">
+                <div class="flex items-center gap-2 px-space-sm py-1 rounded-DEFAULT bg-surface-container-highest/20 text-surface-bright">
+                  <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-90"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary-container"></span>
+                  </span>
+                  <span class="font-label-sm text-label-sm font-code-sm tracking-wide">Live Engine</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scrollable Message Stream -->
+            <div id="messages-container" class="flex flex-col p-space-lg space-y-space-xl overflow-y-auto max-h-[calc(100vh-270px)] min-h-[460px]">
+              <!-- Dynamically populated by chat.js -->
+            </div>
+
+            <!-- Bottom Chat Input Bar -->
+            <div class="p-space-lg bg-inverse-surface space-y-2">
+              <div class="relative rounded-lg bg-surface-container-highest/15 p-space-sm focus-within:bg-surface-container-highest/25 transition-all shadow-inner">
+                <div class="flex items-end gap-space-sm">
+                  <button class="h-10 w-10 rounded-lg bg-surface-container-highest/30 hover:bg-surface-container-highest/50 text-surface-bright flex items-center justify-center shrink-0 transition-colors" title="Upload document" type="button" onclick="window.app?.switchView('documents')">
+                    <span class="material-symbols-outlined text-[20px]">upload_file</span>
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <textarea id="chat-input" class="w-full bg-transparent text-surface-bright placeholder-outline-variant font-body-md text-body-md resize-none outline-none focus:ring-0 leading-snug py-1 px-1" placeholder="Ask a question about an uploaded document..." rows="2"></textarea>
+                  </div>
+                  <button id="send-btn" class="h-10 px-space-md rounded-lg bg-primary-container hover:bg-secondary text-on-primary flex items-center justify-center gap-2 font-headline-sm text-headline-sm font-medium transition-colors shrink-0 shadow-md disabled:opacity-50" type="button">
+                    <span class="material-symbols-outlined text-[18px]">send</span>
+                    <span class="hidden sm:inline">Send</span>
+                  </button>
+                </div>
+                <div class="mt-2 pt-2 flex flex-wrap items-center justify-between text-outline-variant font-code-sm text-code-sm gap-2">
+                  <div class="flex items-center gap-space-sm">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-DEFAULT bg-secondary-container/20 text-secondary-fixed">
+                      <span class="material-symbols-outlined text-[13px]">library_books</span>
+                      <span id="ingested-count-badge">No manuals ingested yet</span>
+                    </span>
+                    <span class="hidden md:inline text-outline-variant">• Pre-persisted SQLite Storage</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span>Enter to send • Shift+Enter for newline</span>
+                    <span class="material-symbols-outlined text-[14px]">keyboard</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           VIEW 2: DOCUMENTS REPOSITORY & INGESTION
+           ===================================================================== -->
+      <div id="view-documents" class="hidden flex-col w-full text-on-surface">
+        <div class="p-space-lg space-y-space-lg max-w-[1440px] mx-auto w-full">
+          <!-- Top Action Bar -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/40">
+            <div class="flex flex-col gap-space-xs">
+              <div class="flex items-center gap-space-md">
+                <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Documents Repository</h2>
+                <span id="documents-count-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-code-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  0 Ingested
+                </span>
+              </div>
+              <p class="font-body-md text-body-md text-outline">
+                Central storage and OCR registry for technical manuals, plant P&IDs, and equipment datasheets.
+              </p>
+            </div>
+            <div class="flex items-center gap-space-sm shrink-0">
+              <button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container hover:bg-primary text-on-primary transition-all shadow-md active:translate-y-px" onclick="document.getElementById('upload-input').click()" type="button">
+                <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                <span class="font-headline-sm text-headline-sm font-medium">+ Upload Documents</span>
+              </button>
+              <input id="upload-input" accept=".pdf" class="hidden" type="file"/>
+            </div>
+          </div>
+
+          <!-- Drag & Drop Upload Zone & Ingestion Card -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+            <!-- Drag & Drop Area -->
+            <div id="upload-zone" class="lg:col-span-7 flex flex-col justify-center items-center p-space-xl rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer relative group text-center overflow-hidden border-2 border-dashed border-outline-variant">
+              <div class="w-14 h-14 rounded-xl bg-surface-container-high group-hover:bg-primary-container text-primary group-hover:text-on-primary flex items-center justify-center mb-space-md transition-colors shadow-sm">
+                <span class="material-symbols-outlined text-[32px]">cloud_upload</span>
+              </div>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">
+                Drag and drop equipment manuals or schematics here
+              </h3>
+              <p class="font-body-sm text-body-sm text-outline max-w-md mb-space-md">
+                Supports searchable & scanned PDF manuals. Automatically analyzed with Tier-1 hash dedup, Tier-2 fuzzy near-dup, layout regions, and sequential VLM captioning.
+              </p>
+              <div class="flex items-center gap-space-sm font-code-sm text-code-sm text-outline">
+                <span class="px-2 py-0.5 rounded-DEFAULT bg-surface-container text-on-surface-variant font-label-sm text-label-sm">PDF (v1.4 - 2.0)</span>
+                <span class="px-2 py-0.5 rounded-DEFAULT bg-surface-container text-on-surface-variant font-label-sm text-label-sm">LIVE SSE PROGRESS</span>
+                <span class="px-2 py-0.5 rounded-DEFAULT bg-surface-container text-on-surface-variant font-label-sm text-label-sm">VLM CAPTIONING</span>
+              </div>
+            </div>
+
+            <!-- Active Live Progress Card (Shown during SSE ingestion) -->
+            <div id="active-progress-card" class="hidden lg:col-span-5 bg-surface-container-lowest p-space-lg rounded-xl flex flex-col justify-between shadow-sm relative overflow-hidden border border-primary/40">
+              <div class="space-y-space-md">
+                <div class="flex items-start justify-between gap-space-sm">
+                  <div class="flex items-center gap-space-sm min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[20px]">document_scanner</span>
+                    </div>
+                    <div class="min-w-0">
+                      <p id="progress-filename" class="font-label-md text-label-md text-on-surface truncate">manual.pdf</p>
+                      <span class="font-code-sm text-code-sm text-outline">Ingestion In Progress</span>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-DEFAULT bg-surface-container text-primary font-label-sm text-label-sm shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+                    Processing
+                  </span>
+                </div>
+                <div class="space-y-space-xs">
+                  <div class="flex justify-between items-center font-code-sm text-code-sm">
+                    <span class="text-outline">Live Pipeline Stream</span>
+                    <span id="progress-pct" class="text-primary font-semibold">10%</span>
+                  </div>
+                  <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="h-full bg-primary-container rounded-full transition-all duration-300" style="width: 10%;"></div>
+                  </div>
+                  <p id="progress-message" class="font-code-sm text-code-sm text-outline pt-1 truncate">
+                    Analyzing document layout...
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documents Data Grid -->
+          <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden border border-outline-variant/40">
+            <div class="p-space-md bg-surface-container-low flex items-center justify-between">
+              <div class="font-headline-sm text-headline-sm text-on-surface">Ingested PDF Manuals</div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left font-body-sm text-body-sm">
+                <thead class="bg-surface-container-low/50 text-outline font-label-sm text-label-sm uppercase tracking-wider border-b border-outline-variant">
+                  <tr>
+                    <th class="py-space-sm px-space-lg">Document Name</th>
+                    <th class="py-space-sm px-space-md">Format / Type</th>
+                    <th class="py-space-sm px-space-md">Status</th>
+                    <th class="py-space-sm px-space-md text-right">Chunks</th>
+                    <th class="py-space-sm px-space-md">Ingested Date</th>
+                    <th class="py-space-sm px-space-lg text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="documents-table-body" class="divide-y divide-surface-container">
+                  <!-- Populated by documents.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- REVISION CANDIDATE MODAL (Exact Stitch Wireframe Match) -->
+        <div id="revision-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/60 backdrop-blur-sm">
+          <div class="bg-surface-container-lowest w-full max-w-3xl rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[921px] border border-outline-variant">
+            <div class="p-space-lg bg-surface-container-low flex items-start justify-between gap-space-md border-b border-outline-variant">
+              <div class="flex items-start gap-space-sm">
+                <div class="w-10 h-10 rounded-lg bg-surface-container text-tertiary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[24px]">difference</span>
+                </div>
+                <div>
+                  <h3 class="font-headline-md text-headline-md text-on-surface">Potential Document Revision Detected</h3>
+                  <p class="font-body-sm text-body-sm text-outline mt-0.5">
+                    High semantic & layout similarity identified between the newly ingested file and an active record.
+                  </p>
+                </div>
+              </div>
+              <button id="revision-modal-close-btn" class="p-1.5 text-outline hover:text-on-surface rounded-DEFAULT hover:bg-surface-container transition-colors" type="button">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            <div class="p-space-lg overflow-y-auto space-y-space-lg">
+              <div class="p-space-md rounded-lg bg-surface-container-high/60 flex items-center justify-between gap-space-md">
+                <div class="flex items-center gap-space-sm">
+                  <span id="revision-similarity-score" class="px-2 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-code-sm text-code-sm font-semibold">94% Match</span>
+                  <span class="font-body-sm text-body-sm text-on-surface">Near-duplicate content threshold satisfied.</span>
+                </div>
+                <span class="font-code-sm text-code-sm text-outline shrink-0">Algorithm: Multilingual-E5</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+                <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between border border-outline-variant/40">
+                  <div class="space-y-space-sm">
+                    <div class="flex items-center justify-between">
+                      <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Existing Repository Record</span>
+                      <span class="px-2 py-0.5 rounded-DEFAULT bg-surface-container text-outline font-code-sm text-code-sm">Active Reference</span>
+                    </div>
+                    <p id="revision-existing-name" class="font-headline-sm text-headline-sm text-on-surface break-all">
+                      Existing Document
+                    </p>
+                  </div>
+                </div>
+
+                <div class="p-space-md rounded-xl bg-surface-container-high flex flex-col justify-between border border-primary/40">
+                  <div class="space-y-space-sm">
+                    <div class="flex items-center justify-between">
+                      <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Incoming Document</span>
+                      <span class="px-2 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-code-sm text-code-sm">Candidate Revision</span>
+                    </div>
+                    <p id="revision-incoming-name" class="font-headline-sm text-headline-sm text-on-surface break-all">
+                      Incoming Document
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="p-space-lg bg-surface-container-low flex flex-col sm:flex-row items-center justify-end gap-space-sm border-t border-outline-variant">
+              <button id="revision-keep-both-btn" class="w-full sm:w-auto px-space-lg py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-headline-sm text-headline-sm" type="button">
+                This is a new document — keep both
+              </button>
+              <button id="revision-replace-btn" class="w-full sm:w-auto px-space-lg py-space-sm rounded-lg bg-primary-container hover:bg-primary text-on-primary transition-all font-headline-sm text-headline-sm shadow-sm active:translate-y-px" type="button">
+                This is a correction — replace
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOCUMENT VIEWER MODAL -->
+        <div id="document-viewer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/75 backdrop-blur-sm">
+          <div class="bg-surface-container-lowest w-full max-w-5xl h-[88vh] rounded-xl shadow-2xl overflow-hidden flex flex-col border border-outline-variant">
+            <!-- Header -->
+            <div class="p-space-md bg-surface-container-low flex items-center justify-between border-b border-outline-variant shrink-0">
+              <div class="flex items-center gap-space-sm min-w-0 pr-4">
+                <div class="w-8 h-8 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 id="doc-viewer-title" class="font-headline-sm text-headline-sm text-on-surface truncate">Document Viewer</h3>
+                  <span id="doc-viewer-meta" class="font-code-sm text-code-sm text-outline truncate block"></span>
+                </div>
+              </div>
+              <div class="flex items-center gap-space-sm shrink-0">
+                <a id="doc-viewer-newtab-btn" href="#" target="_blank" class="flex items-center gap-1.5 px-space-sm py-1 rounded-DEFAULT bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md border border-outline-variant">
+                  <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                  <span>Open Fullscreen</span>
+                </a>
+                <button id="doc-viewer-close-btn" class="p-1.5 text-outline hover:text-on-surface rounded-DEFAULT hover:bg-surface-container transition-colors" type="button">
+                  <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </div>
+            </div>
+            <!-- Body: PDF Embed -->
+            <div class="flex-1 w-full bg-surface-container-low min-h-0 relative">
+              <iframe id="doc-viewer-iframe" class="w-full h-full border-0" src="about:blank"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           VIEW 3: SYSTEM SETTINGS & LLM CONFIGURATION
+           ===================================================================== -->
+      <div id="view-settings" class="hidden flex-col w-full text-on-surface">
+        <div class="p-space-lg max-w-7xl mx-auto w-full space-y-space-lg">
+          <!-- Top Breadcrumb & Title -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+            <div class="space-y-1">
+              <div class="flex items-center gap-space-xs font-label-sm text-label-sm text-outline">
+                <span>PLANTDOC OS</span>
+                <span>/</span>
+                <span class="text-primary font-semibold">CORE INFERENCE SETTINGS</span>
+              </div>
+              <div class="flex items-center gap-space-md">
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">System Settings</h1>
+                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">NODE: LOCALHOST</span>
+              </div>
+            </div>
+            <!-- Segmented Control Tabs -->
+            <div class="flex items-center bg-surface-container-low p-1 rounded-DEFAULT border border-outline-variant">
+              <button id="tab-btn-llm" class="flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all" type="button">
+                <span class="material-symbols-outlined text-[16px]">hub</span>
+                <span>LLM Connection</span>
+              </button>
+              <button id="tab-btn-appearance" class="flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md text-outline hover:text-on-surface transition-all" type="button">
+                <span class="material-symbols-outlined text-[16px]">palette</span>
+                <span>Appearance</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab A: LLM Connection Pane -->
+          <div id="tab-content-llm" class="space-y-space-lg">
+            <!-- Active Model Banner -->
+            <div class="relative overflow-hidden rounded-lg bg-surface-container-lowest shadow-sm p-space-md md:p-space-lg border border-outline-variant">
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container"></div>
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+                <div class="space-y-1 pl-space-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="relative flex h-3 w-3">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-primary-container"></span>
+                    </span>
+                    <span class="font-label-sm text-label-sm font-code-sm text-outline tracking-wider uppercase">ACTIVE INFERENCE ENGINE</span>
+                    <span id="active-model-banner-name" class="font-code-sm text-code-sm px-1.5 py-0.5 rounded-DEFAULT bg-primary-fixed text-on-primary-fixed font-semibold">Loading...</span>
+                  </div>
+                  <p class="font-body-md text-body-md text-on-surface">Industrial Multimodal Engine bound to Diagnostic Assistant</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Two-column: Local Ollama vs Remote API -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+              <!-- Left: Local Ollama Models -->
+              <div class="lg:col-span-7 space-y-space-md">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-space-sm">
+                    <span class="material-symbols-outlined text-[20px] text-primary">memory</span>
+                    <h2 class="font-headline-sm text-headline-sm text-on-surface">Local Models Detected</h2>
+                  </div>
+                  <button id="rescan-btn" class="flex items-center gap-1.5 px-space-md py-1 rounded-DEFAULT bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shadow-xs font-label-md text-label-md border border-outline-variant" type="button">
+                    <span id="rescan-icon" class="material-symbols-outlined text-[16px] text-outline">autorenew</span>
+                    <span>Rescan Local Ports</span>
+                  </button>
+                </div>
+                <div id="local-models-list" class="space-y-space-sm">
+                  <!-- Rendered by settings.js -->
+                </div>
+              </div>
+
+              <!-- Right: Remote API Connection Form -->
+              <div class="lg:col-span-5 space-y-space-md">
+                <div class="flex items-center gap-space-sm">
+                  <span class="material-symbols-outlined text-[20px] text-primary">cloud_sync</span>
+                  <h2 class="font-headline-sm text-headline-sm text-on-surface">Connect a Remote API</h2>
+                </div>
+                <div class="bg-surface-container-lowest rounded-DEFAULT p-space-md shadow-sm space-y-space-md border border-outline-variant">
+                  <div class="space-y-1.5">
+                    <label class="block font-label-md text-label-md text-on-surface font-semibold">GATEWAY PROVIDER</label>
+                    <select id="gateway-provider-select" class="w-full h-10 px-space-md rounded-DEFAULT bg-surface-container-low text-on-surface font-code-md text-code-md focus:outline-none focus:bg-surface-container cursor-pointer transition-colors border border-outline-variant">
+                      <option value="openrouter" selected>OpenRouter (High-Availability Cloud)</option>
+                      <option value="openai-compatible">Custom OpenAI Compatible Endpoint</option>
+                    </select>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block font-label-md text-label-md text-on-surface font-semibold">API AUTHENTICATION KEY</label>
+                    <div class="relative flex items-center">
+                      <input id="api-key-input" class="w-full h-10 pl-space-md pr-10 rounded-DEFAULT bg-surface-container-low text-on-surface font-code-md text-code-md focus:outline-none focus:bg-surface-container transition-colors tracking-wider border border-outline-variant" placeholder="sk-..." type="password"/>
+                      <button id="toggle-eye-btn" class="absolute right-2 p-1 text-outline hover:text-on-surface transition-colors" type="button">
+                        <span id="eye-icon" class="material-symbols-outlined text-[18px]">visibility</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block font-label-md text-label-md text-on-surface font-semibold">ENDPOINT BASE URL</label>
+                    <input id="base-url-input" class="w-full h-10 px-space-md rounded-DEFAULT bg-surface-container-low text-on-surface font-code-md text-code-md focus:outline-none focus:bg-surface-container transition-colors border border-outline-variant" type="text" value="https://openrouter.ai/api/v1"/>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="block font-label-md text-label-md text-on-surface font-semibold">TARGET MODEL NAME</label>
+                    <input id="remote-model-input" class="w-full h-10 px-space-md rounded-DEFAULT bg-surface-container-low text-on-surface font-code-md text-code-md focus:outline-none focus:bg-surface-container transition-colors border border-outline-variant" type="text" value="qwen/qwen-2.5-vl-72b-instruct"/>
+                  </div>
+
+                  <div id="verification-status-card" class="hidden p-space-sm rounded-DEFAULT bg-surface-container-low space-y-space-xs border border-outline-variant">
+                    <span class="font-label-sm text-label-sm text-outline uppercase font-code-sm">VERIFICATION STATUS</span>
+                    <p id="verification-status-text" class="font-code-sm text-code-sm text-on-surface">Validating...</p>
+                  </div>
+
+                  <div class="pt-space-xs space-y-space-sm">
+                    <button id="test-conn-btn" class="w-full h-10 flex items-center justify-center gap-2 rounded-DEFAULT bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-headline-sm text-headline-sm border border-outline-variant" type="button">
+                      <span class="material-symbols-outlined text-[18px]">electrical_services</span>
+                      <span>Test Connection</span>
+                    </button>
+                    <button id="save-remote-btn" class="w-full h-11 flex items-center justify-center gap-2 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-container transition-all font-headline-sm text-headline-sm shadow-sm active:translate-y-[1px]" type="button">
+                      <span class="material-symbols-outlined text-[18px]">save</span>
+                      <span>Save & Set as Active Model</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Repository & Storage Management Card -->
+            <div class="rounded-lg bg-surface-container-lowest p-space-md md:p-space-lg border border-outline-variant shadow-sm space-y-space-md">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-space-sm">
+                  <span class="material-symbols-outlined text-[22px] text-error">delete_sweep</span>
+                  <h3 class="font-headline-sm text-headline-sm text-on-surface">Document Repository Storage</h3>
+                </div>
+                <span class="font-code-sm text-code-sm text-error px-2 py-0.5 rounded-DEFAULT bg-error/10 uppercase font-semibold">Danger Zone</span>
+              </div>
+              <p class="font-body-md text-body-md text-outline">
+                Permanently clears all ingested PDF manuals, layout extractions, and chunk records from local SQLite storage. This resets the OCR and deduplication cache.
+              </p>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pt-space-xs border-t border-outline-variant/40">
+                <span class="font-code-sm text-code-sm text-outline">Action will remove all stored documents, chunks, and files</span>
+                <button id="clear-docs-btn" class="px-space-md py-2 rounded-DEFAULT bg-error text-on-error hover:bg-error/90 font-headline-sm text-headline-sm flex items-center justify-center gap-2 transition-all shadow-sm active:translate-y-px" type="button">
+                  <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+                  <span>Clear All Documents & Chunks</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab B: Appearance Pane -->
+          <div id="tab-content-appearance" class="hidden space-y-space-lg">
+            <div class="max-w-2xl bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant space-y-space-md">
+              <h3 class="font-headline-md text-headline-md text-on-surface">Theme Preferences</h3>
+              <p class="font-body-md text-body-md text-outline">
+                Choose between Technical Dark Mode (for low-light control rooms) or High-Contrast Light Mode (for brightly lit industrial workshops).
+              </p>
+              <div class="grid grid-cols-2 gap-space-md pt-2">
+                <button onclick="window.app?.setTheme('dark')" class="p-space-md rounded-xl bg-inverse-surface border-2 border-primary text-surface-bright flex flex-col items-center gap-2 hover:opacity-90">
+                  <span class="material-symbols-outlined text-[28px] text-secondary-container">dark_mode</span>
+                  <span class="font-headline-sm text-headline-sm">Precision Slate Dark</span>
+                </button>
+                <button onclick="window.app?.setTheme('light')" class="p-space-md rounded-xl bg-surface-container-low border-2 border-outline-variant text-on-surface flex flex-col items-center gap-2 hover:opacity-90">
+                  <span class="material-symbols-outlined text-[28px] text-primary">light_mode</span>
+                  <span class="font-headline-sm text-headline-sm">Industrial Slate Light</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           VIEW 4: HUMAN-IN-THE-LOOP OCR REVIEW QUEUE
+           ===================================================================== -->
+      <div id="view-review-queue" class="hidden flex-col w-full text-on-surface">
+        <div class="p-space-lg space-y-space-lg max-w-[1440px] mx-auto w-full">
+          <!-- Top Stats Bar -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/40">
+            <div class="flex flex-col gap-space-xs">
+              <div class="flex items-center gap-space-md">
+                <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Review Queue</h2>
+                <span id="review-total-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-code-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  0 Pending
+                </span>
+              </div>
+              <p class="font-body-md text-body-md text-outline">
+                Review and verify extracted chunks before they are used for retrieval. Approve, reject, edit content, or re-classify block types.
+              </p>
+            </div>
+            <!-- Stats Chips -->
+            <div class="flex items-center gap-space-sm shrink-0 flex-wrap">
+              <span class="review-stat-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant/40 font-code-sm text-code-sm">
+                <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                <span id="stat-pending">0</span> Pending
+              </span>
+              <span class="review-stat-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant/40 font-code-sm text-code-sm">
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                <span id="stat-unverified">0</span> Unverified
+              </span>
+              <span class="review-stat-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant/40 font-code-sm text-code-sm">
+                <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                <span id="stat-verified">0</span> Verified
+              </span>
+              <span class="review-stat-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant/40 font-code-sm text-code-sm">
+                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                <span id="stat-rejected">0</span> Rejected
+              </span>
+            </div>
+          </div>
+
+          <!-- Document List / Chunk Review Area -->
+          <div id="review-queue-content" class="space-y-space-lg">
+            <!-- Populated by review-queue.js -->
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Boot Script -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

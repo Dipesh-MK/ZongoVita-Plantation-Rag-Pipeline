@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-primary": "#94ccff", "secondary-fixed": "#cce5ff", "tertiary-container": "#5c647a", "on-primary-fixed": "#001d32", "outline": "#707881", "primary-container": "#0369a1", "surface-dim": "#cbdbf5", "inverse-on-surface": "#eaf1ff", "outline-variant": "#c0c7d1", "secondary-fixed-dim": "#93ccff", "surface-tint": "#006399", "on-primary": "#ffffff", "on-tertiary-fixed": "#131b2e", "error-container": "#ffdad6", "surface-bright": "#f8f9ff", "surface": "#f8f9ff", "tertiary-fixed-dim": "#bec6e0", "on-surface": "#0b1c30", "surface-variant": "#d3e4fe", "surface-container-highest": "#d3e4fe", "primary-fixed-dim": "#94ccff", "secondary-container": "#5bb8fe", "surface-container": "#e5eeff", "primary": "#00507d", "on-tertiary-fixed-variant": "#3f465c", "tertiary": "#444c62", "surface-container-low": "#eff4ff", "on-secondary-fixed-variant": "#004b73", "on-secondary-container": "#00476e", "secondary": "#006398", "inverse-surface": "#213145", "on-background": "#0b1c30", "on-tertiary": "#ffffff", "error": "#ba1a1a", "on-error": "#ffffff", "on-secondary-fixed": "#001d31", "surface-container-lowest": "#ffffff", "surface-container-high": "#dce9ff", "on-surface-variant": "#40474f", "on-tertiary-container": "#dae1fc", "on-error-container": "#93000a", "on-primary-container": "#cbe4ff", "primary-fixed": "#cde5ff", "background": "#f8f9ff", "on-secondary": "#ffffff", "tertiary-fixed": "#dae2fd", "on-primary-fixed-variant": "#004b74" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "space-lg": "1.25rem", "space-sm": "0.375rem", "gutter": "1rem", "margin": "1rem", "space-md": "0.75rem", "space-xl": "1.75rem", "gutter-compact": "0.5rem", "margin-expanded": "1.5rem", "space-xs": "0.25rem" }, fontFamily: { "headline-sm": ["Inter"], "code-md": ["JetBrains Mono"], "body-sm": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Inter"], "display-lg": ["Inter"], "code-sm": ["JetBrains Mono"], "headline-md": ["Inter"], "label-md": ["JetBrains Mono"], "body-md": ["Inter"], "label-sm": ["JetBrains Mono"], "display-lg-mobile": ["Inter"] }, fontSize: { "headline-sm": ["16px", { lineHeight: "24px", letterSpacing: "0em", fontWeight: "600" }], "code-md": ["13px", { lineHeight: "18px", letterSpacing: "-0.01em", fontWeight: "500" }], "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }], "body-lg": ["15px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "400" }], "headline-lg": ["24px", { lineHeight: "32px", letterSpacing: "-0.015em", fontWeight: "600" }], "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }], "code-sm": ["11px", { lineHeight: "14px", letterSpacing: "0em", fontWeight: "500" }], "headline-md": ["20px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.03em", fontWeight: "600" }], "body-md": ["13px", { lineHeight: "18px", letterSpacing: "0em", fontWeight: "400" }], "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.05em", fontWeight: "600" }], "display-lg-mobile": ["26px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-[280px] bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col justify-between select-none"><div class="flex flex-col min-h-0"><div class="h-14 px-margin border-b border-outline-variant flex items-center justify-between bg-surface-container-low"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[18px]">precision_manufacturing</span></div><span class="font-headline-sm text-headline-sm text-primary tracking-tight">PlantDoc AI</span></div><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-DEFAULT bg-surface-variant text-on-surface-variant font-code-sm">v2.4-mfg</span></div><div class="p-space-md border-b border-outline-variant bg-surface-container-lowest"><button class="w-full flex items-center justify-between px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors text-left" type="button"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">add</span><span class="font-headline-sm text-headline-sm font-medium">New Chat</span></div><kbd class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-lowest/20 text-on-primary tracking-wider">Ctrl+N</kbd></button></div><div class="overflow-y-auto px-space-xs py-space-sm space-y-space-md"><div class="space-y-1"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Today</div><div class="space-y-0.5"><div class="group relative flex items-center justify-between px-space-md py-1.5 rounded-DEFAULT hover:bg-surface-container-low transition-colors cursor-pointer"><div class="flex items-center gap-space-sm min-w-0 pr-6"><span class="material-symbols-outlined text-outline text-[16px] shrink-0">chat_bubble_outline</span><div class="truncate"><p class="font-body-sm text-body-sm text-on-surface truncate">Hydraulic Pump HP-402 Manual</p><span class="font-code-sm text-code-sm text-outline">2h ago</span></div></div><button class="absolute right-2 opacity-0 group-hover:opacity-100 p-1 text-outline hover:text-error transition-all" title="Delete Chat"><span class="material-symbols-outlined text-[15px]">delete</span></button></div><div class="group relative flex items-center justify-between px-space-md py-1.5 rounded-DEFAULT hover:bg-surface-container-low transition-colors cursor-pointer"><div class="flex items-center gap-space-sm min-w-0 pr-6"><span class="material-symbols-outlined text-outline text-[16px] shrink-0">chat_bubble_outline</span><div class="truncate"><p class="font-body-sm text-body-sm text-on-surface truncate">Boiler B-12 Overheat Tripping</p><span class="font-code-sm text-code-sm text-outline">5h ago</span></div></div><button class="absolute right-2 opacity-0 group-hover:opacity-100 p-1 text-outline hover:text-error transition-all" title="Delete Chat"><span class="material-symbols-outlined text-[15px]">delete</span></button></div></div></div><div class="space-y-1"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Yesterday</div><div class="group relative flex items-center justify-between px-space-md py-1.5 rounded-DEFAULT hover:bg-surface-container-low transition-colors cursor-pointer"><div class="flex items-center gap-space-sm min-w-0 pr-6"><span class="material-symbols-outlined text-outline text-[16px] shrink-0">chat_bubble_outline</span><div class="truncate"><p class="font-body-sm text-body-sm text-on-surface truncate">Conveyor Belt C-3 Tension Specs</p><span class="font-code-sm text-code-sm text-outline">Yesterday</span></div></div><button class="absolute right-2 opacity-0 group-hover:opacity-100 p-1 text-outline hover:text-error transition-all" title="Delete Chat"><span class="material-symbols-outlined text-[15px]">delete</span></button></div></div><div class="space-y-1"><div class="px-space-md py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Previous 7 Days</div><div class="group relative flex items-center justify-between px-space-md py-1.5 rounded-DEFAULT hover:bg-surface-container-low transition-colors cursor-pointer"><div class="flex items-center gap-space-sm min-w-0 pr-6"><span class="material-symbols-outlined text-outline text-[16px] shrink-0">chat_bubble_outline</span><div class="truncate"><p class="font-body-sm text-body-sm text-on-surface truncate">Turbine Oil ISO VG 46 Replacements</p><span class="font-code-sm text-code-sm text-outline">3d ago</span></div></div><button class="absolute right-2 opacity-0 group-hover:opacity-100 p-1 text-outline hover:text-error transition-all" title="Delete Chat"><span class="material-symbols-outlined text-[15px]">delete</span></button></div></div></div></div><div class="border-t border-outline-variant bg-surface-container-lowest p-space-sm"><nav class="space-y-1" data-active-classes="bg-surface-container text-on-surface font-semibold"><a class="flex items-center justify-between px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="document-repository" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">description</span><span class="font-body-md text-body-md">Documents</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">14 PDFs</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-body-md text-body-md">Settings</span></a><div class="flex items-center justify-between px-space-md py-2 rounded-DEFAULT opacity-50 cursor-not-allowed select-none text-on-surface-variant"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">rate_review</span><span class="font-body-md text-body-md">Review Queue</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container text-outline font-code-sm">Coming soon</span></div></nav><div class="mt-space-sm pt-space-xs border-t border-outline-variant/60 flex items-center justify-between px-space-md py-1"><span class="font-label-sm text-label-sm text-outline font-code-sm">APPEARANCE</span><div class="flex items-center bg-surface-container-low p-0.5 rounded-DEFAULT border border-outline-variant"><button class="p-1 rounded-DEFAULT bg-surface-container-lowest text-primary shadow-xs" type="button"><span class="material-symbols-outlined text-[15px]">light_mode</span></button><button class="p-1 rounded-DEFAULT text-outline hover:text-on-surface" type="button"><span class="material-symbols-outlined text-[15px]">dark_mode</span></button></div></div></div></aside><div class="pl-[280px]"><header class="fixed top-0 left-[280px] right-0 h-14 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs group cursor-pointer"><h1 class="font-headline-sm text-headline-sm text-on-surface">Hydraulic Pump HP-402 Manual</h1><button class="p-1 text-outline group-hover:text-primary transition-colors" title="Rename diagnostic session" type="button"><span class="material-symbols-outlined text-[16px]">edit</span></button></div><div class="h-4 w-px bg-outline-variant"></div><div class="flex items-center gap-1.5 px-space-sm py-1 rounded-DEFAULT bg-surface-container-low border border-outline-variant"><span class="material-symbols-outlined text-outline text-[16px]">factory</span><span class="font-label-md text-label-md text-on-surface">Plant 4 - Press &amp; Stamping Unit</span><span class="material-symbols-outlined text-outline text-[14px]">arrow_drop_down</span></div></div><div class="flex items-center gap-space-md"><a class="flex items-center gap-2 px-space-sm py-1 rounded-DEFAULT border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low transition-colors" data-path="system-settings" href="#"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span></span><span class="font-label-sm text-label-sm font-code-sm text-on-surface">qwen2.5vl-local</span><span class="material-symbols-outlined text-outline text-[14px]">tune</span></a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-14 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive Diagnostic Workbench Layout -->
+<div class="flex flex-col lg:flex-row w-full min-h-[calc(100vh-3.5rem)]">
+<!-- Left Split Column: Real-time Schematic & Citation Inspector Context -->
+<aside class="hidden xl:flex flex-col w-[380px] shrink-0 bg-surface-container-low p-space-md gap-space-md">
+<!-- Equipment Telemetry Strip -->
+<div class="bg-surface-container-lowest p-space-md rounded-lg shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">precision_manufacturing</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Unit Telemetry (Live)</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-variant text-primary font-code-sm uppercase">BUS: MODBUS-TCP</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-xs">
+<div class="bg-surface-container-low p-space-xs rounded-DEFAULT">
+<p class="font-code-sm text-code-sm text-outline">LINE PRESSURE</p>
+<p class="font-code-md text-code-md text-error font-semibold flex items-center gap-1">
+              243.8 bar
+              <span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+</p>
+</div>
+<div class="bg-surface-container-low p-space-xs rounded-DEFAULT">
+<p class="font-code-sm text-code-sm text-outline">RELIEF VALVE (RV-101)</p>
+<p class="font-code-md text-code-md text-on-surface font-semibold">225.0 bar</p>
+</div>
+<div class="bg-surface-container-low p-space-xs rounded-DEFAULT">
+<p class="font-code-sm text-code-sm text-outline">TEMP (RESERVOIR)</p>
+<p class="font-code-md text-code-md text-on-surface font-semibold">58.4 °C</p>
+</div>
+<div class="bg-surface-container-low p-space-xs rounded-DEFAULT">
+<p class="font-code-sm text-code-sm text-outline">SPOOL DELAY</p>
+<p class="font-code-md text-code-md text-error font-semibold">+84 ms</p>
+</div>
+</div>
+<!-- Inline Telemetry Sparkline SVG -->
+<div class="mt-space-xs pt-space-xs">
+<div class="flex justify-between items-center mb-1">
+<span class="font-code-sm text-code-sm text-outline">Transient Spikes (Last 120s)</span>
+<span class="font-label-sm text-label-sm text-error bg-error-container text-on-error-container px-1 rounded-DEFAULT">THRESHOLD EXCEEDED</span>
+</div>
+<svg class="w-full h-12 text-primary" fill="none" viewbox="0 0 280 48">
+<path d="M0 32 L40 31 L80 33 L110 30 L130 32 L150 14 L160 8 L170 38 L190 28 L220 30 L250 10 L280 32" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<line stroke="#ba1a1a" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="280" y1="18" y2="18"></line>
+<circle cx="160" cy="8" fill="#ba1a1a" r="3"></circle>
+<circle cx="250" cy="10" fill="#ba1a1a" r="3"></circle>
+</svg>
+</div>
+</div>
+<!-- Verified Grounding Document Preview -->
+<div class="flex-1 bg-surface-container-lowest p-space-md rounded-lg shadow-sm flex flex-col">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm bg-surface-container-low -mx-space-md -mt-space-md p-space-sm rounded-t-lg">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">picture_as_pdf</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Grounding Source Document</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-code-sm">P. 47 / 184</span>
+</div>
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between text-on-surface">
+<span class="font-code-md text-code-md font-semibold text-primary">HP4000_Maintenance_Manual_Rev3.pdf</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline leading-tight">Section 4.3.2 Hydraulic Safety Circuit - Relief Valve Calibration &amp; Manifold M-2 Assembly</p>
+<!-- Document Visual Excerpt Preview with High-Precision Technical Callout -->
+<div class="relative w-full h-48 bg-surface-container rounded-DEFAULT overflow-hidden p-2 flex flex-col justify-between">
+<div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#00507d 1px, transparent 1px); background-size: 12px 12px;"></div>
+<div class="flex items-center justify-between relative z-10">
+<span class="font-label-sm text-label-sm bg-surface-container-lowest px-1.5 py-0.5 rounded-DEFAULT text-on-surface shadow-xs">Fig 4.8: Manifold M-2 Pilot Loop</span>
+<span class="material-symbols-outlined text-outline text-[16px]">zoom_in</span>
+</div>
+<!-- Technical Blueprint Vector Callout -->
+<div class="relative z-10 flex items-center justify-center py-2">
+<svg class="w-44 h-24 text-on-surface-variant" fill="none" viewbox="0 0 160 80">
+<rect fill="#eff4ff" height="60" rx="2" stroke="currentColor" stroke-dasharray="2 2" stroke-width="1.5" width="120" x="20" y="10"></rect>
+<circle cx="50" cy="40" r="14" stroke="#00507d" stroke-width="1.5"></circle>
+<text class="font-code-sm text-[8px] font-bold" fill="#00507d" x="43" y="43">RV-101</text>
+<line stroke="currentColor" stroke-width="1.5" x1="64" x2="90" y1="40" y2="40"></line>
+<rect fill="#dce9ff" height="28" stroke="#0369a1" stroke-width="1.5" width="36" x="90" y="26"></rect>
+<text class="font-code-sm text-[8px] font-bold" fill="#00507d" x="96" y="42">PO-02</text>
+<!-- Bounding Box Highlight -->
+<rect fill="#0284c7" fill-opacity="0.15" height="36" stroke="#0369a1" stroke-width="1.5" width="44" x="86" y="22"></rect>
+</svg>
+</div>
+<div class="relative z-10 bg-surface-container-lowest/90 backdrop-blur-xs p-1.5 rounded-DEFAULT flex items-center justify-between text-on-surface-variant">
+<span class="font-code-sm text-code-sm text-primary font-medium">BBox [X: 142, Y: 388, W: 210, H: 94]</span>
+<span class="font-label-sm text-label-sm text-outline">Matched 99.4%</span>
+</div>
+</div>
+<div class="p-space-xs bg-surface-container-high rounded-DEFAULT text-on-surface-variant flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">verified</span>
+<p class="font-body-sm text-body-sm leading-tight">
+              Direct deterministic lookup: Embeddings pinned to exact coordinate anchor on manufacturing rev-tree.
+            </p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Center/Right Conversation Canvas -->
+<div class="flex-1 flex flex-col justify-between max-w-5xl mx-auto w-full px-space-md lg:px-space-xl py-space-md">
+<!-- Session Sub-header / Active LLM Bar -->
+<div class="flex flex-wrap items-center justify-between pb-space-md mb-space-md bg-surface-container-low px-space-md py-space-sm rounded-lg shadow-sm gap-2">
+<div class="flex items-center gap-space-sm">
+<div class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Hydraulic Press HP-4000 Overpressure Diagnostics</span>
+<button class="p-1 rounded-DEFAULT hover:bg-surface-container text-outline hover:text-primary transition-colors" title="Rename session" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-code-sm text-label-sm">
+<span class="inline-block w-2 h-2 rounded-full bg-primary-container"></span>
+<span>qwen2.5vl-local</span>
+</div>
+<a class="flex items-center gap-0.5 text-primary hover:text-primary-container font-label-md text-label-md transition-colors" data-path="system-settings" href="#">
+<span>Settings</span>
+<span class="material-symbols-outlined text-[14px]">north_east</span>
+</a>
+</div>
+</div>
+<!-- Dialogue Thread -->
+<div class="flex-1 space-y-space-xl overflow-y-auto pr-space-xs">
+<!-- User Message -->
+<div class="flex justify-end w-full pl-8 lg:pl-24">
+<div class="bg-surface-container-high text-on-surface p-space-md rounded-xl max-w-2xl shadow-sm space-y-space-xs">
+<div class="flex items-center justify-between gap-space-lg text-outline">
+<span class="font-label-sm text-label-sm uppercase font-code-sm text-primary">Reliability Engineer • Workstation 04</span>
+<span class="font-code-sm text-code-sm">14:26:08</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+              What is the recommended relief valve pressure setting for Hydraulic Press HP-4000 during high-speed cycle, and what diagnostic steps should we take if pressure spikes over 240 bar?
+            </p>
+</div>
+</div>
+<!-- Assistant Message (ChatGPT / Claude Technical Clean Style) -->
+<div class="flex items-start gap-space-md w-full pr-4 lg:pr-16">
+<!-- Model Avatar -->
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary shrink-0 shadow-sm mt-1">
+<span class="material-symbols-outlined text-[18px]">smart_toy</span>
+</div>
+<!-- Assistant Body -->
+<div class="flex-1 space-y-space-md">
+<div class="flex items-center gap-space-sm text-outline">
+<span class="font-headline-sm text-headline-sm text-primary font-semibold">PlantDoc AI</span>
+<span class="font-label-sm text-label-sm font-code-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface-variant">Validated against OEM Spec</span>
+<span class="font-code-sm text-code-sm ml-auto">14:26:11 (380ms)</span>
+</div>
+<!-- Content Area -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm space-y-space-md text-on-surface">
+<p class="font-body-lg text-body-lg leading-relaxed">
+                Based on <strong class="text-primary font-semibold">Section 4.3.2 (Hydraulic Safety Circuit - Relief Valve Calibration)</strong> of the <em class="text-on-surface-variant">HP-4000 Operations &amp; Maintenance Manual (Rev 3.1)</em>:
+              </p>
+<!-- Sub-section 1: Calibration Parameters Table -->
+<div class="space-y-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">tune</span>
+                  1. Nominal Calibration Settings
+                </h3>
+<div class="bg-surface-container-low rounded-lg overflow-hidden">
+<div class="grid grid-cols-12 px-space-md py-2 text-outline font-label-sm text-label-sm uppercase bg-surface-container">
+<span class="col-span-5">Subsystem / Valve Component</span>
+<span class="col-span-4">Setpoint Spec</span>
+<span class="col-span-3 text-right">Tolerance</span>
+</div>
+<div class="grid grid-cols-12 px-space-md py-2.5 font-body-sm text-body-sm text-on-surface bg-surface-container-lowest">
+<span class="col-span-5 font-medium">Normal Operating Line Pressure</span>
+<span class="col-span-4 font-code-md text-code-md">190 – 210 bar</span>
+<span class="col-span-3 text-right font-code-sm text-code-sm text-outline">2,750 – 3,045 psi</span>
+</div>
+<div class="grid grid-cols-12 px-space-md py-2.5 font-body-sm text-body-sm text-on-surface bg-surface-container-low/50">
+<span class="col-span-5 font-medium">Main Relief Valve (RV-101)</span>
+<span class="col-span-4 font-code-md text-code-md text-primary font-semibold">225 bar</span>
+<span class="col-span-3 text-right font-code-sm text-code-sm">± 3 bar</span>
+</div>
+<div class="grid grid-cols-12 px-space-md py-2.5 font-body-sm text-body-sm text-on-surface bg-surface-container-lowest">
+<span class="col-span-5 font-medium">High-Speed Advance Pilot Relief (RV-104)</span>
+<span class="col-span-4 font-code-md text-code-md text-primary font-semibold">235 bar</span>
+<span class="col-span-3 text-right font-code-sm text-code-sm text-outline">Ceiling max</span>
+</div>
+</div>
+</div>
+<!-- Sub-section 2: Step-by-Step Diagnostic Steps -->
+<div class="space-y-space-xs pt-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">build_circle</span>
+                  2. Diagnostic Protocol for Spikes &gt; 240 bar:
+                </h3>
+<ol class="space-y-space-sm pl-2">
+<li class="flex items-start gap-space-sm">
+<span class="w-5 h-5 rounded-DEFAULT bg-surface-container-high text-primary font-code-sm text-code-sm flex items-center justify-center shrink-0 font-semibold mt-0.5">1</span>
+<div class="font-body-md text-body-md text-on-surface leading-normal">
+<strong class="font-semibold text-on-surface">Check Pilot Line Orifice Filter (PO-02):</strong> Particulate clogs frequently cause pilot damping lag, leading to 25–35 bar transient spikes during directional spool shifting.
+                    </div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="w-5 h-5 rounded-DEFAULT bg-surface-container-high text-primary font-code-sm text-code-sm flex items-center justify-center shrink-0 font-semibold mt-0.5">2</span>
+<div class="font-body-md text-body-md text-on-surface leading-normal">
+<strong class="font-semibold text-on-surface">Inspect Proportional Throttle Valve (PV-03) Response Curve:</strong> Verify LVDT feedback voltage stays within 0–10V DC without hysteresis exceeding 0.4V.
+                    </div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="w-5 h-5 rounded-DEFAULT bg-surface-container-high text-primary font-code-sm text-code-sm flex items-center justify-center shrink-0 font-semibold mt-0.5">3</span>
+<div class="font-body-md text-body-md text-on-surface leading-normal">
+<strong class="font-semibold text-on-surface">Accumulator Pre-charge Pressure:</strong> Verify nitrogen bladder pre-charge on Accumulator ACC-1 is at <strong class="font-code-md text-code-md text-primary font-semibold">110 bar at 20°C</strong>.
+                    </div>
+</li>
+</ol>
+</div>
+<!-- Safety Alert Banner (OSHA Standard) -->
+<div class="bg-error-container text-on-error-container p-space-md rounded-lg flex items-start gap-space-md shadow-xs">
+<span class="material-symbols-outlined text-error text-[22px] shrink-0 mt-0.5">warning</span>
+<div class="space-y-0.5">
+<p class="font-headline-sm text-headline-sm font-semibold text-error">Warning (OSHA 1910.217)</p>
+<p class="font-body-sm text-body-sm text-on-error-container leading-normal">
+                    Lock out electrical prime mover and bleed accumulator pressure down to 0 bar via manual dump valve MV-01 prior to servicing manifold block M-2.
+                  </p>
+</div>
+</div>
+<!-- Grounded Citation Chips Row -->
+<div class="pt-space-xs flex flex-wrap items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-outline font-code-sm">VERIFIED SOURCES:</span>
+<button class="group flex items-center gap-1.5 px-space-sm py-1 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container text-primary font-code-sm text-code-sm transition-all shadow-xs" type="button">
+<span class="material-symbols-outlined text-[14px]">link</span>
+<span>HP4000_Maintenance_Manual_Rev3.pdf — Page 47, Fig 4.8</span>
+<span class="material-symbols-outlined text-[12px] opacity-60 group-hover:translate-x-0.5 transition-transform">open_in_new</span>
+</button>
+<button class="group flex items-center gap-1.5 px-space-sm py-1 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-code-sm text-code-sm transition-all shadow-xs" type="button">
+<span class="material-symbols-outlined text-[14px]">link</span>
+<span>Standard_SOP_Manifold_Bleed_v1.2.pdf</span>
+</button>
+</div>
+</div>
+<!-- Assistant Actions Toolbar -->
+<div class="flex items-center gap-space-xs px-space-xs text-outline">
+<button class="p-1 rounded-DEFAULT hover:bg-surface-container hover:text-on-surface transition-colors" title="Copy response" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+<button class="p-1 rounded-DEFAULT hover:bg-surface-container hover:text-on-surface transition-colors" title="Export to PDF Work Order" type="button">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+</button>
+<button class="p-1 rounded-DEFAULT hover:bg-surface-container hover:text-primary transition-colors" title="Helpful answer" type="button">
+<span class="material-symbols-outlined text-[16px]">thumb_up</span>
+</button>
+<button class="p-1 rounded-DEFAULT hover:bg-surface-container hover:text-error transition-colors" title="Inaccurate citation" type="button">
+<span class="material-symbols-outlined text-[16px]">thumb_down</span>
+</button>
+<span class="h-3 w-px bg-outline-variant mx-1"></span>
+<span class="font-code-sm text-code-sm text-outline">Prompt execution: 1.14s</span>
+</div>
+<!-- Active Live Response Streaming Stream Indicator -->
+<div class="bg-surface-container-low px-space-md py-space-sm rounded-lg flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex relative h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+<span class="font-body-sm text-body-sm text-on-surface">Analyzing telemetry annex (Modbus Log 2024-Q3-HP4000)...</span>
+<span class="font-code-sm text-code-sm animate-pulse text-primary font-bold">▋</span>
+</div>
+<span class="font-code-sm text-code-sm text-outline">Streaming tokens</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Sticky Prompting & Input Control Deck -->
+<div class="pt-space-md space-y-space-sm sticky bottom-0 bg-surface/90 backdrop-blur-md">
+<!-- Prompt Suggestion Chips -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1">
+<span class="font-label-sm text-label-sm text-outline whitespace-nowrap uppercase tracking-wider pl-1">Suggested:</span>
+<button class="px-space-sm py-1 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm whitespace-nowrap transition-colors shadow-xs" onclick="insertPrompt(this.innerText)" type="button">
+            Check Preventive Maintenance Schedule
+          </button>
+<button class="px-space-sm py-1 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm whitespace-nowrap transition-colors shadow-xs" onclick="insertPrompt(this.innerText)" type="button">
+            Troubleshoot Oil Temperature Alarm
+          </button>
+<button class="px-space-sm py-1 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm whitespace-nowrap transition-colors shadow-xs" onclick="insertPrompt(this.innerText)" type="button">
+            Hydraulic Schematic Valve Map
+          </button>
+</div>
+<!-- Master Diagnostic Search/Query Box -->
+<div class="bg-surface-container-lowest rounded-xl shadow-md p-space-xs flex flex-col gap-space-xs">
+<div class="flex items-start gap-space-xs px-space-xs pt-space-xs">
+<button class="p-2 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors shrink-0" title="Attach PDF, Schematic, or SCADA Log" type="button">
+<span class="material-symbols-outlined text-[20px]">attach_file</span>
+</button>
+<textarea class="w-full bg-transparent resize-none font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-hidden py-1.5 px-space-xs" id="diagnosticInput" placeholder='Ask questions about plant equipment, schematics, SOPs, or maintenance logs (e.g. "What is the torque spec on pump flange B?")...' rows="2"></textarea>
+<button class="h-9 px-space-md rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors flex items-center justify-center gap-1 shrink-0 self-end shadow-xs font-headline-sm text-headline-sm" type="button">
+<span>Send</span>
+<span class="material-symbols-outlined text-[16px]">send</span>
+</button>
+</div>
+<!-- Query Metadata Bar -->
+<div class="flex items-center justify-between px-space-sm py-1 bg-surface-container-low rounded-lg text-on-surface-variant">
+<div class="flex items-center gap-space-md">
+<span class="font-code-sm text-code-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[14px]">database</span>
+<span>4,812 / 32,768 tokens</span>
+</span>
+<span class="h-3 w-px bg-outline-variant"></span>
+<span class="font-code-sm text-code-sm text-on-surface flex items-center gap-1">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span>RAG Active: 14 docs loaded</span>
+</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-code-sm text-code-sm text-outline hidden sm:inline">Press Enter ↵ to diagnose</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline Micro-interactions Script -->
+<script>
+    function insertPrompt(text) {
+      const input = document.getElementById('diagnosticInput');
+      if (input) {
+        input.value = text;
+        input.focus();
+      }
+    }
+  </script>
+</div></main></div></body></html>
