@@ -193,42 +193,49 @@ async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
     session_data = chat_store.get_session(session_id)
     history_messages = session_data["messages"] if session_data else []
 
-    # 5. Define streaming generator
+    # 5. Define streaming generator with observability trace per chat message
+    from observability import llm_client, trace_context
+
     async def event_generator() -> AsyncGenerator[str, None]:
-        # Send initial event with session metadata
-        yield f"data: {json.dumps({'type': 'session_info', 'session_id': session_id, 'is_new': is_new_session})}\n\n"
+        with trace_context(
+            component="webapp.chat",
+            step_name="chat_message",
+            input_payload={"session_id": session_id, "message": user_prompt},
+            metadata={"session_id": session_id, "is_new_session": is_new_session},
+            log_root_step=True,
+        ) as trace_id:
+            # Send initial event with session metadata
+            yield f"data: {json.dumps({'type': 'session_info', 'session_id': session_id, 'is_new': is_new_session, 'trace_id': trace_id})}\n\n"
 
-        assistant_full_response = []
+            assistant_full_response = []
 
-        try:
-            if provider == "ollama":
-                token_stream = _stream_ollama(base_url, model, history_messages)
-            else:
-                is_openrouter = provider == "openrouter"
-                token_stream = _stream_openai_compatible(
-                    base_url=base_url,
+            try:
+                token_stream = llm_client.stream_chat(
+                    history_messages,
                     model=model,
+                    provider=provider,
+                    base_url=base_url,
                     api_key=api_key,
-                    messages=history_messages,
-                    is_openrouter=is_openrouter,
+                    component="webapp.chat",
+                    metadata={"session_id": session_id},
                 )
 
-            async for token in token_stream:
-                assistant_full_response.append(token)
-                yield f"data: {json.dumps({'type': 'token', 'token': token})}\n\n"
+                async for token in token_stream:
+                    assistant_full_response.append(token)
+                    yield f"data: {json.dumps({'type': 'token', 'token': token})}\n\n"
 
-            # Generation completed -> Persist assistant message in SQLite
-            full_text = "".join(assistant_full_response)
-            saved_msg = chat_store.add_message(
-                session_id=session_id, role="assistant", content=full_text
-            )
+                # Generation completed -> Persist assistant message in SQLite
+                full_text = "".join(assistant_full_response)
+                saved_msg = chat_store.add_message(
+                    session_id=session_id, role="assistant", content=full_text
+                )
 
-            # Signal completion to frontend
-            yield f"data: {json.dumps({'type': 'done', 'session_id': session_id, 'message_id': saved_msg['message_id']})}\n\n"
+                # Signal completion to frontend
+                yield f"data: {json.dumps({'type': 'done', 'session_id': session_id, 'message_id': saved_msg['message_id']})}\n\n"
 
-        except Exception as e:
-            logger.exception("Error during LLM streaming: %s", e)
-            yield f"data: {json.dumps({'type': 'error', 'detail': str(e)})}\n\n"
+            except Exception as e:
+                logger.exception("Error during LLM streaming: %s", e)
+                yield f"data: {json.dumps({'type': 'error', 'detail': str(e)})}\n\n"
 
     return StreamingResponse(
         event_generator(),
@@ -266,22 +273,39 @@ async def get_chat_session(session_id: str) -> dict[str, Any]:
 @router.delete("/sessions/{session_id}")
 async def delete_chat_session(session_id: str) -> dict[str, Any]:
     """Deletes a chat session and all its messages."""
+    from observability import log_step
+
     deleted = chat_store.delete_session(session_id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Session with ID '{session_id}' not found.",
         )
+    log_step(
+        component="webapp.chat",
+        step_name="delete_chat_session",
+        input_payload={"session_id": session_id},
+        output_payload={"status": "deleted"},
+    )
     return {"status": "deleted", "session_id": session_id}
 
 
 @router.patch("/sessions/{session_id}")
 async def rename_chat_session(session_id: str, req: SessionTitleUpdate) -> dict[str, Any]:
     """Renames an existing chat session."""
+    from observability import log_step
+
     updated = chat_store.update_session_title(session_id, req.title.strip())
     if not updated:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Session with ID '{session_id}' not found.",
         )
+    log_step(
+        component="webapp.chat",
+        step_name="rename_chat_session",
+        input_payload={"session_id": session_id, "title": req.title.strip()},
+        output_payload={"status": "updated"},
+    )
     return {"status": "updated", "session_id": session_id, "title": req.title.strip()}
+

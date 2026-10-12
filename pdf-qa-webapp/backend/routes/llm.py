@@ -261,6 +261,14 @@ async def connect_llm(req: ConnectRequest) -> dict[str, Any]:
         base_url=base_url,
     )
 
+    from observability import log_step
+    log_step(
+        component="webapp.llm",
+        step_name="connect_llm",
+        input_payload={"provider": provider, "model": model, "base_url": base_url, "api_key": api_key},
+        output_payload={"status": "connected", "provider": saved["provider"], "model": saved["model"]},
+    )
+
     return {
         "status": "connected",
         "message": f"Successfully connected to {provider} ({model})",

@@ -1,9 +1,7 @@
 import pymupdf
-import ollama
 import os
 from ingestion.layout.detector import Region
-
-VLM_MODEL = "qwen2.5vl-local"
+from observability import llm_client
 
 def extract_figure_region(pdf_path: str, region: Region, doc_id: str,
                            output_dir: str = "data/images") -> dict:
@@ -19,8 +17,7 @@ def extract_figure_region(pdf_path: str, region: Region, doc_id: str,
     with open(image_path, "rb") as f:
         img_bytes = f.read()
 
-    response = ollama.chat(
-        model=VLM_MODEL,
+    response = llm_client.chat(
         messages=[{
             "role": "user",
             "content": (
@@ -30,6 +27,9 @@ def extract_figure_region(pdf_path: str, region: Region, doc_id: str,
             ),
             "images": [img_bytes],
         }],
+        component="figure_extractor",
+        image_paths=[image_path],
+        metadata={"doc_id": doc_id, "page": region.page, "bbox": region.bbox},
     )
     caption = response["message"]["content"].strip()
     return {"content": caption, "image_path": image_path}

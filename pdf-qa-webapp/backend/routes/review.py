@@ -14,6 +14,8 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from chat_store import chat_store
+from observability import log_step, trace_context
+from graph.store import SQLiteGraphStore
 
 logger = logging.getLogger(__name__)
 
@@ -108,6 +110,26 @@ async def update_chunk(chunk_id: str, req: ChunkUpdateRequest) -> dict[str, Any]
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Chunk '{chunk_id}' not found.",
         )
+
+    # Sync verification_status and edited content to the Knowledge Graph
+    graph_edges_updated = 0
+    try:
+        gstore = SQLiteGraphStore()
+        graph_edges_updated = gstore.update_chunk_verification_status(
+            chunk_id=chunk_id,
+            verification_status=updates.get("verification_status"),
+            content=updates.get("content"),
+        )
+    except Exception as e:
+        logger.warning("Failed syncing chunk update to Knowledge Graph: %s", e)
+
+    log_step(
+        component="webapp.review",
+        step_name="review_update_chunk",
+        input_payload={"chunk_id": chunk_id, "updates": updates},
+        output_payload={"status": "updated", "graph_edges_updated": graph_edges_updated},
+    )
+
     return {"status": "updated", "chunk_id": chunk_id, "updates": updates}
 
 
@@ -121,6 +143,24 @@ async def approve_all_document_chunks(doc_id: str) -> dict[str, Any]:
             detail=f"Document '{doc_id}' not found.",
         )
     count = chat_store.bulk_approve_document_chunks(doc_id)
+
+    graph_edges_verified = 0
+    try:
+        gstore = SQLiteGraphStore()
+        graph_edges_verified = gstore.bulk_verify_doc_edges(doc_id)
+    except Exception as e:
+        logger.warning("Failed bulk-verifying edges in Knowledge Graph: %s", e)
+
+    log_step(
+        component="webapp.review",
+        step_name="review_approve_all_chunks",
+        input_payload={"doc_id": doc_id, "filename": doc.get("filename")},
+        output_payload={
+            "approved_chunks": count,
+            "verified_graph_edges": graph_edges_verified,
+        },
+    )
+
     return {
         "status": "approved",
         "doc_id": doc_id,
@@ -159,6 +199,12 @@ async def create_document_chunk(doc_id: str, req: CreateChunkRequest) -> dict[st
         page=req.page,
         bbox=req.bbox,
         verification_status=req.verification_status,
+    )
+    log_step(
+        component="webapp.review",
+        step_name="review_create_chunk",
+        input_payload={"doc_id": doc_id, "page": req.page, "block_type": req.block_type},
+        output_payload={"chunk_id": chunk["chunk_id"]},
     )
     return {"status": "created", "chunk": chunk}
 

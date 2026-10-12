@@ -52,6 +52,7 @@ from ingestion.extractors.ocr_extractor import extract_text_region
 from ingestion.extractors.table_extractor import extract_table_region
 from ingestion.extractors.figure_extractor import extract_figure_region
 from ingestion.hierarchy.assembler import assemble_chunks
+from observability import log_step, trace_context
 
 from chat_store import chat_store
 
@@ -109,135 +110,160 @@ async def _assemble_chunks_with_progress(
     VLM figure processing, broadcasting progress like 'processing figure 3/8...'.
     Returns the assembled list of Chunk models.
     """
-    yield {
-        "type": "progress",
-        "stage": "sections",
-        "percent": 10,
-        "message": "Detecting section hierarchy and headers...",
-    }
-    await asyncio.sleep(0.01)
-    headers = detect_section_headers(pdf_path)
+    with trace_context(
+        component="webapp.documents",
+        step_name="document_ingestion",
+        input_payload={"doc_id": doc_id, "pdf_path": pdf_path},
+        log_root_step=True,
+    ):
+        yield {
+            "type": "progress",
+            "stage": "sections",
+            "percent": 10,
+            "message": "Detecting section hierarchy and headers...",
+        }
+        await asyncio.sleep(0.01)
+        headers = detect_section_headers(pdf_path)
 
-    yield {
-        "type": "progress",
-        "stage": "layout",
-        "percent": 25,
-        "message": "Analyzing document layout and spatial regions...",
-    }
-    await asyncio.sleep(0.01)
-    regions = detect_regions(pdf_path)
+        yield {
+            "type": "progress",
+            "stage": "layout",
+            "percent": 25,
+            "message": "Analyzing document layout and spatial regions...",
+        }
+        await asyncio.sleep(0.01)
+        regions = detect_regions(pdf_path)
 
-    # Detect if PDF is scanned (any page lacks text layer)
-    import pymupdf as _mu
-    _doc = _mu.open(pdf_path)
-    is_scanned = any(not page.get_text().strip() for page in _doc)
-    _doc.close()
+        # Detect if PDF is scanned (any page lacks text layer)
+        import pymupdf as _mu
+        _doc = _mu.open(pdf_path)
+        is_scanned = any(not page.get_text().strip() for page in _doc)
+        _doc.close()
 
-    yield {
-        "type": "progress",
-        "stage": "scan_detection",
-        "percent": 30,
-        "is_scanned": is_scanned,
-        "message": (
-            "Scanned copy detected (image/visual pages) — routing through Vision Model & OCR..."
-            if is_scanned
-            else "Digital PDF detected with native text layer — extracting layout & text regions..."
-        ),
-    }
+        yield {
+            "type": "progress",
+            "stage": "scan_detection",
+            "percent": 30,
+            "is_scanned": is_scanned,
+            "message": (
+                "Scanned copy detected (image/visual pages) — routing through Vision Model & OCR..."
+                if is_scanned
+                else "Digital PDF detected with native text layer — extracting layout & text regions..."
+            ),
+        }
 
-    # Count figures to report granular progress during sequential VLM captioning
-    figure_regions = [r for r in regions if r.block_type == "figure"]
-    total_figures = len(figure_regions)
-    processed_figures = 0
+        # Count figures to report granular progress during sequential VLM captioning
+        figure_regions = [r for r in regions if r.block_type == "figure"]
+        total_figures = len(figure_regions)
+        processed_figures = 0
 
-    yield {
-        "type": "progress",
-        "stage": "regions_found",
-        "percent": 35,
-        "message": f"Found {len(regions)} regions (including {total_figures} figures to caption).",
-    }
+        log_step(
+            component="webapp.documents",
+            step_name="layout_and_scan_detected",
+            input_payload={"doc_id": doc_id, "pdf_path": pdf_path},
+            output_payload={
+                "is_scanned": is_scanned,
+                "total_regions": len(regions),
+                "total_figures": total_figures,
+                "total_headers": len(headers),
+            },
+        )
 
-    all_chunks: list[Chunk] = []
+        yield {
+            "type": "progress",
+            "stage": "regions_found",
+            "percent": 35,
+            "message": f"Found {len(regions)} regions (including {total_figures} figures to caption).",
+        }
 
-    for idx, region in enumerate(regions):
-        section_id = _find_section(region.page, region.bbox, headers)
+        all_chunks: list[Chunk] = []
 
-        if region.block_type == "text":
-            result = extract_text_region(pdf_path, region)
-            new_chunks = chunk_text(
-                result["content"], doc_id, region.page, region.bbox, section_id
-            )
-            # Carry over ocr confidence
-            for c in new_chunks:
-                c.ocr_confidence = result.get("ocr_confidence")
-                if c.ocr_confidence is not None and c.ocr_confidence < 0.70:
-                    c.verification_status = "unverified"
-            all_chunks.extend(new_chunks)
+        for idx, region in enumerate(regions):
+            section_id = _find_section(region.page, region.bbox, headers)
 
-        elif region.block_type == "table":
-            result = extract_table_region(pdf_path, region)
-            all_chunks.extend(
-                chunk_table(result["content"], doc_id, region.page, region.bbox, section_id)
-            )
-
-        elif region.block_type == "figure":
-            processed_figures += 1
-            progress_pct = 40 + int((processed_figures / max(1, total_figures)) * 45)
-            yield {
-                "type": "progress",
-                "stage": "figure_vlm",
-                "current": processed_figures,
-                "total": total_figures,
-                "percent": progress_pct,
-                "message": f"processing figure {processed_figures}/{total_figures} via VLM...",
-            }
-            await asyncio.sleep(0.01)
-
-            # Sequential VLM call for diagram/image description
-            try:
-                result = extract_figure_region(pdf_path, region, doc_id)
-                all_chunks.extend(
-                    chunk_figure(
-                        result["content"],
-                        result["image_path"],
-                        doc_id,
-                        region.page,
-                        region.bbox,
-                        section_id,
-                    )
+            if region.block_type == "text":
+                result = extract_text_region(pdf_path, region)
+                new_chunks = chunk_text(
+                    result["content"], doc_id, region.page, region.bbox, section_id
                 )
-            except Exception as e:
-                logger.warning("VLM figure extraction failed for region on page %s: %s", region.page, e)
-                # Fallback empty figure chunk so processing never halts
+                # Carry over ocr confidence
+                for c in new_chunks:
+                    c.ocr_confidence = result.get("ocr_confidence")
+                    if c.ocr_confidence is not None and c.ocr_confidence < 0.70:
+                        c.verification_status = "unverified"
+                all_chunks.extend(new_chunks)
+
+            elif region.block_type == "table":
+                result = extract_table_region(pdf_path, region)
                 all_chunks.extend(
-                    chunk_figure(
-                        caption="[Technical diagram - caption unavailable]",
-                        image_path="",
-                        doc_id=doc_id,
-                        page=region.page,
-                        bbox=region.bbox,
-                        section_id=section_id,
-                    )
+                    chunk_table(result["content"], doc_id, region.page, region.bbox, section_id)
                 )
 
-    # Set all chunks to pending for human review
-    for c in all_chunks:
-        if c.verification_status not in ("unverified",):
-            c.verification_status = "pending"
+            elif region.block_type == "figure":
+                processed_figures += 1
+                progress_pct = 40 + int((processed_figures / max(1, total_figures)) * 45)
+                yield {
+                    "type": "progress",
+                    "stage": "figure_vlm",
+                    "current": processed_figures,
+                    "total": total_figures,
+                    "percent": progress_pct,
+                    "message": f"processing figure {processed_figures}/{total_figures} via VLM...",
+                }
+                await asyncio.sleep(0.01)
 
-    yield {
-        "type": "progress",
-        "stage": "complete",
-        "percent": 95,
-        "message": f"Assembled {len(all_chunks)} chunks. Storing in database...",
-    }
+                # Sequential VLM call for diagram/image description
+                try:
+                    result = extract_figure_region(pdf_path, region, doc_id)
+                    all_chunks.extend(
+                        chunk_figure(
+                            result["content"],
+                            result["image_path"],
+                            doc_id,
+                            region.page,
+                            region.bbox,
+                            section_id,
+                        )
+                    )
+                except Exception as e:
+                    logger.warning("VLM figure extraction failed for region on page %s: %s", region.page, e)
+                    # Fallback empty figure chunk so processing never halts
+                    all_chunks.extend(
+                        chunk_figure(
+                            caption="[Technical diagram - caption unavailable]",
+                            image_path="",
+                            doc_id=doc_id,
+                            page=region.page,
+                            bbox=region.bbox,
+                            section_id=section_id,
+                        )
+                    )
 
-    # Yield final chunks for caller to persist
-    yield {
-        "type": "chunks_assembled",
-        "chunks": all_chunks,
-        "is_scanned": is_scanned,
-    }
+        # Set all chunks to pending for human review
+        for c in all_chunks:
+            if c.verification_status not in ("unverified",):
+                c.verification_status = "pending"
+
+        log_step(
+            component="webapp.documents",
+            step_name="chunks_assembled",
+            input_payload={"doc_id": doc_id},
+            output_payload={"chunk_count": len(all_chunks), "is_scanned": is_scanned},
+        )
+
+        yield {
+            "type": "progress",
+            "stage": "complete",
+            "percent": 95,
+            "message": f"Assembled {len(all_chunks)} chunks. Storing in database...",
+        }
+
+        # Yield final chunks for caller to persist
+        yield {
+            "type": "chunks_assembled",
+            "chunks": all_chunks,
+            "is_scanned": is_scanned,
+        }
 
 
 class RevisionConfirmRequest(BaseModel):
@@ -297,6 +323,12 @@ async def upload_document(
     # Case A: Exact duplicate -> 409 Conflict
     if dedup_res.action == "reject_exact":
         temp_save_path.unlink(missing_ok=True)
+        log_step(
+            component="webapp.documents",
+            step_name="upload_rejected_exact_duplicate",
+            input_payload={"filename": file.filename},
+            output_payload={"action": "reject_exact", "existing_doc_id": dedup_res.doc_id},
+        )
         return JSONResponse(
             status_code=status.HTTP_409_CONFLICT,
             content={
@@ -324,6 +356,17 @@ async def upload_document(
             "similarity_score": score,
         }
 
+        log_step(
+            component="webapp.documents",
+            step_name="upload_staged_revision_candidate",
+            input_payload={"filename": file.filename, "staged_id": staged_id},
+            output_payload={
+                "matched_doc_id": dedup_res.matched_doc_id,
+                "target_version": dedup_res.version,
+                "similarity_score": score,
+            },
+        )
+
         return JSONResponse(
             status_code=status.HTTP_202_ACCEPTED,
             content={
@@ -346,6 +389,8 @@ async def upload_document(
     final_pdf_path = UPLOAD_DIR / f"{doc_id}_{file.filename}"
     shutil.move(str(temp_save_path), str(final_pdf_path))
     file_hash = dedup_service.hasher.compute(file_bytes)
+
+    from graph import build_graph
 
     # If streaming progress requested via SSE
     if stream:
@@ -373,6 +418,9 @@ async def upload_document(
             )
             chat_store.save_chunks(chunks)
 
+            # Trigger non-blocking knowledge graph build in background
+            asyncio.create_task(asyncio.to_thread(build_graph, chunks))
+
             yield f"data: {json.dumps({'type': 'complete', 'doc_id': doc_id, 'chunks_count': len(chunks), 'is_scanned': is_scanned, 'message': 'Document ingested successfully. Chunks are ready for review.'})}\n\n"
 
         return StreamingResponse(progress_stream(), media_type="text/event-stream")
@@ -395,6 +443,9 @@ async def upload_document(
         doc_type="scanned" if is_scanned else "digital",
     )
     chat_store.save_chunks(chunks)
+
+    # Trigger non-blocking knowledge graph build in background
+    asyncio.create_task(asyncio.to_thread(build_graph, chunks))
 
     return {
         "status": "success",
@@ -428,8 +479,16 @@ async def confirm_revision(req: RevisionConfirmRequest):
     matched_doc_id = staged["matched_doc_id"]
     version = staged["target_version"]
 
+    from graph import build_graph
+
     if req.action == "reject":
         temp_path.unlink(missing_ok=True)
+        log_step(
+            component="webapp.documents",
+            step_name="revision_rejected",
+            input_payload={"staged_id": req.staged_id, "filename": filename, "matched_doc_id": matched_doc_id},
+            output_payload={"status": "cancelled"},
+        )
         return {"status": "cancelled", "message": "Revision upload discarded by user."}
 
     if req.action == "supersede":
@@ -455,6 +514,15 @@ async def confirm_revision(req: RevisionConfirmRequest):
             chunk_count=len(chunks),
         )
         chat_store.save_chunks(chunks)
+
+        asyncio.create_task(asyncio.to_thread(build_graph, chunks))
+
+        log_step(
+            component="webapp.documents",
+            step_name="revision_superseded",
+            input_payload={"doc_id": doc_id, "filename": filename, "version": version},
+            output_payload={"chunks_count": len(chunks)},
+        )
 
         return {
             "status": "superseded",
@@ -485,6 +553,15 @@ async def confirm_revision(req: RevisionConfirmRequest):
             chunk_count=len(chunks),
         )
         chat_store.save_chunks(chunks)
+
+        asyncio.create_task(asyncio.to_thread(build_graph, chunks))
+
+        log_step(
+            component="webapp.documents",
+            step_name="revision_force_new",
+            input_payload={"doc_id": new_doc_id, "filename": filename},
+            output_payload={"chunks_count": len(chunks)},
+        )
 
         return {
             "status": "success",
@@ -539,6 +616,12 @@ async def get_document_file(doc_id: str):
         )
     file_path = sorted(matched_files, key=lambda p: p.stat().st_mtime, reverse=True)[0]
     filename = doc["filename"] if doc and "filename" in doc else file_path.name
+    log_step(
+        component="webapp.documents",
+        step_name="view_document_pdf",
+        input_payload={"doc_id": doc_id, "filename": filename},
+        output_payload={"file_path": str(file_path)},
+    )
     return FileResponse(
         path=str(file_path),
         media_type="application/pdf",
@@ -550,34 +633,74 @@ async def get_document_file(doc_id: str):
 @router.delete("")
 @router.post("/clear")
 async def clear_all_documents() -> dict[str, Any]:
-    """Clears all documents, chunks, and cached pipeline files."""
-    chat_store.clear_all_documents()
+    """Clears all documents, chunks, cached pipeline files, AND erases the Knowledge Graph."""
+    from graph.store import SQLiteGraphStore
 
-    # Reset in-memory dedup service caches
-    dedup_service.hasher._hashes.clear()
-    dedup_service.near_dup._doc_embeddings.clear()
-    dedup_service._docs.clear()
+    with trace_context(
+        component="webapp.documents",
+        step_name="clear_all_documents",
+        input_payload={"action": "clear_all_documents_and_graph"},
+        log_root_step=True,
+    ):
+        existing_docs = chat_store.list_documents()
+        doc_count = len(existing_docs)
 
-    # Remove stored files from UPLOAD_DIR and STAGING_DIR
-    deleted_files = 0
-    for f in UPLOAD_DIR.glob("*"):
-        if f.is_file():
-            try:
-                f.unlink()
-                deleted_files += 1
-            except Exception as e:
-                logger.warning("Could not delete %s: %s", f, e)
-    for f in STAGING_DIR.glob("*"):
-        if f.is_file():
-            try:
-                f.unlink()
-            except Exception as e:
-                logger.warning("Could not delete staging file %s: %s", f, e)
+        # 1. Clear documents & chunks in webapp SQLite
+        chat_store.clear_all_documents()
 
-    return {
-        "status": "cleared",
-        "message": f"Successfully cleared all documents, chunks, and {deleted_files} files.",
-    }
+        # 2. Erase Knowledge Graph (nodes, edges, chunk_sources) in data/graph.db
+        graph_cleared = {"deleted_nodes": 0, "deleted_edges": 0, "deleted_chunk_sources": 0}
+        try:
+            graph_store = SQLiteGraphStore()
+            graph_cleared = graph_store.clear_all()
+        except Exception as e:
+            logger.warning("Could not clear knowledge graph DB: %s", e)
+
+        # 3. Reset in-memory dedup service caches
+        dedup_service.hasher._hashes.clear()
+        dedup_service.near_dup._doc_embeddings.clear()
+        dedup_service._docs.clear()
+
+        # 4. Remove stored files from UPLOAD_DIR and STAGING_DIR
+        deleted_files = 0
+        for f in UPLOAD_DIR.glob("*"):
+            if f.is_file() and f.name != ".gitkeep":
+                try:
+                    f.unlink()
+                    deleted_files += 1
+                except Exception as e:
+                    logger.warning("Could not delete %s: %s", f, e)
+        for f in STAGING_DIR.glob("*"):
+            if f.is_file() and f.name != ".gitkeep":
+                try:
+                    f.unlink()
+                except Exception as e:
+                    logger.warning("Could not delete staging file %s: %s", f, e)
+
+        summary_payload = {
+            "cleared_documents": doc_count,
+            "deleted_pdf_files": deleted_files,
+            "deleted_graph_nodes": graph_cleared["deleted_nodes"],
+            "deleted_graph_edges": graph_cleared["deleted_edges"],
+            "deleted_graph_chunks": graph_cleared["deleted_chunk_sources"],
+        }
+
+        log_step(
+            component="webapp.documents",
+            step_name="memory_and_graph_erased",
+            input_payload={"requested_by": "user"},
+            output_payload=summary_payload,
+        )
+
+        return {
+            "status": "cleared",
+            **summary_payload,
+            "message": (
+                f"Successfully cleared {doc_count} document(s), {deleted_files} file(s), "
+                f"and erased Knowledge Graph ({graph_cleared['deleted_nodes']} nodes, "
+                f"{graph_cleared['deleted_edges']} edges)."
+            ),
+        }
 
 
 @router.websocket("/ws/upload")
