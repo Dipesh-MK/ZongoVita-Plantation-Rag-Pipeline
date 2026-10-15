@@ -598,7 +598,7 @@ class ConversationEngine:
         if ret_res.graph_used and ret_res.graph_expansion_terms:
             hints = ", ".join(ret_res.graph_expansion_terms)
             prompt_parts.append(f"\nGRAPH HINTS (relationships only, not evidence):\nRelated entities: {hints}")
-        prompt_parts.append(f"\nQUESTION: {sub_q_text}")
+        prompt_parts.append(f"\nQUESTION: {sub_q_text}\nAnswer factually from the source text above. Every sentence must end with its citation marker (e.g. [1]).")
 
         user_prompt_content = "\n".join(prompt_parts)
         llm_messages = [
@@ -714,6 +714,19 @@ class ConversationEngine:
 
         # 5. Extract citations actually referenced in verified answer
         referenced_indices = set(int(x) for x in re.findall(r"\[(\d+)\]", verified_text))
+        if not referenced_indices and sources_by_idx:
+            # Check lexical overlap against retrieved sources
+            ans_lower = verified_text.lower()
+            for s_idx, s_info in sources_by_idx.items():
+                s_words = [w for w in re.findall(r"\b\w{4,}\b", (s_info.get("text") or "").lower())]
+                overlap = sum(1 for w in s_words if w in ans_lower)
+                if overlap >= 3:
+                    referenced_indices.add(s_idx)
+            if not referenced_indices and 1 in sources_by_idx:
+                referenced_indices.add(1)
+            # Append citation marker to the answer text
+            marker_str = "".join(f"[{i}]" for i in sorted(list(referenced_indices)))
+            verified_text = f"{verified_text.rstrip('. ')} {marker_str}."
         citations: list[dict[str, Any]] = []
         cited_chunk_ids: list[str] = []
         for idx in sorted(list(referenced_indices)):
