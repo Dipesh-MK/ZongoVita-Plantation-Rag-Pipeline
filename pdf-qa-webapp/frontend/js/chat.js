@@ -348,6 +348,7 @@ export class ChatController {
             <span class="font-headline-sm text-headline-sm text-surface-bright font-semibold">Assistant</span>
             <span class="font-code-sm text-code-sm text-outline-variant">${timeStr}</span>
           </div>
+          <div class="assistant-thinking-slot"></div>
           <div class="assistant-content space-y-space-md font-body-md text-body-md text-surface-variant leading-relaxed whitespace-pre-wrap">${this._formatMarkdownSimple(content, citations, msgUid)}</div>
           <div class="assistant-sources-slot"></div>
         </div>
@@ -372,6 +373,7 @@ export class ChatController {
 
     const detailsEl = document.createElement("details");
     detailsEl.id = `sources-details-${msgUid}`;
+    detailsEl.open = true; // Open by default for immediate accessibility
     detailsEl.className = "mt-2 rounded-lg bg-surface-container-highest/15 border border-outline-variant/30 overflow-hidden";
 
     const summaryEl = document.createElement("summary");
@@ -381,12 +383,12 @@ export class ChatController {
         <span class="material-symbols-outlined text-[15px]">menu_book</span>
         <span>Sources (${citations.length})</span>
       </span>
-      <span class="text-outline-variant text-[11px]">Click to expand</span>
+      <span class="text-outline-variant text-[11px]">Click to collapse</span>
     `;
     detailsEl.appendChild(summaryEl);
 
     const listEl = document.createElement("div");
-    listEl.className = "divide-y divide-outline-variant/20 px-space-md py-2 space-y-2";
+    listEl.className = "divide-y divide-outline-variant/20 px-space-md py-2 space-y-3";
 
     citations.forEach((cit, citIdx) => {
       const idx = cit.index ?? cit.source_index ?? (citIdx + 1);
@@ -399,7 +401,7 @@ export class ChatController {
       const pEnd = Number(cit.page_end ?? cit.page ?? (cit.page_numbers?.[cit.page_numbers.length - 1] ?? 0)) + 1;
       const pageLabel = pStart === pEnd ? `p. ${pStart}` : `pp. ${pStart}-${pEnd}`;
       const secTitle = cit.section_title || "";
-      const snippet = cit.snippet || cit.content || cit.text_snippet || "";
+      const snippet = cit.content || cit.snippet || cit.text_snippet || "";
       const isAiCaption = Boolean(cit.is_ai_generated || cit.block_type === "figure" || cit.caption_tag);
       const isNoLongerIndexed = Boolean(
         this.activeChunkIds instanceof Set &&
@@ -409,16 +411,16 @@ export class ChatController {
 
       const item = document.createElement("div");
       item.id = `source-${msgUid}-${idx}`;
-      item.className = "pt-2 first:pt-0 text-code-sm space-y-1 transition-colors rounded-lg p-2 cursor-pointer hover:bg-surface-container-highest/25 border border-transparent hover:border-primary/40 group";
-      item.title = "Click to open document at this page and view highlighted evidence chunk";
+      item.className = "pt-2 first:pt-0 text-code-sm space-y-2 transition-colors rounded-lg p-2.5 cursor-pointer hover:bg-surface-container-highest/30 border border-transparent hover:border-primary/40 group";
+      item.title = "Click anywhere to open document at this page and view highlighted evidence chunk";
 
       item.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-1.5 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-code-sm font-semibold">[${this._escapeHtml(String(idx))}]</span>
+            <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary font-code-sm font-bold text-xs">[${this._escapeHtml(String(idx))}]</span>
             <span class="text-surface-bright font-semibold group-hover:text-primary transition-colors">${this._escapeHtml(docName)}</span>
             <span class="text-secondary-fixed font-code-sm">• ${this._escapeHtml(pageLabel)}</span>
-            ${secTitle ? `<span class="text-outline-variant">• ${this._escapeHtml(secTitle)}</span>` : ""}
+            ${secTitle ? `<span class="text-outline-variant font-code-sm">• ${this._escapeHtml(secTitle)}</span>` : ""}
             ${
               isAiCaption
                 ? `<span class="px-1.5 py-0.5 rounded-DEFAULT bg-tertiary/20 text-tertiary border border-tertiary/40 font-code-sm text-[11px]">AI-generated caption</span>`
@@ -430,9 +432,12 @@ export class ChatController {
                 : ""
             }
           </div>
-          <span class="material-symbols-outlined text-outline group-hover:text-primary text-[16px] transition-colors">visibility</span>
+          <button type="button" class="open-pdf-btn inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary/20 hover:bg-primary text-primary hover:text-on-primary font-code-sm text-xs font-semibold shadow-sm transition-all">
+            <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+            <span>Open PDF (${pageLabel})</span>
+          </button>
         </div>
-        <p class="text-outline-variant font-body-sm text-body-sm leading-snug pl-1 select-text">${this._escapeHtml(snippet)}</p>
+        <div class="mt-1 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/30 text-surface-bright font-body-sm text-xs leading-relaxed select-text whitespace-pre-wrap max-h-56 overflow-y-auto">${this._escapeHtml(snippet)}</div>
       `;
 
       item.addEventListener("click", () => {
@@ -545,18 +550,22 @@ export class ChatController {
     // 2. Append Assistant Placeholder with animated thinking step indicator
     const assistantBubble = this.appendMessageBubble("assistant", "");
     const contentEl = assistantBubble.querySelector(".assistant-content");
+    const thinkingSlot = assistantBubble.querySelector(".assistant-thinking-slot");
     const msgUid = assistantBubble.dataset.messageId;
 
-    contentEl.innerHTML = `
-      <div class="thinking-step-box inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-surface-container-highest/20 border border-outline-variant/30 text-secondary font-code-sm text-xs mb-2 shadow-sm">
-        <span class="thinking-step-label text-surface-bright font-medium">Thinking</span>
-        <span class="inline-flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" style="animation-delay: 200ms;"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" style="animation-delay: 400ms;"></span>
-        </span>
-      </div>
-    `;
+    if (thinkingSlot) {
+      thinkingSlot.innerHTML = `
+        <div class="thinking-step-box inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-surface-container-highest/30 border border-primary/30 text-surface-bright font-code-sm text-xs mb-2 shadow-sm animate-fade-in">
+          <span class="material-symbols-outlined text-[15px] text-primary animate-spin">progress_activity</span>
+          <span class="thinking-step-label text-primary font-medium">Thinking...</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style="animation-delay: 0ms;"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style="animation-delay: 150ms;"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style="animation-delay: 300ms;"></span>
+          </span>
+        </div>
+      `;
+    }
 
     let fullResponse = "";
     const activeSession = this.activeSessionId;
@@ -576,8 +585,7 @@ export class ChatController {
         }
       },
       onToken: (token) => {
-        const thinkingBox = assistantBubble.querySelector(".thinking-step-box");
-        if (thinkingBox) thinkingBox.remove();
+        if (thinkingSlot) thinkingSlot.innerHTML = "";
         fullResponse += token;
         if (contentEl) {
           contentEl.innerHTML = this._formatMarkdownSimple(fullResponse, [], msgUid);
@@ -587,8 +595,7 @@ export class ChatController {
       onDone: (doneEvent) => {
         this.isStreaming = false;
         if (this.sendBtnEl) this.sendBtnEl.disabled = false;
-        const thinkingBox = assistantBubble.querySelector(".thinking-step-box");
-        if (thinkingBox) thinkingBox.remove();
+        if (thinkingSlot) thinkingSlot.innerHTML = "";
         const citations = Array.isArray(doneEvent?.citations) ? doneEvent.citations : [];
         const finalMsgId = doneEvent?.message_id || msgUid;
         assistantBubble.dataset.messageId = finalMsgId;
@@ -602,8 +609,7 @@ export class ChatController {
       onError: (err) => {
         this.isStreaming = false;
         if (this.sendBtnEl) this.sendBtnEl.disabled = false;
-        const thinkingBox = assistantBubble.querySelector(".thinking-step-box");
-        if (thinkingBox) thinkingBox.remove();
+        if (thinkingSlot) thinkingSlot.innerHTML = "";
         if (contentEl) {
           contentEl.innerHTML = `<span class="text-error font-code-sm">Error: ${this._escapeHtml(err.message)}</span>`;
         }

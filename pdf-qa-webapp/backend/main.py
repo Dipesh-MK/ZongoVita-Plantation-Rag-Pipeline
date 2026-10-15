@@ -68,6 +68,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_no_cache_headers(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.endswith((".js", ".html", ".css")) or path == "/" or "/js/" in path:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
 # Register route modules
 app.include_router(documents.router, prefix="/documents", tags=["documents"])
 app.include_router(llm.router, prefix="/llm", tags=["llm"])

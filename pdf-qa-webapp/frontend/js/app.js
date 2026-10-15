@@ -2,10 +2,10 @@
  * Main application coordinator: view routing and theme management.
  */
 
-import { ChatController } from "./chat.js";
-import { DocumentsController } from "./documents.js";
-import { SettingsController } from "./settings.js";
-import { ReviewQueueController } from './review-queue.js';
+import { ChatController } from "./chat.js?v=2.3";
+import { DocumentsController } from "./documents.js?v=2.3";
+import { SettingsController } from "./settings.js?v=2.3";
+import { ReviewQueueController } from "./review-queue.js?v=2.3";
 
 class App {
   constructor() {

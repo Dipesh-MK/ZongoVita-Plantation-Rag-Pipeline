@@ -228,6 +228,14 @@ export class DocumentsController {
   }
 
   openDocumentViewer(doc, page = 1, snippet = "", secTitle = "") {
+    if (!this.viewerModalEl) {
+      this.viewerModalEl = document.getElementById("document-viewer-modal");
+      this.viewerTitleEl = document.getElementById("doc-viewer-title");
+      this.viewerMetaEl = document.getElementById("doc-viewer-meta");
+      this.viewerIframeEl = document.getElementById("doc-viewer-iframe");
+      this.viewerNewTabBtnEl = document.getElementById("doc-viewer-newtab-btn");
+      this.viewerCloseBtnEl = document.getElementById("doc-viewer-close-btn");
+    }
     if (!this.viewerModalEl) return;
     const pNum = Math.max(1, Number(page || 1));
     const rawUrl = api.getDocumentFileUrl(doc.doc_id);
@@ -262,18 +270,21 @@ export class DocumentsController {
       if (snippet && snippet.trim()) {
         snippetTextEl.textContent = snippet;
         if (chunkBadgeEl) chunkBadgeEl.textContent = secTitle ? `Section: ${secTitle} • Page ${pNum}` : `Page ${pNum}`;
-        highlightBoxEl.classList.remove("hidden");
+        highlightBoxEl.style.display = "block";
       } else {
-        highlightBoxEl.classList.add("hidden");
+        highlightBoxEl.style.display = "none";
       }
     }
 
-    this.viewerModalEl.classList.remove("hidden");
+    this.viewerModalEl.style.display = "flex";
   }
 
   closeDocumentViewer() {
+    if (!this.viewerModalEl) {
+      this.viewerModalEl = document.getElementById("document-viewer-modal");
+    }
     if (!this.viewerModalEl) return;
-    this.viewerModalEl.classList.add("hidden");
+    this.viewerModalEl.style.display = "none";
     if (this.viewerIframeEl) {
       this.viewerIframeEl.src = "about:blank";
     }

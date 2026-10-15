@@ -819,7 +819,7 @@
         </div>
       </div>
   <!-- GLOBAL DOCUMENT VIEWER MODAL WITH RETRIEVED CHUNK HIGHLIGHT -->
-  <div id="document-viewer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/80 backdrop-blur-md">
+  <div id="document-viewer-modal" class="fixed inset-0 z-50 items-center justify-center p-space-md bg-inverse-surface/80 backdrop-blur-md" style="display: none;">
     <div class="bg-surface-container-lowest w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col border border-outline-variant">
       <!-- Header -->
       <div class="p-space-md bg-surface-container-low flex items-center justify-between border-b border-outline-variant shrink-0">
@@ -844,7 +844,7 @@
       </div>
 
       <!-- Evidence Chunk Highlight Banner -->
-      <div id="doc-viewer-chunk-highlight" class="hidden p-space-md bg-surface-container border-b border-primary/40 shrink-0">
+      <div id="doc-viewer-chunk-highlight" class="p-space-md bg-surface-container border-b border-primary/40 shrink-0" style="display: none;">
         <div class="flex items-center justify-between gap-2 mb-1.5">
           <div class="flex items-center gap-2">
             <span class="px-2 py-0.5 rounded bg-primary text-on-primary font-code-sm font-bold text-xs uppercase tracking-wider flex items-center gap-1">
@@ -855,7 +855,7 @@
           </div>
           <span class="text-outline text-xs italic">Verbatim Grounding Source</span>
         </div>
-        <div id="doc-viewer-chunk-text" class="p-space-sm rounded bg-surface-container-lowest text-on-surface font-body-sm text-xs leading-relaxed max-h-32 overflow-y-auto border-l-4 border-primary shadow-inner select-text whitespace-pre-wrap"></div>
+        <div id="doc-viewer-chunk-text" class="p-space-sm rounded bg-surface-container-lowest text-on-surface font-body-sm text-xs leading-relaxed max-h-40 overflow-y-auto border-l-4 border-primary shadow-inner select-text whitespace-pre-wrap"></div>
       </div>
 
       <!-- Body: PDF Embed -->
@@ -865,7 +865,7 @@
     </div>
   </div>
 
-  <!-- Boot Script -->
-  <script type="module" src="js/app.js"></script>
+  <!-- Boot Script with Cache Busting -->
+  <script type="module" src="js/app.js?v=2.3"></script>
 </body>
 </html>
