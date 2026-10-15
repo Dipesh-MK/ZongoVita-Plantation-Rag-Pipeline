@@ -587,6 +587,7 @@ class ConversationEngine:
                 "section_title": chunk.section_title,
                 "page_numbers": chunk.page_numbers,
                 "text": chunk.text,
+                "content": chunk.text,
             }
 
         # Build prompt messages
@@ -720,16 +721,33 @@ class ConversationEngine:
                 s = sources_by_idx[idx]
                 p_start = s["page_numbers"][0] if s["page_numbers"] else 0
                 p_end = s["page_numbers"][-1] if s["page_numbers"] else 0
+                c_text = s["text"] or ""
+                resolved_doc_id = s.get("doc_id", "")
+                if not resolved_doc_id or not c_text or not s["page_numbers"]:
+                    try:
+                        from chat_store import chat_store
+                        c_info = chat_store.get_chunk(s["chunk_id"])
+                        if c_info:
+                            if not resolved_doc_id:
+                                resolved_doc_id = c_info.get("doc_id", "")
+                            if not c_text:
+                                c_text = c_info.get("content", "")
+                            if not s["page_numbers"] and c_info.get("page") is not None:
+                                p_start = c_info["page"]
+                                p_end = p_start
+                                s["page_numbers"] = [p_start]
+                    except Exception:
+                        pass
                 citations.append({
                     "chunk_id": s["chunk_id"],
-                    "doc_id": s.get("doc_id", ""),
+                    "doc_id": resolved_doc_id,
                     "doc_title": s["doc_title"],
                     "section_title": s["section_title"],
                     "page": p_start,
                     "page_end": p_end,
                     "page_numbers": s["page_numbers"],
-                    "snippet": s["text"][:300] + "...",
-                    "content": s["text"],
+                    "snippet": (c_text[:300] + "...") if len(c_text) > 300 else c_text,
+                    "content": c_text,
                     "index": idx,
                     "source_index": idx,
                 })

@@ -122,7 +122,7 @@ def verify_answer(
         for idx in cited_nums:
             src = sources_by_index[idx]
             cited_chunk_ids.append(src.get("chunk_id"))
-            cited_texts.append(f"[{idx}] {src.get('content', '')}")
+            cited_texts.append(f"[{idx}] {src.get('content') or src.get('text', '')}")
 
         joined_sources = "\n\n".join(cited_texts)
         prompt = (

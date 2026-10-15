@@ -467,28 +467,62 @@ export class ChatController {
     });
   }
 
-  openChunkInDocViewer(cit) {
+  async openChunkInDocViewer(cit) {
     if (!cit) return;
-    const docs = this.app?.documents?.documents || [];
-    let doc = docs.find((d) => d.doc_id === cit.doc_id);
-    if (!doc && cit.doc_title) {
-      doc = docs.find(
-        (d) =>
-          d.filename.toLowerCase() === cit.doc_title.toLowerCase() ||
-          cit.doc_title.toLowerCase().includes(d.filename.toLowerCase()) ||
-          d.filename.toLowerCase().includes(cit.doc_title.toLowerCase())
-      );
+    let docs = this.app?.documents?.documents || [];
+    if (docs.length === 0 && this.app?.documents?.loadDocuments) {
+      await this.app.documents.loadDocuments();
+      docs = this.app?.documents?.documents || [];
     }
+
+    let chunkData = null;
+    if (cit.chunk_id && (!cit.doc_id || !cit.content || cit.page === undefined)) {
+      try {
+        const res = await api.getChunk(cit.chunk_id);
+        if (res && res.chunk) {
+          chunkData = res.chunk;
+        }
+      } catch (e) {
+        console.warn("Could not fetch remote chunk details:", e);
+      }
+    }
+
+    const docId = cit.doc_id || chunkData?.doc_id;
+    let doc = docs.find((d) => d.doc_id === docId);
+
+    if (!doc && (cit.doc_title || chunkData?.filename)) {
+      const searchTitle = (chunkData?.filename || cit.doc_title || "").toLowerCase();
+      doc = docs.find((d) => {
+        const fn = d.filename.toLowerCase();
+        return fn === searchTitle || fn.includes(searchTitle) || searchTitle.includes(fn);
+      });
+    }
+
+    if (!doc && docId) {
+      doc = { doc_id: docId, filename: chunkData?.filename || cit.doc_title || "Document" };
+    }
+
     if (!doc && docs.length > 0) {
       doc = docs[0];
     }
+
     if (!doc) {
       alert("Unable to locate document for this citation.");
       return;
     }
-    const pageNum = cit.page !== undefined ? Number(cit.page) + 1 : (cit.page_numbers?.[0] ? Number(cit.page_numbers[0]) + 1 : 1);
-    const snippet = cit.content || cit.snippet || cit.text_snippet || "";
-    const secTitle = cit.section_title || "";
+
+    let pageNum = 1;
+    if (cit.page !== undefined && cit.page !== null) {
+      pageNum = Number(cit.page) + 1;
+    } else if (chunkData && chunkData.page !== undefined && chunkData.page !== null) {
+      pageNum = Number(chunkData.page) + 1;
+    } else if (Array.isArray(cit.page_numbers) && cit.page_numbers.length > 0) {
+      pageNum = Number(cit.page_numbers[0]) + 1;
+    }
+
+    const snippet = cit.content || chunkData?.content || cit.snippet || cit.text_snippet || "";
+    const secTitle = cit.section_title || chunkData?.parent_section_id || "";
+
     this.app?.documents?.openDocumentViewer(doc, pageNum, snippet, secTitle);
   }
 

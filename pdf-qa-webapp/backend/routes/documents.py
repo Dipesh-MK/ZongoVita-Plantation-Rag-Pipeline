@@ -694,7 +694,14 @@ async def get_document_chunks(doc_id: str) -> dict[str, Any]:
 async def get_document_file(doc_id: str):
     """Streams the raw PDF file for viewing directly in the browser."""
     doc = chat_store.get_document(doc_id)
-    matched_files = list(UPLOAD_DIR.glob(f"{doc_id}_*"))
+    matched_files = list(UPLOAD_DIR.glob(f"{doc_id}_*")) + list(UPLOAD_DIR.glob(f"*{doc_id}*"))
+    if not matched_files and doc and doc.get("filename"):
+        fn = doc["filename"]
+        matched_files = list(UPLOAD_DIR.glob(f"*{fn}*"))
+        if not matched_files:
+            pipe_upload = Path(__file__).resolve().parents[2] / "pdf-qa-pipeline" / "data" / "uploads"
+            if pipe_upload.exists():
+                matched_files = list(pipe_upload.glob(f"*{fn}*")) or list(pipe_upload.glob("*.pdf"))
     if not matched_files:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

@@ -224,10 +224,10 @@ async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
                             step_callback=on_step,
                         )
 
-                    converse_future = asyncio.to_thread(ctx.run, run_converse)
+                    converse_task = asyncio.create_task(asyncio.to_thread(ctx.run, run_converse))
 
                     # Yield step events dynamically while converse runs in thread
-                    while not converse_future.done():
+                    while not converse_task.done():
                         try:
                             step_msg = await asyncio.wait_for(step_queue.get(), timeout=0.1)
                             yield f"data: {json.dumps({'type': 'step', 'step': step_msg})}\n\n"
@@ -239,7 +239,7 @@ async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
                         step_msg = step_queue.get_nowait()
                         yield f"data: {json.dumps({'type': 'step', 'step': step_msg})}\n\n"
 
-                    conv_res = await converse_future
+                    conv_res = await converse_task
                     full_text = conv_res.answer
                     citations = conv_res.citations
                     state_summary = conv_res.state_summary

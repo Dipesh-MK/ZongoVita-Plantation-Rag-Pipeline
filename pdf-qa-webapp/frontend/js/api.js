@@ -259,6 +259,12 @@ export const api = {
     return res.json();
   },
 
+  async getChunk(chunkId) {
+    const res = await fetch(`${API_BASE}/review/chunk/${chunkId}`);
+    if (!res.ok) throw new Error("Failed to fetch chunk details");
+    return res.json();
+  },
+
   async updateChunk(chunkId, updates) {
     const res = await fetch(`${API_BASE}/review/chunk/${chunkId}`, {
       method: 'PATCH',

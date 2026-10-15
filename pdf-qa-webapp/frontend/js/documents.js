@@ -241,8 +241,14 @@ export class DocumentsController {
       const secInfo = secTitle ? ` • ${secTitle}` : "";
       this.viewerMetaEl.textContent = `${pageInfo}${secInfo} • Doc: ${(doc.filename || doc.doc_id || "").slice(0, 32)}`;
     }
+    // Reset and reload iframe to ensure page hash navigation triggers
     if (this.viewerIframeEl) {
-      this.viewerIframeEl.src = fileUrl;
+      this.viewerIframeEl.src = "about:blank";
+      setTimeout(() => {
+        if (this.viewerIframeEl) {
+          this.viewerIframeEl.src = fileUrl;
+        }
+      }, 40);
     }
     if (this.viewerNewTabBtnEl) {
       this.viewerNewTabBtnEl.href = fileUrl;
@@ -255,7 +261,7 @@ export class DocumentsController {
     if (highlightBoxEl && snippetTextEl) {
       if (snippet && snippet.trim()) {
         snippetTextEl.textContent = snippet;
-        if (chunkBadgeEl) chunkBadgeEl.textContent = secTitle ? `Section: ${secTitle}` : `Page ${pNum}`;
+        if (chunkBadgeEl) chunkBadgeEl.textContent = secTitle ? `Section: ${secTitle} • Page ${pNum}` : `Page ${pNum}`;
         highlightBoxEl.classList.remove("hidden");
       } else {
         highlightBoxEl.classList.add("hidden");

@@ -563,6 +563,27 @@ class ChatStore:
                 result.append(d)
             return result
 
+    def get_chunk(self, chunk_id: str) -> Optional[dict[str, Any]]:
+        """Retrieves a single chunk by chunk_id, joining document metadata."""
+        with self._get_connection() as conn:
+            row = conn.execute(
+                """
+                SELECT c.*, d.filename, d.version
+                FROM chunks c
+                LEFT JOIN documents d ON c.doc_id = d.doc_id
+                WHERE c.chunk_id = ?
+                """,
+                (chunk_id,),
+            ).fetchone()
+            if not row:
+                return None
+            d = dict(row)
+            try:
+                d["bbox"] = json.loads(d["bbox"])
+            except Exception:
+                pass
+            return d
+
     # -------------------------------------------------------------------------
     # Review Queue Operations
     # -------------------------------------------------------------------------

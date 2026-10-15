@@ -82,6 +82,18 @@ async def get_document_review_chunks(doc_id: str) -> dict[str, Any]:
     }
 
 
+@router.get("/chunk/{chunk_id}")
+async def get_chunk_details(chunk_id: str) -> dict[str, Any]:
+    """Retrieves full chunk details including document metadata."""
+    chunk = chat_store.get_chunk(chunk_id)
+    if not chunk:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Chunk '{chunk_id}' not found.",
+        )
+    return {"chunk": chunk}
+
+
 @router.patch("/chunk/{chunk_id}")
 async def update_chunk(chunk_id: str, req: ChunkUpdateRequest) -> dict[str, Any]:
     """Updates a single chunk's status, content, or block_type during review."""

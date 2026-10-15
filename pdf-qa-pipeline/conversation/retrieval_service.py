@@ -132,10 +132,15 @@ class RetrievalResult:
             return self._chunks_cache
         res: list[RetrievalChunk] = []
         for h in self.hits:
+            p_val = h.get("page")
+            p_end_val = h.get("page_end", p_val)
+            pgs = list(h.get("page_numbers") or [])
+            if not pgs and p_val is not None:
+                pgs = list(range(int(p_val), int(p_end_val) + 1 if p_end_val is not None else int(p_val) + 1))
             res.append(
                 RetrievalChunk(
                     chunk_id=h.get("chunk_id", ""),
-                    text=h.get("text", ""),
+                    text=h.get("text") or h.get("content") or "",
                     score=float(h.get("score", 0.0)),
                     source=h.get("source", "vector"),
                     domain_ids=list(h.get("domain_ids") or []),
@@ -144,7 +149,7 @@ class RetrievalResult:
                     doc_id=h.get("doc_id", ""),
                     doc_title=h.get("doc_title", ""),
                     section_title=h.get("section_title", ""),
-                    page_numbers=list(h.get("page_numbers") or []),
+                    page_numbers=pgs,
                     rrf_score=h.get("rrf_score"),
                 )
             )
