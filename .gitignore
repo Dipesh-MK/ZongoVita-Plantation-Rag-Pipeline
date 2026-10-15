@@ -50,6 +50,13 @@ data/images/*
 .coverage
 htmlcov/
 
+# App Logs & Local Caches
+.zongo_logs/
+pdf-qa-pipeline/data/qdrant/
+*.qdrant
+pdf-qa-pipeline/data/eval/
+data/eval/
+
 # Editor & OS
 .vscode/
 .idea/

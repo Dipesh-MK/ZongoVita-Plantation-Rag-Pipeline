@@ -30,6 +30,25 @@ export class SettingsController {
     this.verificationStatusTextEl = document.getElementById("verification-status-text");
     this.clearDocsBtnEl = document.getElementById("clear-docs-btn");
 
+    // Data Tab & Modal Elements
+    this.refreshDataCountsBtnEl = document.getElementById("refresh-data-counts-btn");
+    this.dataPreviewStoresGridEl = document.getElementById("data-preview-stores-grid");
+    this.dataPreviewKeptGridEl = document.getElementById("data-preview-kept-grid");
+    this.openClearModalBtnEl = document.getElementById("open-clear-chunks-modal-btn");
+    this.clearChunksModalEl = document.getElementById("clear-chunks-modal");
+    this.clearModalCloseBtnEl = document.getElementById("clear-chunks-modal-close-btn");
+    this.clearModalCancelBtnEl = document.getElementById("clear-chunks-cancel-btn");
+    this.clearModalConfirmInputEl = document.getElementById("clear-chunks-confirm-input");
+    this.clearModalSubmitBtnEl = document.getElementById("clear-chunks-submit-btn");
+    this.clearModalErrorEl = document.getElementById("clear-chunks-modal-error");
+    this.modalWillDeleteListEl = document.getElementById("modal-will-delete-list");
+    this.modalWillKeepListEl = document.getElementById("modal-will-keep-list");
+    this.clearReportCardEl = document.getElementById("clear-chunks-report-card");
+    this.clearReportStatusBadgeEl = document.getElementById("clear-report-status-badge");
+    this.clearReportBodyEl = document.getElementById("clear-chunks-report-body");
+
+    this.latestPreview = null;
+
     this._bindEvents();
   }
 
@@ -66,14 +85,48 @@ export class SettingsController {
       this.saveRemoteBtnEl.addEventListener("click", () => this.saveRemoteConnection());
     }
 
-    // Clear Document Repository
+    // Clear Document Repository button on LLM tab -> switch to Data tab and open Clear Chunks modal
     if (this.clearDocsBtnEl) {
-      this.clearDocsBtnEl.addEventListener("click", () => this.clearAllDocuments());
+      this.clearDocsBtnEl.addEventListener("click", () => {
+        if (this.app?.activateSettingsTab) {
+          this.app.activateSettingsTab("data");
+        }
+        this.openClearChunksModal();
+      });
+    }
+
+    // Data tab events
+    if (this.refreshDataCountsBtnEl) {
+      this.refreshDataCountsBtnEl.addEventListener("click", () => this.loadDataPreviewCounts());
+    }
+    if (this.openClearModalBtnEl) {
+      this.openClearModalBtnEl.addEventListener("click", () => this.openClearChunksModal());
+    }
+    if (this.clearModalCloseBtnEl) {
+      this.clearModalCloseBtnEl.addEventListener("click", () => this.closeClearChunksModal());
+    }
+    if (this.clearModalCancelBtnEl) {
+      this.clearModalCancelBtnEl.addEventListener("click", () => this.closeClearChunksModal());
+    }
+    if (this.clearModalConfirmInputEl) {
+      this.clearModalConfirmInputEl.addEventListener("input", () => {
+        const val = this.clearModalConfirmInputEl.value;
+        if (this.clearModalSubmitBtnEl) {
+          this.clearModalSubmitBtnEl.disabled = val !== "CLEAR";
+        }
+        if (this.clearModalErrorEl) {
+          this.clearModalErrorEl.classList.add("hidden");
+        }
+      });
+    }
+    if (this.clearModalSubmitBtnEl) {
+      this.clearModalSubmitBtnEl.addEventListener("click", () => this.submitClearAllChunks());
     }
   }
 
   async init() {
     await this.loadLLMSettings();
+    await this.loadDataPreviewCounts();
   }
 
   async loadLLMSettings() {
@@ -85,6 +138,218 @@ export class SettingsController {
     } catch (err) {
       console.error("Failed to load LLM settings:", err);
     }
+  }
+
+  async loadDataPreviewCounts() {
+    try {
+      const preview = await api.getClearChunksPreview();
+      this.latestPreview = preview;
+      this.renderDataPreviewCounts(preview);
+      return preview;
+    } catch (err) {
+      console.error("Failed to load data preview counts:", err);
+      return null;
+    }
+  }
+
+  renderDataPreviewCounts(preview) {
+    const stores = preview?.stores || {};
+    const kept = preview?.kept || {};
+
+    const storeLabels = [
+      { key: "chunks", label: "SQLite Chunks", icon: "segment" },
+      { key: "vector_store", label: "Qdrant Vectors", icon: "scatter_plot" },
+      { key: "graph_nodes", label: "Graph Nodes", icon: "Account_Tree" },
+      { key: "graph_edges", label: "Graph Edges", icon: "timeline" },
+      { key: "review_queue", label: "Review Queue", icon: "rate_review" },
+      { key: "documents", label: "Documents Table", icon: "description" },
+      { key: "dedup_registry", label: "Dedup Registry", icon: "fingerprint" },
+      { key: "image_files", label: "Extracted Images", icon: "image" },
+    ];
+
+    if (this.dataPreviewStoresGridEl) {
+      this.dataPreviewStoresGridEl.innerHTML = storeLabels
+        .map(({ key, label }) => {
+          const val = Number(stores[key] ?? 0);
+          return `
+            <div class="p-space-md rounded-lg bg-surface-container-low border border-outline-variant/40 flex flex-col justify-between">
+              <span class="font-label-sm text-label-sm text-outline uppercase font-code-sm">${this._escapeHtml(label)}</span>
+              <span class="font-headline-md text-headline-md text-on-surface font-code-md mt-1" data-store-count="${this._escapeHtml(key)}">${val}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    const keptLabels = [
+      { key: "uploaded_pdfs", label: "Source PDFs (data/uploads)" },
+      { key: "chat_sessions", label: "Chat Sessions" },
+      { key: "chat_messages", label: "Chat Messages & Citations" },
+      { key: "logs_events", label: "Observability Events (logs.db)" },
+    ];
+
+    if (this.dataPreviewKeptGridEl) {
+      this.dataPreviewKeptGridEl.innerHTML = keptLabels
+        .map(({ key, label }) => {
+          const val = Number(kept[key] ?? 0);
+          return `
+            <div class="p-space-md rounded-lg bg-surface-container-low/60 border border-outline-variant/30 flex flex-col justify-between">
+              <span class="font-label-sm text-label-sm text-outline uppercase font-code-sm">${this._escapeHtml(label)}</span>
+              <span class="font-headline-sm text-headline-sm text-primary font-code-md mt-1" data-kept-count="${this._escapeHtml(key)}">${val}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  async openClearChunksModal() {
+    const preview = (await this.loadDataPreviewCounts()) || this.latestPreview || { stores: {}, kept: {} };
+    const s = preview.stores || {};
+    const k = preview.kept || {};
+
+    if (this.modalWillDeleteListEl) {
+      const items = [
+        `chunks table (${Number(s.chunks ?? 0)} rows)`,
+        `vector_store collection (${Number(s.vector_store ?? 0)} vectors)`,
+        `graph_nodes (${Number(s.graph_nodes ?? 0)} nodes)`,
+        `graph_edges (${Number(s.graph_edges ?? 0)} edges)`,
+        `review_queue (${Number(s.review_queue ?? 0)} pending items)`,
+        `documents table (${Number(s.documents ?? 0)} records)`,
+        `dedup_registry (${Number(s.dedup_registry ?? 0)} hash/near-dup entries)`,
+        `image_files in data/images (${Number(s.image_files ?? 0)} files)`,
+      ];
+      this.modalWillDeleteListEl.innerHTML = items
+        .map((txt) => `<li class="flex items-center gap-1.5"><span class="text-error">•</span><span>${this._escapeHtml(txt)}</span></li>`)
+        .join("");
+    }
+
+    if (this.modalWillKeepListEl) {
+      const keptItems = [
+        `Uploaded source PDFs in data/uploads (${Number(k.uploaded_pdfs ?? 0)} files)`,
+        `Chat sessions (${Number(k.chat_sessions ?? 0)}) & messages (${Number(k.chat_messages ?? 0)})`,
+        `Observability logs in data/logs.db (${Number(k.logs_events ?? 0)} events)`,
+        `Evaluation datasets in data/eval`,
+        `LLM connection settings`,
+      ];
+      this.modalWillKeepListEl.innerHTML = keptItems
+        .map((txt) => `<li class="flex items-center gap-1.5"><span class="text-primary">✓</span><span>${this._escapeHtml(txt)}</span></li>`)
+        .join("");
+    }
+
+    if (this.clearModalConfirmInputEl) {
+      this.clearModalConfirmInputEl.value = "";
+    }
+    if (this.clearModalSubmitBtnEl) {
+      this.clearModalSubmitBtnEl.disabled = true;
+    }
+    if (this.clearModalErrorEl) {
+      this.clearModalErrorEl.classList.add("hidden");
+      this.clearModalErrorEl.textContent = "";
+    }
+    if (this.clearChunksModalEl) {
+      this.clearChunksModalEl.classList.remove("hidden");
+    }
+    if (this.clearModalConfirmInputEl) {
+      this.clearModalConfirmInputEl.focus();
+    }
+  }
+
+  closeClearChunksModal() {
+    if (this.clearChunksModalEl) {
+      this.clearChunksModalEl.classList.add("hidden");
+    }
+  }
+
+  async submitClearAllChunks() {
+    const confirmToken = this.clearModalConfirmInputEl ? this.clearModalConfirmInputEl.value : "";
+    if (confirmToken !== "CLEAR") {
+      if (this.clearModalErrorEl) {
+        this.clearModalErrorEl.textContent = "Please type CLEAR in uppercase to confirm.";
+        this.clearModalErrorEl.classList.remove("hidden");
+      }
+      return;
+    }
+
+    try {
+      if (this.clearModalSubmitBtnEl) {
+        this.clearModalSubmitBtnEl.disabled = true;
+        this.clearModalSubmitBtnEl.textContent = "Clearing & backing up...";
+      }
+
+      const report = await api.clearAllChunks("CLEAR", {
+        reason: "ui_danger_zone_clear_all_chunks",
+        backup: true,
+      });
+
+      this.closeClearChunksModal();
+      this.renderClearReport(report);
+
+      // Refresh preview counts, documents table, review queue, and chat citations
+      await this.loadDataPreviewCounts();
+      if (this.app?.documents?.loadDocuments) {
+        await this.app.documents.loadDocuments();
+      }
+      if (this.app?.reviewQueue?.loadQueue) {
+        await this.app.reviewQueue.loadQueue();
+      }
+      if (this.app?.chat?.updateDocumentCountBadge) {
+        await this.app.chat.updateDocumentCountBadge();
+      }
+      if (this.app?.chat?.refreshActiveSessionCitations) {
+        await this.app.chat.refreshActiveSessionCitations();
+      }
+    } catch (err) {
+      if (this.clearModalErrorEl) {
+        this.clearModalErrorEl.textContent = err.message || "Failed to clear chunks.";
+        this.clearModalErrorEl.classList.remove("hidden");
+      }
+    } finally {
+      if (this.clearModalSubmitBtnEl) {
+        this.clearModalSubmitBtnEl.disabled =
+          (this.clearModalConfirmInputEl ? this.clearModalConfirmInputEl.value : "") !== "CLEAR";
+        this.clearModalSubmitBtnEl.innerHTML = `
+          <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+          <span>Confirm &amp; Clear All Chunks</span>
+        `;
+      }
+    }
+  }
+
+  renderClearReport(report) {
+    if (!this.clearReportCardEl || !this.clearReportBodyEl) return;
+    this.clearReportCardEl.classList.remove("hidden");
+
+    if (this.clearReportStatusBadgeEl) {
+      this.clearReportStatusBadgeEl.textContent = (report.status || "ok").toUpperCase();
+    }
+
+    const stores = report.stores || {};
+    const storeRows = Object.entries(stores)
+      .map(([name, info]) => {
+        const cb = Number(info.count_before ?? 0);
+        const ca = Number(info.count_after ?? 0);
+        const st = info.status || "ok";
+        return `
+          <div class="flex items-center justify-between py-1 border-b border-outline-variant/20">
+            <span class="font-semibold text-on-surface">${this._escapeHtml(name)}</span>
+            <span class="text-outline">${cb} → ${ca} (${this._escapeHtml(st)})</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    const backupPath = report.backup_path || "None (backup disabled)";
+    this.clearReportBodyEl.innerHTML = `
+      <div class="p-space-sm rounded-DEFAULT bg-surface-container-low border border-outline-variant/40 space-y-1">
+        <div><span class="text-outline">Backup Directory:</span> <code class="text-primary font-semibold break-all" id="clear-report-backup-path">${this._escapeHtml(backupPath)}</code></div>
+        <div><span class="text-outline">Trace ID:</span> <code class="text-on-surface">${this._escapeHtml(report.trace_id || "")}</code></div>
+        <div><span class="text-outline">Timestamp:</span> <span>${this._escapeHtml(report.timestamp || "")}</span></div>
+      </div>
+      <div class="pt-2 space-y-0.5">
+        ${storeRows}
+      </div>
+    `;
   }
 
   renderActiveBanner() {
@@ -237,40 +502,6 @@ export class SettingsController {
       alert(`Remote model configured and set as active: ${model}`);
     } catch (err) {
       alert("Failed to save remote model: " + err.message);
-    }
-  }
-
-  async clearAllDocuments() {
-    const confirmed = confirm(
-      "Are you sure you want to permanently clear all ingested documents, layout chunks, and OCR caches? This cannot be undone."
-    );
-    if (!confirmed) return;
-
-    try {
-      if (this.clearDocsBtnEl) {
-        this.clearDocsBtnEl.disabled = true;
-        this.clearDocsBtnEl.textContent = "Clearing...";
-      }
-      await api.clearDocuments();
-      alert("All documents and chunks have been cleared successfully.");
-
-      // Refresh documents table and count badges
-      if (this.app?.documents?.loadDocuments) {
-        await this.app.documents.loadDocuments();
-      }
-      if (this.app?.chat?.updateDocumentCountBadge) {
-        await this.app.chat.updateDocumentCountBadge();
-      }
-    } catch (err) {
-      alert("Failed to clear documents: " + err.message);
-    } finally {
-      if (this.clearDocsBtnEl) {
-        this.clearDocsBtnEl.disabled = false;
-        this.clearDocsBtnEl.innerHTML = `
-          <span class="material-symbols-outlined text-[18px]">delete_forever</span>
-          <span>Clear All Documents & Chunks</span>
-        `;
-      }
     }
   }
 

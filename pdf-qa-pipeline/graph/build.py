@@ -15,7 +15,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from observability import log_step, trace_context
+from observability import log_data_change, log_step, trace_context
 from storage.models import Chunk
 from graph.extractor import extract_from_chunk
 from graph.resolver import EntityResolver
@@ -54,6 +54,9 @@ def build_graph(
         input_payload={"doc_ids": doc_ids, "chunk_count": len(chunks)},
         log_root_step=True,
     ) as trace_id:
+        nodes_before = len(graph_store.list_nodes(active_only=False))
+        edges_before = len(graph_store.list_edges(active_only=True))
+
         active_chunks_by_doc: dict[str, list[str]] = defaultdict(list)
         superseded_chunk_ids: list[str] = []
         rejected_chunk_ids: list[str] = []
@@ -148,6 +151,36 @@ def build_graph(
                 upserted_node_ids.add(src_node["node_id"])
                 upserted_node_ids.add(dst_node["node_id"])
                 upserted_edge_ids.add(edge["edge_id"])
+
+        nodes_after = len(graph_store.list_nodes(active_only=False))
+        edges_after = len(graph_store.list_edges(active_only=True))
+
+        if upserted_node_ids:
+            log_data_change(
+                store="graph_nodes",
+                operation="insert",
+                count_before=nodes_before,
+                count_after=nodes_after,
+                affected_count=len(upserted_node_ids),
+                affected_ids_sample=sorted(upserted_node_ids)[:20],
+                actor="ingestion",
+                reason="build_graph",
+                component="graph.build",
+                trace_id=trace_id,
+            )
+        if upserted_edge_ids:
+            log_data_change(
+                store="graph_edges",
+                operation="insert",
+                count_before=edges_before,
+                count_after=edges_after,
+                affected_count=len(upserted_edge_ids),
+                affected_ids_sample=sorted(upserted_edge_ids)[:20],
+                actor="ingestion",
+                reason="build_graph",
+                component="graph.build",
+                trace_id=trace_id,
+            )
 
         summary = {
             "trace_id": trace_id,

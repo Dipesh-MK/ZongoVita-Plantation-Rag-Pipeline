@@ -1,0 +1,308 @@
+[
+  {
+    "domain_id": "chiller_utilities",
+    "label": "Chiller and Cooling Utilities",
+    "aliases": [
+      "chiller",
+      "cooling",
+      "air cooler",
+      "water cooler",
+      "chilled water",
+      "refrigeration"
+    ],
+    "source_titles": [
+      "CHILLER – PART I: PRINCIPLE AND CONSTRUCTION",
+      "CHILLER – PART II: PHARMACEUTICAL APPLICATIONS AND MAINTENANCE",
+      "AIR COOLER : PRINCIPLE, TYPES AND CONSTRUCTION",
+      "AIR COOLER  : PHARMACEUTICAL USE, CONTROL AND MAINTENANCE",
+      "WATER COOLER : PRINCIPLE, COMPONENTS AND HEAT TRANSFER",
+      "WATER COOLER – PART II: PHARMACEUTICAL APPLICATIONS, QUALITY AND MAINTENANCE"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "pumps_and_hydraulics",
+    "label": "Pumps and Fluid Transfer",
+    "aliases": [
+      "pump",
+      "centrifugal pump",
+      "positive displacement",
+      "hydraulics",
+      "impeller",
+      "fluid transfer"
+    ],
+    "source_titles": [
+      "PUMP – INTRODUCTION, PURPOSE AND BASIC PRINCIPLE",
+      "PUMP – TYPES, COMPONENTS AND CONSTRUCTION",
+      "PUMP – OPERATION, HYDRAULICS AND CONTROL",
+      "PUMP – PHARMACEUTICAL APPLICATIONS, QUALITY AND SAFETY",
+      "PUMP – MAINTENANCE, TROUBLESHOOTING AND RELIABILITY"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "electric_motors",
+    "label": "Electric Motors and Drives",
+    "aliases": [
+      "motor",
+      "electric motor",
+      "induction motor",
+      "squirrel cage",
+      "stator",
+      "rotor",
+      "torque"
+    ],
+    "source_titles": [
+      "MOTOR – INTRODUCTION, PURPOSE AND BASIC PRINCIPLE",
+      "MOTOR – CONSTRUCTION, TYPES AND MAJOR COMPONENTS",
+      "MOTOR – OPERATION, STARTING, SPEED CONTROL AND EFFICIENCY",
+      "MOTOR – PHARMACEUTICAL APPLICATIONS, SAFETY AND QUALITY",
+      "MOTOR – MAINTENANCE, TROUBLESHOOTING AND RELIABILITY"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "transformers_and_power",
+    "label": "Transformers and Electrical Distribution",
+    "aliases": [
+      "transformer",
+      "voltage regulation",
+      "windings",
+      "power distribution",
+      "magnetic core",
+      "electrical losses"
+    ],
+    "source_titles": [
+      "TRANSFORMER – INTRODUCTION, PURPOSE AND BASIC PRINCIPLE",
+      "TRANSFORMER – CONSTRUCTION, TYPES AND MAJOR COMPONENTS",
+      "TRANSFORMER – OPERATION, VOLTAGE CONTROL, LOSSES AND EFFICIENCY",
+      "TRANSFORMER – PHARMACEUTICAL PLANT APPLICATIONS, SAFETY AND QUALITY"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "boiler_and_steam",
+    "label": "Boilers and Steam Systems",
+    "aliases": [
+      "boiler",
+      "steam",
+      "clean steam",
+      "condensate",
+      "steam generation",
+      "boiler feed"
+    ],
+    "source_titles": [
+      "BOILER – INTRODUCTION, PRINCIPLE AND CONSTRUCTION",
+      "BOILER – OPERATION, PHARMACEUTICAL USE, SAFETY AND MAINTENANCE"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "cleanroom_hvac_ahu",
+    "label": "Air Handling Units and Cleanroom HVAC",
+    "aliases": [
+      "ahu",
+      "air handling unit",
+      "hvac",
+      "cleanroom air",
+      "hepa",
+      "air changes",
+      "room pressure"
+    ],
+    "source_titles": [
+      "AHU – INTRODUCTION, PRINCIPLE AND CONSTRUCTION",
+      "AHU – PHARMACEUTICAL APPLICATIONS, GMP, MAINTENANCE AND SAFETY"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "compressed_air_systems",
+    "label": "Air Compressors and Pneumatics",
+    "aliases": [
+      "compressor",
+      "compressed air",
+      "reciprocating compressor",
+      "screw compressor",
+      "instrument air",
+      "air filtration"
+    ],
+    "source_titles": [
+      "COMPRESSOR – INTRODUCTION, PRINCIPLE AND TYPES",
+      "COMPRESSOR – PHARMACEUTICAL USE, AIR QUALITY, SAFETY AND MAINTENANCE"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "tablet_compression",
+    "label": "Tablet Compression and Press Machinery",
+    "aliases": [
+      "tablet press",
+      "compression",
+      "rotary press",
+      "punch",
+      "die table",
+      "pre-compression",
+      "main compression"
+    ],
+    "source_titles": [
+      "OSD MACHINES – TABLET AND CAPSULE MANUFACTURING",
+      "TABLET COMPRESSION: MACHINE AND OPERATING",
+      "TABLET COMPRESSION: MACHINE AND OPERATING PRINCIPLES",
+      "PRINCIPLES",
+      "TABLET COMPRESSION: IN-PROCESS QUALITY CONTROL"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "granulation_and_drying",
+    "label": "Granulation and Fluid Bed Drying",
+    "aliases": [
+      "granulation",
+      "wet granulation",
+      "dry granulation",
+      "fluid bed dryer",
+      "fbd",
+      "rapid mixer granulator",
+      "rmg"
+    ],
+    "source_titles": [
+      "GRANULATION AND BLENDING: PURPOSE AND PRINCIPLES",
+      "WET GRANULATION: EQUIPMENT AND PROCESS",
+      "DRY GRANULATION AND DIRECT COMPRESSION",
+      "BLENDING: LUBRICATION AND BLEND UNIFORMITY"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "tablet_coating",
+    "label": "Tablet Coating and Pan Systems",
+    "aliases": [
+      "coating",
+      "film coating",
+      "perforated pan",
+      "spray gun",
+      "atomization",
+      "weight gain"
+    ],
+    "source_titles": [
+      "COATING: PURPOSE, FORMULATION AND EQUIPMENT",
+      "COATING: PROCESS CONTROL AND DEFECT PREVENTION"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "capsule_filling",
+    "label": "Capsule Encapsulation and Filling",
+    "aliases": [
+      "capsule",
+      "encapsulation",
+      "tamping pin",
+      "dosing disc",
+      "hard gelatin capsule",
+      "pellet filling"
+    ],
+    "source_titles": [
+      "CAPSULE ENCAPSULATION: MATERIALS AND EQUIPMENT",
+      "ENCAPSULATION: QUALITY CHECKS AND COMMON DEFECTS"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "dispensing_and_raw_materials",
+    "label": "Raw Materials and Dispensing",
+    "aliases": [
+      "dispensing",
+      "raw materials",
+      "weighing booth",
+      "sampling",
+      "quarantine",
+      "material issuance"
+    ],
+    "source_titles": [
+      "RAW MATERIALS: RECEIPT AND SUPPLIER QUALIFICATION",
+      "RAW MATERIALS: SAMPLING, TESTING AND RELEASE",
+      "DISPENSING: WEIGHING AND MATERIAL ISSUANCE",
+      "DISPENSING: CONTROLS, EQUIPMENT AND RECORDS"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "quality_testing",
+    "label": "Quality Control and Physical Testing",
+    "aliases": [
+      "dissolution",
+      "disintegration",
+      "hardness",
+      "friability",
+      "quality testing",
+      "stability testing",
+      "qc laboratory"
+    ],
+    "source_titles": [
+      "TESTING STRATEGY: IN-PROCESS, RELEASE AND STABILITY",
+      "LABORATORY METHODS, SAMPLING AND DATA INTEGRITY",
+      "FINISHED-PRODUCT QUALITY ATTRIBUTES"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "gmp_and_facility",
+    "label": "GMP, Cleaning and Facility Design",
+    "aliases": [
+      "gmp",
+      "good manufacturing practice",
+      "facility design",
+      "cross-contamination",
+      "cleaning validation",
+      "airlock",
+      "batch disposition"
+    ],
+    "source_titles": [
+      "GOOD MANUFACTURING PRACTICE AND DOCUMENTATION",
+      "FACILITY DESIGN AND CONTAMINATION CONTROL",
+      "OSD MACHINES – PACKAGING, CLEANING, MAINTENANCE AND GMP CONTROL",
+      "EQUIPMENT CLEANING AND STATUS CONTROL",
+      "BATCH RECORD REVIEW AND BATCH DISPOSITION"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  },
+  {
+    "domain_id": "process_formulation",
+    "label": "OSD Process Formulation and Powder Flow",
+    "aliases": [
+      "product design",
+      "formulation",
+      "process selection",
+      "powder flow",
+      "material flow",
+      "segregation",
+      "excipients"
+    ],
+    "source_titles": [
+      "OSD MACHINES – INTRODUCTION AND PROCESS EQUIPMENT",
+      "INTRODUCTION",
+      "PRODUCT DESIGN, FORMULATION AND PROCESS SELECTION",
+      "RAW MATERIAL ATTRIBUTES AND THEIR EFFECT ON",
+      "RAW MATERIAL ATTRIBUTES AND THEIR EFFECT ON PROCESSABILITY",
+      "PROCESSABILITY",
+      "MATERIAL FLOW, SEGREGATION AND TRANSFER CONTROL",
+      "granules,"
+    ],
+    "needs_review": true,
+    "created_by": "llm"
+  }
+]

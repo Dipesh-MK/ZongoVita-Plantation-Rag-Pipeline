@@ -52,7 +52,12 @@ from ingestion.extractors.ocr_extractor import extract_text_region
 from ingestion.extractors.table_extractor import extract_table_region
 from ingestion.extractors.figure_extractor import extract_figure_region
 from ingestion.hierarchy.assembler import assemble_chunks
-from observability import log_step, trace_context
+from maintenance.clear_chunks import (
+    clear_all_chunks,
+    ingestion_job_lock,
+    register_dedup_service,
+)
+from observability import log_data_change, log_step, trace_context
 
 from chat_store import chat_store
 
@@ -71,12 +76,25 @@ _staged_revisions: dict[str, dict[str, Any]] = {}
 
 # Global DedupService instance
 dedup_service = DedupService()
+register_dedup_service(dedup_service)
 
 
 def _init_dedup_service() -> None:
-    """Synchronizes DedupService with existing SQLite documents on startup."""
+    """Synchronizes DedupService with existing SQLite documents."""
     try:
         existing_docs = chat_store.list_documents()
+        sql_doc_ids = {d["doc_id"] for d in existing_docs}
+        # Remove any in-memory entries that were cleared from SQLite (e.g. via CLI clear_chunks)
+        for h, did in list(dedup_service.hasher._hashes.items()):
+            if did not in sql_doc_ids:
+                dedup_service.hasher._hashes.pop(h, None)
+        for did in list(dedup_service._docs.keys()):
+            if did not in sql_doc_ids:
+                dedup_service._docs.pop(did, None)
+        for did in list(dedup_service.near_dup._doc_embeddings.keys()):
+            if did not in sql_doc_ids:
+                dedup_service.near_dup._doc_embeddings.pop(did, None)
+
         for doc in existing_docs:
             doc_id = doc["doc_id"]
             fhash = doc["file_hash"]
@@ -110,12 +128,13 @@ async def _assemble_chunks_with_progress(
     VLM figure processing, broadcasting progress like 'processing figure 3/8...'.
     Returns the assembled list of Chunk models.
     """
-    with trace_context(
-        component="webapp.documents",
-        step_name="document_ingestion",
-        input_payload={"doc_id": doc_id, "pdf_path": pdf_path},
-        log_root_step=True,
-    ):
+    with ingestion_job_lock(job_id=f"upload_{doc_id}"):
+      with trace_context(
+          component="webapp.documents",
+          step_name="document_ingestion",
+          input_payload={"doc_id": doc_id, "pdf_path": pdf_path},
+          log_root_step=True,
+      ):
         yield {
             "type": "progress",
             "stage": "sections",
@@ -244,24 +263,77 @@ async def _assemble_chunks_with_progress(
             if c.verification_status not in ("unverified",):
                 c.verification_status = "pending"
 
+        # Refine chunks (header merging, ~350-token merging with sentence overlap, embed_text)
+        from ingestion.hierarchy.retrieval_chunker import refine
+        from ingestion.hierarchy.section_detector import merge_section_headers
+        from retrieval.embedder import get_embedder
+        from retrieval.vector_store import VectorStore
+
+        doc_title, _ = merge_section_headers(headers)
+        refined_chunks = refine(all_chunks, headers)
+
+        total_to_embed = len(refined_chunks)
+        if total_to_embed > 0:
+            embedder = get_embedder()
+            texts_to_embed = [
+                c.embed_text if c.embed_text else c.content for c in refined_chunks
+            ]
+            bs = embedder.batch_size
+            all_vecs: list[list[float]] = []
+            for start_idx in range(0, total_to_embed, bs):
+                end_idx = min(start_idx + bs, total_to_embed)
+                batch_vecs = await asyncio.to_thread(
+                    embedder.encode_passages,
+                    texts_to_embed[start_idx:end_idx],
+                    batch_size=bs,
+                )
+                all_vecs.extend(batch_vecs)
+                pct = 85 + int((end_idx / max(1, total_to_embed)) * 10)
+                yield {
+                    "type": "progress",
+                    "stage": "embedding",
+                    "current": end_idx,
+                    "total": total_to_embed,
+                    "percent": pct,
+                    "message": f"embedding {end_idx}/{total_to_embed}",
+                }
+                await asyncio.sleep(0.01)
+
+            for ch, vec in zip(refined_chunks, all_vecs):
+                ch.embedding = vec
+
+            vstore = VectorStore()
+            await asyncio.to_thread(
+                vstore.upsert_chunks,
+                refined_chunks,
+                all_vecs,
+                doc_title,
+                True,
+            )
+
         log_step(
             component="webapp.documents",
             step_name="chunks_assembled",
             input_payload={"doc_id": doc_id},
-            output_payload={"chunk_count": len(all_chunks), "is_scanned": is_scanned},
+            output_payload={
+                "raw_chunk_count": len(all_chunks),
+                "refined_chunk_count": len(refined_chunks),
+                "doc_title": doc_title,
+                "is_scanned": is_scanned,
+            },
         )
 
         yield {
             "type": "progress",
             "stage": "complete",
-            "percent": 95,
-            "message": f"Assembled {len(all_chunks)} chunks. Storing in database...",
+            "percent": 98,
+            "message": f"Refined & indexed {len(refined_chunks)} chunks. Storing in database...",
         }
 
-        # Yield final chunks for caller to persist
+        # Yield final refined chunks for caller to persist
         yield {
             "type": "chunks_assembled",
-            "chunks": all_chunks,
+            "chunks": refined_chunks,
             "is_scanned": is_scanned,
         }
 
@@ -317,8 +389,22 @@ async def upload_document(
             detail=f"Unable to read PDF file structure: {str(e)}",
         )
 
-    # 2. Check deduplication service
+    # 2. Check deduplication service (sync with SQLite first so external CLI clears are respected)
+    _init_dedup_service()
+    dedup_before = len(dedup_service._docs)
     dedup_res = dedup_service.check(file_bytes, extracted_text)
+    if dedup_res.action == "new":
+        log_data_change(
+            store="dedup_registry",
+            operation="insert",
+            count_before=dedup_before,
+            count_after=len(dedup_service._docs),
+            affected_count=1,
+            affected_ids_sample=[dedup_res.doc_id],
+            actor="ingestion",
+            reason="register_new_document",
+            component="webapp.documents",
+        )
 
     # Case A: Exact duplicate -> 409 Conflict
     if dedup_res.action == "reject_exact":
@@ -633,74 +719,48 @@ async def get_document_file(doc_id: str):
 @router.delete("")
 @router.post("/clear")
 async def clear_all_documents() -> dict[str, Any]:
-    """Clears all documents, chunks, cached pipeline files, AND erases the Knowledge Graph."""
-    from graph.store import SQLiteGraphStore
+    """Clears all ingestion-derived stores via the universal maintenance.clear_chunks action."""
+    from maintenance.clear_chunks import IngestionInProgressError, clear_all_chunks
 
-    with trace_context(
-        component="webapp.documents",
-        step_name="clear_all_documents",
-        input_payload={"action": "clear_all_documents_and_graph"},
-        log_root_step=True,
-    ):
-        existing_docs = chat_store.list_documents()
-        doc_count = len(existing_docs)
-
-        # 1. Clear documents & chunks in webapp SQLite
-        chat_store.clear_all_documents()
-
-        # 2. Erase Knowledge Graph (nodes, edges, chunk_sources) in data/graph.db
-        graph_cleared = {"deleted_nodes": 0, "deleted_edges": 0, "deleted_chunk_sources": 0}
-        try:
-            graph_store = SQLiteGraphStore()
-            graph_cleared = graph_store.clear_all()
-        except Exception as e:
-            logger.warning("Could not clear knowledge graph DB: %s", e)
-
-        # 3. Reset in-memory dedup service caches
-        dedup_service.hasher._hashes.clear()
-        dedup_service.near_dup._doc_embeddings.clear()
-        dedup_service._docs.clear()
-
-        # 4. Remove stored files from UPLOAD_DIR and STAGING_DIR
-        deleted_files = 0
-        for f in UPLOAD_DIR.glob("*"):
-            if f.is_file() and f.name != ".gitkeep":
-                try:
-                    f.unlink()
-                    deleted_files += 1
-                except Exception as e:
-                    logger.warning("Could not delete %s: %s", f, e)
-        for f in STAGING_DIR.glob("*"):
-            if f.is_file() and f.name != ".gitkeep":
-                try:
-                    f.unlink()
-                except Exception as e:
-                    logger.warning("Could not delete staging file %s: %s", f, e)
-
-        summary_payload = {
-            "cleared_documents": doc_count,
-            "deleted_pdf_files": deleted_files,
-            "deleted_graph_nodes": graph_cleared["deleted_nodes"],
-            "deleted_graph_edges": graph_cleared["deleted_edges"],
-            "deleted_graph_chunks": graph_cleared["deleted_chunk_sources"],
-        }
-
-        log_step(
-            component="webapp.documents",
-            step_name="memory_and_graph_erased",
-            input_payload={"requested_by": "user"},
-            output_payload=summary_payload,
+    try:
+        report = clear_all_chunks(
+            actor="ui",
+            reason="clear_all_documents_endpoint",
+            backup=True,
+            dry_run=False,
+        )
+    except IngestionInProgressError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
         )
 
-        return {
-            "status": "cleared",
-            **summary_payload,
-            "message": (
-                f"Successfully cleared {doc_count} document(s), {deleted_files} file(s), "
-                f"and erased Knowledge Graph ({graph_cleared['deleted_nodes']} nodes, "
-                f"{graph_cleared['deleted_edges']} edges)."
-            ),
-        }
+    # Also clean up temporary staging files (never touch UPLOAD_DIR source PDFs)
+    for f in STAGING_DIR.glob("*"):
+        if f.is_file() and f.name != ".gitkeep":
+            try:
+                f.unlink()
+            except Exception as e:
+                logger.warning("Could not delete staging file %s: %s", f, e)
+
+    cb = report.get("counts_before", {})
+    return {
+        "status": "cleared",
+        "cleared_documents": cb.get("documents", 0),
+        "deleted_pdf_files": 0,
+        "deleted_vectors": cb.get("vector_store", 0),
+        "deleted_graph_nodes": cb.get("graph_nodes", 0),
+        "deleted_graph_edges": cb.get("graph_edges", 0),
+        "deleted_chunks": cb.get("chunks", 0),
+        "backup_path": report.get("backup_path"),
+        "report": report,
+        "message": (
+            f"Successfully cleared {cb.get('documents', 0)} document(s), "
+            f"{cb.get('chunks', 0)} chunk(s), and erased Knowledge Graph "
+            f"({cb.get('graph_nodes', 0)} nodes, {cb.get('graph_edges', 0)} edges). "
+            f"Uploaded source PDFs in data/uploads were preserved."
+        ),
+    }
 
 
 @router.websocket("/ws/upload")

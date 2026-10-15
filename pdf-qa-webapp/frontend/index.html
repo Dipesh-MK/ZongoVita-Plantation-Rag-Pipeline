@@ -237,6 +237,10 @@
                 </div>
               </div>
               <div class="flex items-center gap-space-sm">
+                <label for="grounded-mode-toggle" class="flex items-center gap-2 px-space-sm py-1 rounded-DEFAULT bg-surface-container-highest/20 text-surface-bright cursor-pointer select-none" title="ON: Grounded retrieval with citations from uploaded PDFs. OFF: Plain LLM chat.">
+                  <input id="grounded-mode-toggle" type="checkbox" checked class="accent-primary-container w-3.5 h-3.5 cursor-pointer" />
+                  <span class="font-label-sm text-label-sm font-code-sm tracking-wide">Grounded Mode</span>
+                </label>
                 <div class="flex items-center gap-2 px-space-sm py-1 rounded-DEFAULT bg-surface-container-highest/20 text-surface-bright">
                   <span class="relative flex h-2 w-2">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-90"></span>
@@ -460,37 +464,6 @@
             </div>
           </div>
         </div>
-
-        <!-- DOCUMENT VIEWER MODAL -->
-        <div id="document-viewer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/75 backdrop-blur-sm">
-          <div class="bg-surface-container-lowest w-full max-w-5xl h-[88vh] rounded-xl shadow-2xl overflow-hidden flex flex-col border border-outline-variant">
-            <!-- Header -->
-            <div class="p-space-md bg-surface-container-low flex items-center justify-between border-b border-outline-variant shrink-0">
-              <div class="flex items-center gap-space-sm min-w-0 pr-4">
-                <div class="w-8 h-8 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
-                </div>
-                <div class="min-w-0">
-                  <h3 id="doc-viewer-title" class="font-headline-sm text-headline-sm text-on-surface truncate">Document Viewer</h3>
-                  <span id="doc-viewer-meta" class="font-code-sm text-code-sm text-outline truncate block"></span>
-                </div>
-              </div>
-              <div class="flex items-center gap-space-sm shrink-0">
-                <a id="doc-viewer-newtab-btn" href="#" target="_blank" class="flex items-center gap-1.5 px-space-sm py-1 rounded-DEFAULT bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md border border-outline-variant">
-                  <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-                  <span>Open Fullscreen</span>
-                </a>
-                <button id="doc-viewer-close-btn" class="p-1.5 text-outline hover:text-on-surface rounded-DEFAULT hover:bg-surface-container transition-colors" type="button">
-                  <span class="material-symbols-outlined text-[20px]">close</span>
-                </button>
-              </div>
-            </div>
-            <!-- Body: PDF Embed -->
-            <div class="flex-1 w-full bg-surface-container-low min-h-0 relative">
-              <iframe id="doc-viewer-iframe" class="w-full h-full border-0" src="about:blank"></iframe>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- =====================================================================
@@ -521,6 +494,10 @@
                 <span class="material-symbols-outlined text-[16px]">palette</span>
                 <span>Appearance</span>
               </button>
+              <button id="tab-btn-data" class="flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md text-outline hover:text-on-surface transition-all" type="button">
+                <span class="material-symbols-outlined text-[16px]">database</span>
+                <span>Data</span>
+              </button>
             </div>
           </div>
 
@@ -534,7 +511,7 @@
                   <div class="flex items-center gap-2">
                     <span class="relative flex h-3 w-3">
                       <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
-                      <span class="relative inline-flex rounded-full h-3 w-3 bg-primary-container"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-2 bg-primary-container"></span>
                     </span>
                     <span class="font-label-sm text-label-sm font-code-sm text-outline tracking-wider uppercase">ACTIVE INFERENCE ENGINE</span>
                     <span id="active-model-banner-name" class="font-code-sm text-code-sm px-1.5 py-0.5 rounded-DEFAULT bg-primary-fixed text-on-primary-fixed font-semibold">Loading...</span>
@@ -627,13 +604,13 @@
                 <span class="font-code-sm text-code-sm text-error px-2 py-0.5 rounded-DEFAULT bg-error/10 uppercase font-semibold">Danger Zone</span>
               </div>
               <p class="font-body-md text-body-md text-outline">
-                Permanently clears all ingested PDF manuals, layout extractions, and chunk records from local SQLite storage. This resets the OCR and deduplication cache.
+                Manage derived ingestion chunks, vector store embeddings, knowledge graph nodes/edges, and backups in the dedicated Data tab.
               </p>
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pt-space-xs border-t border-outline-variant/40">
-                <span class="font-code-sm text-code-sm text-outline">Action will remove all stored documents, chunks, and files</span>
+                <span class="font-code-sm text-code-sm text-outline">Clears all derived ingestion stores (creates automatic backup in data/backups/)</span>
                 <button id="clear-docs-btn" class="px-space-md py-2 rounded-DEFAULT bg-error text-on-error hover:bg-error/90 font-headline-sm text-headline-sm flex items-center justify-center gap-2 transition-all shadow-sm active:translate-y-px" type="button">
                   <span class="material-symbols-outlined text-[18px]">delete_forever</span>
-                  <span>Clear All Documents & Chunks</span>
+                  <span>Clear All Chunks</span>
                 </button>
               </div>
             </div>
@@ -654,6 +631,140 @@
                 <button onclick="window.app?.setTheme('light')" class="p-space-md rounded-xl bg-surface-container-low border-2 border-outline-variant text-on-surface flex flex-col items-center gap-2 hover:opacity-90">
                   <span class="material-symbols-outlined text-[28px] text-primary">light_mode</span>
                   <span class="font-headline-sm text-headline-sm">Industrial Slate Light</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab C: Data & Danger Zone Pane -->
+          <div id="tab-content-data" class="hidden space-y-space-lg">
+            <!-- Live Store Preview Counts Card -->
+            <div class="rounded-xl bg-surface-container-lowest p-space-lg border border-outline-variant shadow-sm space-y-space-md">
+              <div class="flex flex-wrap items-center justify-between gap-space-sm">
+                <div>
+                  <h3 class="font-headline-md text-headline-md text-on-surface">Ingestion Stores Live Preview</h3>
+                  <p class="font-body-sm text-body-sm text-outline">
+                    Real-time counts across all ingestion-derived stores and preserved system stores.
+                  </p>
+                </div>
+                <button id="refresh-data-counts-btn" class="flex items-center gap-1.5 px-space-md py-1.5 rounded-DEFAULT bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md border border-outline-variant transition-colors" type="button">
+                  <span class="material-symbols-outlined text-[16px]">refresh</span>
+                  <span>Refresh Counts</span>
+                </button>
+              </div>
+
+              <!-- 8 Derived Stores Grid -->
+              <div>
+                <div class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-2 font-code-sm">Derived Ingestion Stores (Cleared by "Clear all chunks")</div>
+                <div id="data-preview-stores-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
+                  <!-- Populated by settings.js -->
+                </div>
+              </div>
+
+              <!-- Preserved Stores Grid -->
+              <div class="pt-2 border-t border-outline-variant/40">
+                <div class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-2 font-code-sm">Preserved Stores (Untouched by "Clear all chunks")</div>
+                <div id="data-preview-kept-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
+                  <!-- Populated by settings.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Danger Zone Card -->
+            <div class="rounded-xl bg-surface-container-lowest p-space-lg border-2 border-error/60 shadow-sm space-y-space-md">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-space-sm">
+                  <span class="material-symbols-outlined text-[24px] text-error">warning</span>
+                  <div>
+                    <h3 class="font-headline-md text-headline-md text-on-surface">Danger Zone — Clear All Chunks</h3>
+                    <p class="font-body-sm text-body-sm text-outline">
+                      Clears all derived ingestion stores (SQLite chunks, Qdrant vectors, Knowledge Graph nodes &amp; edges, review queue, document registry, dedup caches, and extracted figure images) after creating a timestamped backup in <code class="font-code-sm text-primary">data/backups/</code>.
+                    </p>
+                  </div>
+                </div>
+                <span class="font-code-sm text-code-sm text-error px-2.5 py-0.5 rounded-DEFAULT bg-error/10 uppercase font-semibold shrink-0">Danger Zone</span>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pt-space-sm border-t border-outline-variant/40">
+                <span class="font-code-sm text-code-sm text-outline">
+                  Preserves source PDFs in <code class="font-code-sm">data/uploads</code>, chat history, <code class="font-code-sm">logs.db</code>, eval datasets, and LLM settings.
+                </span>
+                <button id="open-clear-chunks-modal-btn" class="px-space-lg py-2.5 rounded-lg bg-error text-on-error hover:bg-error/90 font-headline-sm text-headline-sm flex items-center justify-center gap-2 transition-all shadow-md shrink-0" type="button">
+                  <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+                  <span>Clear all chunks</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Result Report Card (shown after execution) -->
+            <div id="clear-chunks-report-card" class="hidden rounded-xl bg-surface-container-lowest p-space-lg border border-primary/50 shadow-sm space-y-space-md">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-space-sm">
+                  <span class="material-symbols-outlined text-[22px] text-primary">task_alt</span>
+                  <h3 class="font-headline-sm text-headline-sm text-on-surface">Clear All Chunks — Execution Report</h3>
+                </div>
+                <span id="clear-report-status-badge" class="font-code-sm text-code-sm px-2 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-semibold uppercase">OK</span>
+              </div>
+              <div id="clear-chunks-report-body" class="space-y-space-sm font-code-sm text-code-sm">
+                <!-- Populated by settings.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- CLEAR ALL CHUNKS CONFIRMATION MODAL -->
+          <div id="clear-chunks-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/70 backdrop-blur-sm">
+            <div class="bg-surface-container-lowest w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden flex flex-col border border-outline-variant">
+              <div class="p-space-lg bg-surface-container-low flex items-start justify-between gap-space-md border-b border-outline-variant">
+                <div class="flex items-start gap-space-sm">
+                  <div class="w-10 h-10 rounded-lg bg-error/15 text-error flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">delete_forever</span>
+                  </div>
+                  <div>
+                    <h3 class="font-headline-md text-headline-md text-on-surface">Confirm Clear All Chunks</h3>
+                    <p class="font-body-sm text-body-sm text-outline mt-0.5">
+                      Review the exact stores that will be cleared and what will be preserved.
+                    </p>
+                  </div>
+                </div>
+                <button id="clear-chunks-modal-close-btn" class="p-1.5 text-outline hover:text-on-surface rounded-DEFAULT hover:bg-surface-container transition-colors" type="button">
+                  <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </div>
+
+              <div class="p-space-lg space-y-space-md overflow-y-auto max-h-[70vh]">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+                  <!-- Will be deleted -->
+                  <div class="p-space-md rounded-lg bg-error/5 border border-error/30 space-y-2">
+                    <div class="font-label-sm text-label-sm text-error uppercase font-code-sm font-semibold">Will Be Cleared (Backed Up First)</div>
+                    <ul id="modal-will-delete-list" class="space-y-1 font-code-sm text-code-sm text-on-surface">
+                      <!-- Populated with live counts by settings.js -->
+                    </ul>
+                  </div>
+                  <!-- Will NOT be deleted -->
+                  <div class="p-space-md rounded-lg bg-surface-container-low border border-outline-variant/50 space-y-2">
+                    <div class="font-label-sm text-label-sm text-primary uppercase font-code-sm font-semibold">Will Be Preserved (Kept Untouched)</div>
+                    <ul id="modal-will-keep-list" class="space-y-1 font-code-sm text-code-sm text-on-surface">
+                      <!-- Populated with live counts by settings.js -->
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5 pt-2">
+                  <label for="clear-chunks-confirm-input" class="block font-label-md text-label-md text-on-surface font-semibold">
+                    Type <code class="px-1.5 py-0.5 rounded-DEFAULT bg-error/15 text-error font-code-sm">CLEAR</code> to confirm:
+                  </label>
+                  <input id="clear-chunks-confirm-input" type="text" autocomplete="off" placeholder="Type CLEAR in uppercase" class="w-full h-10 px-space-md rounded-DEFAULT bg-surface-container-low text-on-surface font-code-md text-code-md border border-outline-variant focus:outline-none focus:border-error" />
+                  <p id="clear-chunks-modal-error" class="hidden font-code-sm text-code-sm text-error pt-1"></p>
+                </div>
+              </div>
+
+              <div class="p-space-lg bg-surface-container-low flex items-center justify-end gap-space-sm border-t border-outline-variant">
+                <button id="clear-chunks-cancel-btn" class="px-space-lg py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-headline-sm transition-colors" type="button">
+                  Cancel
+                </button>
+                <button id="clear-chunks-submit-btn" disabled class="px-space-lg py-2 rounded-lg bg-error text-on-error hover:bg-error/90 disabled:opacity-40 disabled:cursor-not-allowed font-headline-sm text-headline-sm flex items-center gap-2 transition-all shadow-sm" type="button">
+                  <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+                  <span>Confirm &amp; Clear All Chunks</span>
                 </button>
               </div>
             </div>
@@ -707,7 +818,51 @@
           </div>
         </div>
       </div>
-    </main>
+  <!-- GLOBAL DOCUMENT VIEWER MODAL WITH RETRIEVED CHUNK HIGHLIGHT -->
+  <div id="document-viewer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/80 backdrop-blur-md">
+    <div class="bg-surface-container-lowest w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col border border-outline-variant">
+      <!-- Header -->
+      <div class="p-space-md bg-surface-container-low flex items-center justify-between border-b border-outline-variant shrink-0">
+        <div class="flex items-center gap-space-sm min-w-0 pr-4">
+          <div class="w-8 h-8 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+          </div>
+          <div class="min-w-0">
+            <h3 id="doc-viewer-title" class="font-headline-sm text-headline-sm text-on-surface truncate">Document Viewer</h3>
+            <span id="doc-viewer-meta" class="font-code-sm text-code-sm text-outline truncate block"></span>
+          </div>
+        </div>
+        <div class="flex items-center gap-space-sm shrink-0">
+          <a id="doc-viewer-newtab-btn" href="#" target="_blank" class="flex items-center gap-1.5 px-space-sm py-1 rounded-DEFAULT bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md border border-outline-variant">
+            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            <span>Open Fullscreen</span>
+          </a>
+          <button id="doc-viewer-close-btn" class="p-1.5 text-outline hover:text-on-surface rounded-DEFAULT hover:bg-surface-container transition-colors" type="button">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Evidence Chunk Highlight Banner -->
+      <div id="doc-viewer-chunk-highlight" class="hidden p-space-md bg-surface-container border-b border-primary/40 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-primary text-on-primary font-code-sm font-bold text-xs uppercase tracking-wider flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">verified</span>
+              <span>Retrieved Evidence Chunk</span>
+            </span>
+            <span id="doc-viewer-chunk-badge" class="font-code-sm text-secondary text-xs"></span>
+          </div>
+          <span class="text-outline text-xs italic">Verbatim Grounding Source</span>
+        </div>
+        <div id="doc-viewer-chunk-text" class="p-space-sm rounded bg-surface-container-lowest text-on-surface font-body-sm text-xs leading-relaxed max-h-32 overflow-y-auto border-l-4 border-primary shadow-inner select-text whitespace-pre-wrap"></div>
+      </div>
+
+      <!-- Body: PDF Embed -->
+      <div class="flex-1 w-full bg-surface-container-low min-h-0 relative">
+        <iframe id="doc-viewer-iframe" class="w-full h-full border-0" src="about:blank"></iframe>
+      </div>
+    </div>
   </div>
 
   <!-- Boot Script -->

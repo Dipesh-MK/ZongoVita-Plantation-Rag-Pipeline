@@ -84,28 +84,39 @@ class App {
     // Settings sub-tabs
     const tabBtnLLM = document.getElementById("tab-btn-llm");
     const tabBtnAppearance = document.getElementById("tab-btn-appearance");
+    const tabBtnData = document.getElementById("tab-btn-data");
     const tabContentLLM = document.getElementById("tab-content-llm");
     const tabContentAppearance = document.getElementById("tab-content-appearance");
+    const tabContentData = document.getElementById("tab-content-data");
 
-    if (tabBtnLLM && tabBtnAppearance && tabContentLLM && tabContentAppearance) {
-      tabBtnLLM.addEventListener("click", () => {
-        tabContentLLM.classList.remove("hidden");
-        tabContentAppearance.classList.add("hidden");
-        tabBtnLLM.className =
-          "flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all";
-        tabBtnAppearance.className =
-          "flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md text-outline hover:text-on-surface transition-all";
+    const activateSettingsTab = (activeTab) => {
+      const tabs = [
+        { key: "llm", btn: tabBtnLLM, pane: tabContentLLM },
+        { key: "appearance", btn: tabBtnAppearance, pane: tabContentAppearance },
+        { key: "data", btn: tabBtnData, pane: tabContentData },
+      ];
+      tabs.forEach(({ key, btn, pane }) => {
+        if (!btn || !pane) return;
+        if (key === activeTab) {
+          pane.classList.remove("hidden");
+          btn.className =
+            "flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all";
+        } else {
+          pane.classList.add("hidden");
+          btn.className =
+            "flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md text-outline hover:text-on-surface transition-all";
+        }
       });
+      if (activeTab === "data" && this.settings?.loadDataPreviewCounts) {
+        this.settings.loadDataPreviewCounts();
+      }
+    };
 
-      tabBtnAppearance.addEventListener("click", () => {
-        tabContentLLM.classList.add("hidden");
-        tabContentAppearance.classList.remove("hidden");
-        tabBtnAppearance.className =
-          "flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all";
-        tabBtnLLM.className =
-          "flex items-center gap-space-sm px-space-md py-1.5 rounded-DEFAULT font-label-md text-label-md text-outline hover:text-on-surface transition-all";
-      });
-    }
+    this.activateSettingsTab = activateSettingsTab;
+
+    if (tabBtnLLM) tabBtnLLM.addEventListener("click", () => activateSettingsTab("llm"));
+    if (tabBtnAppearance) tabBtnAppearance.addEventListener("click", () => activateSettingsTab("appearance"));
+    if (tabBtnData) tabBtnData.addEventListener("click", () => activateSettingsTab("data"));
   }
 
   async init() {

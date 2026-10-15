@@ -15,6 +15,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
+from observability.logger import log_data_change
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_GRAPH_DB_PATH = REPO_ROOT / "data" / "graph.db"
 
@@ -473,15 +475,35 @@ class SQLiteGraphStore(GraphStore):
             ).fetchall()
             return [self._row_to_edge(r) for r in rows]
 
+    def count_nodes(self) -> int:
+        with self._connect() as conn:
+            return int(conn.execute("SELECT COUNT(*) as c FROM nodes").fetchone()["c"])
+
+    def count_edges(self, active_only: bool = False) -> int:
+        with self._connect() as conn:
+            if active_only:
+                return int(conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"])
+            return int(conn.execute("SELECT COUNT(*) as c FROM edges").fetchone()["c"])
+
     def mark_edges_inactive_for_doc(
         self,
         doc_id: str,
         *,
         exclude_chunk_ids: Sequence[str] = (),
+        actor: str = "ingestion",
+        reason: str = "supersede_doc_edges",
     ) -> int:
         with self._connect() as conn:
+            count_before = int(
+                conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"]
+            )
             if exclude_chunk_ids:
                 placeholders = ",".join("?" for _ in exclude_chunk_ids)
+                rows = conn.execute(
+                    f"SELECT edge_id FROM edges WHERE doc_id = ? AND chunk_id NOT IN ({placeholders}) AND active = 1 LIMIT 20",
+                    [doc_id, *exclude_chunk_ids],
+                ).fetchall()
+                sample_ids = [r["edge_id"] for r in rows]
                 cur = conn.execute(
                     f"""
                     UPDATE edges
@@ -494,17 +516,52 @@ class SQLiteGraphStore(GraphStore):
                     [doc_id, *exclude_chunk_ids],
                 )
             else:
+                rows = conn.execute(
+                    "SELECT edge_id FROM edges WHERE doc_id = ? AND active = 1 LIMIT 20",
+                    (doc_id,),
+                ).fetchall()
+                sample_ids = [r["edge_id"] for r in rows]
                 cur = conn.execute(
                     "UPDATE edges SET active = 0 WHERE doc_id = ? AND active = 1",
                     (doc_id,),
                 )
-            return cur.rowcount
+            affected = int(cur.rowcount)
+            count_after = int(
+                conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"]
+            )
+        if affected > 0:
+            log_data_change(
+                store="graph_edges",
+                operation="supersede",
+                count_before=count_before,
+                count_after=count_after,
+                affected_count=affected,
+                affected_ids_sample=sample_ids,
+                actor=actor,
+                reason=reason,
+                component="graph.store",
+            )
+        return affected
 
-    def mark_chunk_edges_inactive(self, chunk_ids: Sequence[str]) -> int:
+    def mark_chunk_edges_inactive(
+        self,
+        chunk_ids: Sequence[str],
+        *,
+        actor: str = "ingestion",
+        reason: str = "supersede_chunk_edges",
+    ) -> int:
         if not chunk_ids:
             return 0
         placeholders = ",".join("?" for _ in chunk_ids)
         with self._connect() as conn:
+            count_before = int(
+                conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"]
+            )
+            rows = conn.execute(
+                f"SELECT edge_id FROM edges WHERE chunk_id IN ({placeholders}) LIMIT 20",
+                list(chunk_ids),
+            ).fetchall()
+            sample_ids = [r["edge_id"] for r in rows]
             cur = conn.execute(
                 f"""
                 UPDATE edges
@@ -513,7 +570,23 @@ class SQLiteGraphStore(GraphStore):
                 """,
                 list(chunk_ids),
             )
-            return cur.rowcount
+            affected = int(cur.rowcount)
+            count_after = int(
+                conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"]
+            )
+        if affected > 0:
+            log_data_change(
+                store="graph_edges",
+                operation="supersede",
+                count_before=count_before,
+                count_after=count_after,
+                affected_count=affected,
+                affected_ids_sample=sample_ids,
+                actor=actor,
+                reason=reason,
+                component="graph.store",
+            )
+        return affected
 
     def save_chunk_metadata(
         self,
@@ -552,11 +625,22 @@ class SQLiteGraphStore(GraphStore):
         chunk_id: str,
         verification_status: Optional[str] = None,
         content: Optional[str] = None,
+        *,
+        actor: str = "ui",
+        reason: str = "update_chunk_verification",
     ) -> int:
         """Synchronizes a chunk's verification_status (or edited content) to its graph edges."""
         updated = 0
+        sample_ids: list[str] = []
         with self._connect() as conn:
+            count_before = int(
+                conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"]
+            )
             if verification_status is not None:
+                rows = conn.execute(
+                    "SELECT edge_id FROM edges WHERE chunk_id = ? LIMIT 20", (chunk_id,)
+                ).fetchall()
+                sample_ids = [r["edge_id"] for r in rows]
                 active_val = 0 if verification_status == "rejected" else 1
                 cur = conn.execute(
                     """
@@ -566,7 +650,7 @@ class SQLiteGraphStore(GraphStore):
                     """,
                     (verification_status, active_val, chunk_id),
                 )
-                updated = cur.rowcount
+                updated = int(cur.rowcount)
                 conn.execute(
                     "UPDATE chunk_sources SET verification_status = ? WHERE chunk_id = ?",
                     (verification_status, chunk_id),
@@ -576,11 +660,40 @@ class SQLiteGraphStore(GraphStore):
                     "UPDATE chunk_sources SET content = ? WHERE chunk_id = ?",
                     (content, chunk_id),
                 )
+            count_after = int(
+                conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"]
+            )
+        if updated > 0:
+            log_data_change(
+                store="graph_edges",
+                operation="update",
+                count_before=count_before,
+                count_after=count_after,
+                affected_count=updated,
+                affected_ids_sample=sample_ids,
+                actor=actor,
+                reason=reason,
+                component="graph.store",
+            )
         return updated
 
-    def bulk_verify_doc_edges(self, doc_id: str) -> int:
+    def bulk_verify_doc_edges(
+        self,
+        doc_id: str,
+        *,
+        actor: str = "ui",
+        reason: str = "bulk_verify_doc_edges",
+    ) -> int:
         """Marks all active edges and chunk_sources for doc_id as verified."""
         with self._connect() as conn:
+            count_before = int(
+                conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"]
+            )
+            rows = conn.execute(
+                "SELECT edge_id FROM edges WHERE doc_id = ? AND active = 1 AND verification_status IN ('pending', 'unverified') LIMIT 20",
+                (doc_id,),
+            ).fetchall()
+            sample_ids = [r["edge_id"] for r in rows]
             cur = conn.execute(
                 """
                 UPDATE edges
@@ -589,6 +702,7 @@ class SQLiteGraphStore(GraphStore):
                 """,
                 (doc_id,),
             )
+            affected = int(cur.rowcount)
             conn.execute(
                 """
                 UPDATE chunk_sources
@@ -597,14 +711,44 @@ class SQLiteGraphStore(GraphStore):
                 """,
                 (doc_id,),
             )
-            return cur.rowcount
+            count_after = int(
+                conn.execute("SELECT COUNT(*) as c FROM edges WHERE active = 1").fetchone()["c"]
+            )
+        if affected > 0:
+            log_data_change(
+                store="graph_edges",
+                operation="update",
+                count_before=count_before,
+                count_after=count_after,
+                affected_count=affected,
+                affected_ids_sample=sample_ids,
+                actor=actor,
+                reason=reason,
+                component="graph.store",
+            )
+        return affected
 
-    def clear_all(self) -> dict[str, int]:
+    def clear_all(
+        self,
+        *,
+        actor: str = "ui",
+        reason: str = "clear_graph",
+        backup_path: Optional[str] = None,
+        log_event: bool = True,
+    ) -> dict[str, int]:
         """Erases all nodes, edges, and chunk_sources from the knowledge graph database."""
         with self._connect() as conn:
-            edge_cnt = conn.execute("SELECT COUNT(*) as c FROM edges").fetchone()["c"]
-            node_cnt = conn.execute("SELECT COUNT(*) as c FROM nodes").fetchone()["c"]
-            chunk_cnt = conn.execute("SELECT COUNT(*) as c FROM chunk_sources").fetchone()["c"]
+            edge_cnt = int(conn.execute("SELECT COUNT(*) as c FROM edges").fetchone()["c"])
+            node_cnt = int(conn.execute("SELECT COUNT(*) as c FROM nodes").fetchone()["c"])
+            chunk_cnt = int(conn.execute("SELECT COUNT(*) as c FROM chunk_sources").fetchone()["c"])
+            sample_nodes = [
+                r["node_id"]
+                for r in conn.execute("SELECT node_id FROM nodes LIMIT 20").fetchall()
+            ]
+            sample_edges = [
+                r["edge_id"]
+                for r in conn.execute("SELECT edge_id FROM edges LIMIT 20").fetchall()
+            ]
             conn.execute("DELETE FROM edges;")
             conn.execute("DELETE FROM nodes;")
             conn.execute("DELETE FROM chunk_sources;")
@@ -613,9 +757,34 @@ class SQLiteGraphStore(GraphStore):
                 conn.execute("PRAGMA wal_checkpoint(PASSIVE);")
             except sqlite3.Error:
                 pass
-            return {
-                "deleted_nodes": int(node_cnt),
-                "deleted_edges": int(edge_cnt),
-                "deleted_chunk_sources": int(chunk_cnt),
-            }
+        if log_event:
+            log_data_change(
+                store="graph_nodes",
+                operation="clear",
+                count_before=node_cnt,
+                count_after=0,
+                affected_count=node_cnt,
+                affected_ids_sample=sample_nodes,
+                actor=actor,
+                reason=reason,
+                backup_path=backup_path,
+                component="graph.store",
+            )
+            log_data_change(
+                store="graph_edges",
+                operation="clear",
+                count_before=edge_cnt,
+                count_after=0,
+                affected_count=edge_cnt,
+                affected_ids_sample=sample_edges,
+                actor=actor,
+                reason=reason,
+                backup_path=backup_path,
+                component="graph.store",
+            )
+        return {
+            "deleted_nodes": int(node_cnt),
+            "deleted_edges": int(edge_cnt),
+            "deleted_chunk_sources": int(chunk_cnt),
+        }
 

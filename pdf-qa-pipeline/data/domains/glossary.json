@@ -1,0 +1,10117 @@
+[
+  {
+    "term": "chiller",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003",
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "refrigeration system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "controlled cooling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "process",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003",
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_21_131",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_22_140",
+      "pas_b2b410ce_26_161",
+      "pas_65df101f_3_022",
+      "pas_65df101f_7_047",
+      "pas_65df101f_17_102"
+    ],
+    "count": 13,
+    "aliases": []
+  },
+  {
+    "term": "building service",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chilled water",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003",
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 5,
+    "aliases": []
+  },
+  {
+    "term": "HVAC systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003",
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "process equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003",
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "controlled temperature",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "refrigeration circuit",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "heat-rejection medium",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "returning water",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "stable cooling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "environmental control",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003",
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "equipment performance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "process consistency",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_003",
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "air‑cooled",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "water‑cooled",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "air-cooled chillers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "condenser coils",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fans",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "atmospheric air",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "condenser-water circuit",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling tower",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "capacity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_17_111",
+      "pas_65df101f_20_116"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "climate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "water availability",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "efficiency",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "installation space",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "operating cost",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chiller controller",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 6,
+    "aliases": []
+  },
+  {
+    "term": "protective devices",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_0_006",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "motors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_11_072",
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 7,
+    "aliases": []
+  },
+  {
+    "term": "regular inspection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_26_163",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "vibration",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "imbalance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "bearing wear",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "loose components",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "damaged blades",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical overload",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "motor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_11_072",
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 10,
+    "aliases": []
+  },
+  {
+    "term": "mechanical problems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "fan guards",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "structural supports",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_18_116",
+      "pas_b2b410ce_18_117",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 9,
+    "aliases": []
+  },
+  {
+    "term": "mechanical",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 7,
+    "aliases": []
+  },
+  {
+    "term": "maintenance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_22_140",
+      "pas_b2b410ce_25_157",
+      "pas_b2b410ce_26_162",
+      "pas_b2b410ce_26_163",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 11,
+    "aliases": []
+  },
+  {
+    "term": "approved safety procedures",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Coil cleanliness",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Dust",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_25_157",
+      "pas_b2b410ce_26_163",
+      "pas_65df101f_8_051"
+    ],
+    "count": 6,
+    "aliases": []
+  },
+  {
+    "term": "insulating layer",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "airflow",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_25_156",
+      "pas_b2b410ce_26_162",
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 5,
+    "aliases": []
+  },
+  {
+    "term": "fins",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Cleaning",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_23_142",
+      "pas_b2b410ce_25_157",
+      "pas_b2b410ce_26_162",
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 7,
+    "aliases": []
+  },
+  {
+    "term": "deposits",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "protective surfaces",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cleaning method",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "powder containment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "worker safety",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "contamination control",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "maintenance activities",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "documented",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_10_066",
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_18_117",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_22_136",
+      "pas_65df101f_7_047"
+    ],
+    "count": 15,
+    "aliases": []
+  },
+  {
+    "term": "operating status",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "use",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_3_024",
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_22_136",
+      "pas_b2b410ce_22_140",
+      "pas_b2b410ce_26_161",
+      "pas_65df101f_6_041"
+    ],
+    "count": 14,
+    "aliases": []
+  },
+  {
+    "term": "water cooler",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "standalone",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "plant utilities",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "interconnected systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_7_048",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_22_140",
+      "pas_b2b410ce_23_142",
+      "pas_b2b410ce_24_149",
+      "pas_b2b410ce_25_156",
+      "pas_b2b410ce_26_161",
+      "pas_b2b410ce_26_162",
+      "pas_b2b410ce_27_166",
+      "pas_b2b410ce_27_167",
+      "pas_b2b410ce_27_168",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 18,
+    "aliases": []
+  },
+  {
+    "term": "flow",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_10_066",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_26_162",
+      "pas_65df101f_8_053",
+      "pas_65df101f_20_116"
+    ],
+    "count": 10,
+    "aliases": []
+  },
+  {
+    "term": "temperature",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_18_116",
+      "pas_b2b410ce_18_117",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_22_140",
+      "pas_b2b410ce_23_142",
+      "pas_b2b410ce_26_161",
+      "pas_b2b410ce_26_162",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 16,
+    "aliases": []
+  },
+  {
+    "term": "users",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "engineering design",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 6,
+    "aliases": []
+  },
+  {
+    "term": "material",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_21_131",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_22_136",
+      "pas_65df101f_3_022",
+      "pas_65df101f_7_047",
+      "pas_65df101f_20_116"
+    ],
+    "count": 9,
+    "aliases": []
+  },
+  {
+    "term": "quality system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "alarms",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "failures",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "water‑cooling system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "stable pharmaceutical manufacturing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "engineering utility",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "reliable",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_5_039",
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "pump",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 7,
+    "aliases": []
+  },
+  {
+    "term": "liquid",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_7_048",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_10_066",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 8,
+    "aliases": []
+  },
+  {
+    "term": "energy",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_16_103",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 8,
+    "aliases": []
+  },
+  {
+    "term": "water",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 5,
+    "aliases": []
+  },
+  {
+    "term": "process fluids",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "utility",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "circulate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "head",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "resistance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_25_156",
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 5,
+    "aliases": []
+  },
+  {
+    "term": "piping",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041",
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "elevation differences",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_041"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical energy",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "hydraulic energy",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical power",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "driver",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "impeller",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "piston",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "positive‑displacement mechanism",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pipes",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "valves",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_27_168",
+      "pas_b2b410ce_28_171",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 5,
+    "aliases": []
+  },
+  {
+    "term": "heat exchangers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tanks",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dynamic pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "positive‑displacement pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_042",
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "pump selection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "flow rate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "discharge pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "suction conditions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "viscosity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "density",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044",
+      "pas_65df101f_8_053",
+      "pas_65df101f_20_116",
+      "pas_65df101f_21_121"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "chemical compatibility",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "required head",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "system resistance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "process pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compatible fluids",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fluid",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fluid movement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chilled-water pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling water",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hot-water pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "heated water",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "move",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044",
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "Boiler-feed pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "treated water",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_6_044"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical seals",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "shaft",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048",
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_11_072",
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "leakage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "cycle",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048",
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "gear pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotating gears",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "piston pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "reciprocating movement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "viscous liquids",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "useful",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "blocked discharge",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "relief protection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "operate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048",
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "differently",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_048"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "general utility pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "conventional industrial materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_17_109",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_22_136",
+      "pas_65df101f_0_003",
+      "pas_65df101f_3_022",
+      "pas_65df101f_7_047"
+    ],
+    "count": 7,
+    "aliases": []
+  },
+  {
+    "term": "stainless steel",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pharmaceutical services",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "corrosion resistance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cleanability",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "equipment design",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "drainage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "residue accumulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hygienic",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "bearing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "seal",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_22_136",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "piping arrangement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "intended range",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pump construction",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "service",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "component",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "reliability",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "selection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_7_050",
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "control valves",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "variable-frequency drives",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pump staging",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Throttling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Automatic controls",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tank level",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "process demand",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Interlocks",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dry running",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "low level",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "excessive pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pump efficiency",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "design",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_18_117",
+      "pas_b2b410ce_19_122",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_20_126",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_26_161",
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 9,
+    "aliases": []
+  },
+  {
+    "term": "operating point",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fluid properties",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical condition",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Operation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_16_103",
+      "pas_b2b410ce_20_126",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_22_136",
+      "pas_b2b410ce_24_149",
+      "pas_65df101f_0_003"
+    ],
+    "count": 10,
+    "aliases": []
+  },
+  {
+    "term": "recirculation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "wear",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "energy consumption",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "deterioration",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "improvement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "monitoring",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "Critical services",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "duty and standby pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "objective",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "circulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "personnel",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_19_123",
+      "pas_65df101f_3_022"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "product-related processes",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_8_056"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chilled-water pump",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "construction materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "water-treatment chemicals",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "corrosion",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "debris",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "range",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 6,
+    "aliases": []
+  },
+  {
+    "term": "safety",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_24_149",
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "utility pumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotating components",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "guards",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "electrical systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pressurized lines",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "energy sources",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "isolation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "lockout",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "hot liquids",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chemicals",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "contaminated process fluids",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "protective measures",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "slip hazards",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chemical exposure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "contamination",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060",
+      "pas_b2b410ce_25_157",
+      "pas_b2b410ce_26_161",
+      "pas_65df101f_3_022"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "equipment damage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_9_060"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "centrifugal pump",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "air",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066",
+      "pas_b2b410ce_17_109",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_25_156",
+      "pas_b2b410ce_26_161",
+      "pas_b2b410ce_26_162",
+      "pas_b2b410ce_27_167",
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 10,
+    "aliases": []
+  },
+  {
+    "term": "suction line",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "unstable operation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "lost prime",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "troubleshooting",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066",
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "operating conditions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "instrumentation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066",
+      "pas_b2b410ce_19_122",
+      "pas_b2b410ce_27_166",
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "high vibration",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "misalignment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066",
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "cavitation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "preferred operating region",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_10_066"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electric motor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "magnetic fields",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical current",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "torque",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "magnetic field",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical energy",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "windings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072",
+      "pas_b2b410ce_16_103",
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "motor windings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "stationary part",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotating part",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "coupling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "gearbox",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotating shaft",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "belt",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chain",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "transmission arrangement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "alternating-current motors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "direct-current motors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_11_072"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "conductive bars",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "end rings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "squirrel-cage induction motor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "stator",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotating magnetic field",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotor bars",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "currents",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "induction",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "rotating rotor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanically robust",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "motor housing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "protects",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "internal components",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical support",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling fins",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fan",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "heat",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_18_116",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 6,
+    "aliases": []
+  },
+  {
+    "term": "motor size",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "enclosure type",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "ambient conditions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "application",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078",
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "enclosure protection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dusty",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "wet",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "washdown areas",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_078"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "enclosure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "protection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "arrangements",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081",
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "totally enclosed fan-cooled motors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "external environment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "external fan",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "specialized motors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hazardous areas",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "corrosive environments",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hygienic applications",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical connection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "driven equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "considered",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "direct coupling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "speeds",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_12_081"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "power factor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "AC motor systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical consideration",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "induction motors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "active",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "reactive",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "current",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_16_103",
+      "pas_b2b410ce_17_109",
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "correction method",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "motor controls",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "plant electrical design",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "motor temperature",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "speed",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "load",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "mechanical load",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087",
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "process changes",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_13_087"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "voltage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_16_103",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "electrical isolation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "zero energy",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotating shafts",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "couplings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "belts",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "motor cleanliness",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cleaning practices",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "product dust",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "motor enclosure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pharmaceutical areas",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cleaning agents",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "exposure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_14_093"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "high ambient temperature",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling capacity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "reduce",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098",
+      "pas_65df101f_8_051"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "available",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "voltage imbalance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "heating",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "electrical faults",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_24_149",
+      "pas_b2b410ce_26_161",
+      "pas_b2b410ce_26_162",
+      "pas_65df101f_20_116"
+    ],
+    "count": 7,
+    "aliases": []
+  },
+  {
+    "term": "electrical measurements",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "environmental conditions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "electrical supply",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "protective-device",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "control-system interlock",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "winding",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098",
+      "pas_b2b410ce_16_103",
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "mechanical obstruction",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "overloaded",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical fault",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "starts",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "trips",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "bearing deterioration",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "coupling problems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_15_098"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "transformer",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103",
+      "pas_b2b410ce_17_109",
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_18_116",
+      "pas_b2b410ce_18_117",
+      "pas_b2b410ce_19_122",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 7,
+    "aliases": []
+  },
+  {
+    "term": "mutual electromagnetic induction",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "alternating voltage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "alternating current",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "changing magnetic flux",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "transformer core",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "secondary winding",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "magnetic flux",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electromotive force",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "induced",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "primary and secondary circuits",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "direct conductive connection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_16_103"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "primary and secondary windings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "core",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "magnetic coupling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "insulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "copper",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "aluminum",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical conductivity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compact winding dimensions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "high current performance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "weight",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_21_133",
+      "pas_65df101f_23_138"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "cost",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "conductor size",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "temperature rise",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical requirements",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "important",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109",
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_22_140",
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "parts",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109",
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "insulating materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "conductors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tank",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dry-type transformers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "solid insulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling medium",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "oil-immersed transformers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "insulating liquid",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109",
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "electrical insulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "heat transfer",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_109"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "core losses",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "winding losses",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "construction",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "oil-filled transformer",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "natural oil circulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "air cooling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "forced cooling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "bushings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "insulated",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical conductors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "transformer enclosure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "terminals",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "electrical circuits",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tap arrangements",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "output voltage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "defined range",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "supply",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "load conditions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "transformers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_17_111",
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "energized",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hysteresis",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "eddy-current losses",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical resistance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "load current",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "stray losses",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "leakage flux",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "structural components",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "losses",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "remove",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "plant transformer",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "voltage regulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "secondary voltage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "light-load",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "full-load",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "connected equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "plant electrical systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tap settings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "voltage-control arrangements",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tap adjustments",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical procedures",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "loading",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "power",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "load trends",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "operating condition",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "phases",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_18_117"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "low-voltage distribution board",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "higher-voltage incoming supply",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "distribution board",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "motor control centers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "production equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "building services",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "smaller transformers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "control circuits",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "specialized equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "isolation transformers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical separation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical design",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "power quality",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pharmaceutical facilities",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "control systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "automated equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "voltage disturbances",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "stable distribution",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "harmonics",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "short circuits",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "transient events",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "system design",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_122"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "oil-filled",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "heated surfaces",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "authorized personnel",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electrical clearances",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "barriers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "warning signs",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "oil-immersed transformer",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hazards",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fire",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "environmental",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123",
+      "pas_b2b410ce_26_161",
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "containment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_19_123",
+      "pas_65df101f_7_047"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "Oral Solid Dosage (OSD) machines",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "manufacturing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126",
+      "pas_b2b410ce_22_136",
+      "pas_b2b410ce_26_161",
+      "pas_65df101f_7_047"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "tablets",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126",
+      "pas_b2b410ce_22_136",
+      "pas_65df101f_0_002",
+      "pas_65df101f_11_061",
+      "pas_65df101f_17_102",
+      "pas_65df101f_23_138"
+    ],
+    "count": 6,
+    "aliases": []
+  },
+  {
+    "term": "capsules",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126",
+      "pas_b2b410ce_22_136",
+      "pas_65df101f_0_002",
+      "pas_65df101f_23_138"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "solid pharmaceutical dosage forms",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "OSD manufacturing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "raw materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "uniform",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126",
+      "pas_65df101f_7_047",
+      "pas_65df101f_23_138"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "stable",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "accurately dosed",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "finished product",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126",
+      "pas_65df101f_23_138"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "controlled mechanical operations",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "reliable processing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "reproducibility",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "protection against contamination",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "OSD machines",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Good Manufacturing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_126"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "sifters and vibratory sieves",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "foreign particles",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "soft agglomerates",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "particle-size distribution",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128",
+      "pas_65df101f_20_116"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "blending",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128",
+      "pas_65df101f_0_003"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "milling machines",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "particle size",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128",
+      "pas_65df101f_0_003"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "lumps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "uniformity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128",
+      "pas_65df101f_23_138"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "processing behavior",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pharmaceutical milling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "impact",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cutting",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "screening",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mill and screen size",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "material characteristics",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "equipment layout",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "material flow",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mix-ups",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128",
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "cross-contamination",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_20_128"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tablet compression machine",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "powder",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131",
+      "pas_65df101f_7_047",
+      "pas_65df101f_11_061"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "granules",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131",
+      "pas_b2b410ce_21_132",
+      "pas_65df101f_0_002",
+      "pas_65df101f_8_051",
+      "pas_65df101f_11_061"
+    ],
+    "count": 5,
+    "aliases": []
+  },
+  {
+    "term": "compact tablet",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compression force",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131",
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "punches",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131",
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "dies",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotary tablet press",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "turret speed",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fill depth",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pre‑compression force",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "main compression force",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tablet weight",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "thickness",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hardness",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanical strength",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "feeder",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "die cavities",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tablet compression",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "capsule filling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dosage form",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_131",
+      "pas_b2b410ce_22_136",
+      "pas_65df101f_23_138"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "pre-compression",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "trapped air",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tablet formation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "main compression stage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "sticking",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "picking",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "capping",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "weak tablets",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "capsule filling machines",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hard-shell capsules",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "powders",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132",
+      "pas_65df101f_0_002",
+      "pas_65df101f_8_051"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "pellets",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "solid materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "machine",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "capsule body",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cap",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_22_136",
+      "pas_65df101f_23_138"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "formulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132",
+      "pas_65df101f_20_116",
+      "pas_65df101f_23_138"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "meters",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "joins",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dosing systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dosator-based",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tamping-based",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "capsule fill weight",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "active ingredient",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dosing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "equipment settings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "powder flow",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132",
+      "pas_65df101f_0_003"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "controlled",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_132",
+      "pas_b2b410ce_22_140",
+      "pas_65df101f_17_102"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "coating machine",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tablet",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_22_136",
+      "pas_65df101f_23_138"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "protective film",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "coating system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "coating liquid",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "uniform coating",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "defects",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "heated",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_23_142",
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "conditioned",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "evaporation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "solvent",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "coating",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133",
+      "pas_65df101f_0_003",
+      "pas_65df101f_17_102"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "inlet air temperature",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "spray rate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "atomization pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133",
+      "pas_65df101f_17_100"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "pan speed",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "product temperature",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133",
+      "pas_65df101f_17_100"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "proper control",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "twinning",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "peeling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mottling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "roughness",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fill weight",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "locking",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "appearance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "integrity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "automated control systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "operating parameters",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "deviations",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_21_133",
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "primary packaging equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "protective container",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "blister",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "strip",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "bottle",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "approved package",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "blister machines",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cavities",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "lidding material",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cut",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "finished blisters",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "primary packaging",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "bottle packaging lines",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "counting",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "filling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cap placement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "sealing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "labeling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "packaging machines",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "product mix-ups",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "printed materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_136"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "contaminate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "product-contact areas",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "balances",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_140",
+      "pas_65df101f_6_041"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "sensors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pressure instruments",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "temperature probes",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_22_140"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "boiler",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142",
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "closed vessel",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "steam-generation system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "controlled conditions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "steam",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142",
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "industrial use",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "process heating",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "sterilization",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "controlled operations",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "boiler system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "steam generation rate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fuel",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_23_142",
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "feed water",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "control devices",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "functional",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "verification",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "burner",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "combustion system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Startup",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "operating procedure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "plant",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Operators",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fuel consumption",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "normal operation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "steam pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "water level",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "feed‑water flow",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_24_149"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fresh-air",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "return-air",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "filters",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156",
+      "pas_b2b410ce_26_163",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "conditioning sections",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "supplied",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling coils",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "latent heat",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "supply fan",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "ducts",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "components",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156",
+      "pas_b2b410ce_25_157",
+      "pas_65df101f_20_116"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "AHU",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156",
+      "pas_b2b410ce_25_157",
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "controlled movement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "conditioning",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooled",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "humidified",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dehumidified",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_156"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "typical",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pre-filters",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "fine filters",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "particles",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157",
+      "pas_65df101f_21_121"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "air filtration",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "higher-efficiency",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cleanliness classification",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pharmaceutical applications",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "casing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157",
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "air leakage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "inspection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "downstream components",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "larger dust particles",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_25_157"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "product protection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "controlled environmental conditions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pharmaceutical manufacturing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161",
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "manufacturing rooms",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "humidity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "air-change",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "classification",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "function",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "environmental requirements",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_161"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "air changes per hour",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "room pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "relative humidity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "differential pressure gauges",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "electronic transmitters",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pressure cascade",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "specified limits",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "configured",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "sensors and monitoring systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "significant deviation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "quality-management procedures",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_162"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pressure-drop",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "service limits",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "drain pans",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "condensate drainage systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "standing water",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "microbial growth",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "internal surfaces",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "accessible sections",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "approved schedule",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "hygienic performance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_26_163"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compressor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166",
+      "pas_b2b410ce_27_167",
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "mechanical device",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "volume",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166",
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "pressure energy",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compressed air",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166",
+      "pas_b2b410ce_27_167",
+      "pas_b2b410ce_28_171",
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 4,
+    "aliases": []
+  },
+  {
+    "term": "pharmaceutical plant",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "equipment operation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pneumatic conveying",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "suitable gas",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "required pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "storage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "distribution system",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "manufacturing equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "quality",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166",
+      "pas_b2b410ce_28_171",
+      "pas_65df101f_23_138"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "dryness",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cleanliness",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_166"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "gas",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compression chamber",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "higher pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "positive-displacement compressors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mechanically reduce",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dynamic compressors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "gas velocity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "convert",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "part",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "positive-displacement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "reciprocating",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotary screw",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "duty cycle",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "air quality",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "energy efficiency",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compress",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "inlet valve",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "suction stroke",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compression stroke",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "outlet valve",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "discharge",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_167",
+      "pas_65df101f_21_121"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "reciprocating compressor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pistons",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "connecting rods",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "crankshafts",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "inlet",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotating screw profiles",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotary screw compressor",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_27_168"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pneumatic actuators",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "automated machinery",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "process applications",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "packaging equipment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "utility systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pharmaceutical materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "intended use",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_171"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compressor efficiency",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "operating pressure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "inlet conditions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "loading pattern",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling performance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "maintenance condition",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "air leaks",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "loss",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "operated",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "designed",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "ranges",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Preventive maintenance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "separators",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "oil systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "bearings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "drains",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cooling systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "reciprocating compressors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "piston rings",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cylinder components",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "rotors",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "lubrication systems",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "scheduled maintenance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Air dryers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "condensate drains",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_b2b410ce_28_173"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "oral solid dosage forms",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_002"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "examples",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_002"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "controlled sequence of operations",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_002"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "approved raw materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_002"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "intended dose",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_002"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "shelf life",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_002"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "manufacturing process",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003",
+      "pas_65df101f_20_116"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "receipt",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "qualification",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "sampling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003",
+      "pas_65df101f_17_102"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "dispensing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "particle engineering",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compression",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003",
+      "pas_65df101f_6_041"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "encapsulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "finished-product testing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "packaging",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "controlled storage",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "distribution",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003",
+      "pas_65df101f_7_047"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "moisture",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003",
+      "pas_65df101f_20_116"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "die filling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tablet structure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "disintegration",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003",
+      "pas_65df101f_6_041"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "dissolution",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_0_003",
+      "pas_65df101f_6_041",
+      "pas_65df101f_20_116"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "oral solid dosage facility",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "layout",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "mix-up",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "areas",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "activities",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "environmental needs",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "clean and unclean flows",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "Segregation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022",
+      "pas_65df101f_21_121"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "dedicated rooms",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "physical barriers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pressure relationships",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "scheduling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "validated cleaning",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "product",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022",
+      "pas_65df101f_23_138"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "risk assessment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_3_022"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "excipients",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_6_041"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "amount",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_6_041",
+      "pas_65df101f_7_047",
+      "pas_65df101f_23_138"
+    ],
+    "count": 3,
+    "aliases": []
+  },
+  {
+    "term": "granule formation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_6_041"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "calibration status",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_6_041"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "performance checks",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_6_041"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "labeled container",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "procedure",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "static",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "powder adhesion",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "measurement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "low-dose APIs",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "pre blend",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "geometric dilution",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "uniform distribution",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "steps",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "defined",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "justified",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047",
+      "pas_65df101f_23_138"
+    ],
+    "count": 2,
+    "aliases": []
+  },
+  {
+    "term": "manufacturing instructions",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "required amount",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "weighed",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "controls",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_7_047"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "granulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_051"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "handling",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_051"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "improve",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_051"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "granule size distribution",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_053"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "moisture content",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_053"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "strength",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_053"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "blend uniformity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_053"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "granule",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_053"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "blend",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_053"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "alongside",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_8_053"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "roller compaction",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "counter-rotating rolls",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "ribbon",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "compact",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "milled",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "screened",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "slugging",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "slugs",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dry granulation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "controllable operation",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_11_061"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "gun-to-bed distance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_100"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "thermal environment",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_100"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "weight gain",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "process indicator",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "coating uniformity",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "functional performance",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "visual inspection",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "control plan",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "dissolution and other functional tests",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "enteric or modified-release products",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "release characteristics",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "coating parameters",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "monitored",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "continuously",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "defined intervals",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "curing or conditioning period",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "specified",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_17_102"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "surface area",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "segregate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "particle shape",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "surface texture",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "interparticle friction",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "packing",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "cohesion",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "incoming materials",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chemical characteristics",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "predictably",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_20_116"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "powder blends",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "shape",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "finer particles",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "powder blend",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "percolate",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "larger particles",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "blender",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "transfer",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "chute",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "movement",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "containers",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "tablet press",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "capsule filler",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "API concentration",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_21_121"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "quality specification",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_23_138"
+    ],
+    "count": 1,
+    "aliases": []
+  },
+  {
+    "term": "release",
+    "domain_ids": [
+      "general"
+    ],
+    "passage_ids": [
+      "pas_65df101f_23_138"
+    ],
+    "count": 1,
+    "aliases": []
+  }
+]

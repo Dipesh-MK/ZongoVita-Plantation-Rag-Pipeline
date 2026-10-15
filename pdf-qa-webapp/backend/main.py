@@ -30,7 +30,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from chat_store import chat_store
-from routes import chat, documents, llm
+from routes import admin, chat, documents, llm
 from routes.review import router as review_router
 
 # Configure logging
@@ -73,6 +73,7 @@ app.include_router(documents.router, prefix="/documents", tags=["documents"])
 app.include_router(llm.router, prefix="/llm", tags=["llm"])
 app.include_router(chat.router, prefix="/chat", tags=["chat"])
 app.include_router(review_router, prefix="/review", tags=["review"])
+app.include_router(admin.router, prefix="/admin", tags=["admin"])
 
 
 @app.get("/health", tags=["system"])

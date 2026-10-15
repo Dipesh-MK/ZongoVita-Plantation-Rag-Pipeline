@@ -24,6 +24,29 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 WEBAPP_DB_PATH = REPO_ROOT / "pdf-qa-webapp" / "backend" / "data" / "webapp.db"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 DEFAULT_OPENROUTER_URL = "https://openrouter.ai/api/v1"
+DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1"
+
+# Multi-Account Key Pool & Adaptive Controller for Free Tier APIs
+import threading
+_rate_lock = threading.Lock()
+# Groq keys pool: 2 separate free accounts
+GROQ_API_KEYS = [
+    "your_groq_api_key_1",
+    "your_groq_api_key_2",
+]
+_groq_key_index = 0
+
+# Separate free-tier model quota pool on Groq
+GROQ_MODEL_POOL = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+_adaptive_state = {
+    "min_gap": 0.8,         # Fast 0.8s gap when distributing across dual accounts and 3 models
+    "min_gap_floor": 0.4,   # Fastest floor
+    "min_gap_ceiling": 10.0,
+    "last_request_time": 0.0,
+    "consecutive_success": 0,
+    "token_reset_deadlines": {}, # (key_idx, model) specific reset deadlines
+}
+_token_history: dict[tuple[int, str], list[tuple[float, int]]] = {}
 
 # Optional custom config resolver hook
 _custom_config_resolver: Optional[Callable[[], Optional[dict[str, Any]]]] = None
@@ -52,14 +75,18 @@ def get_active_llm_config() -> dict[str, Any]:
     env_model = os.environ.get("LLM_MODEL")
     if env_model:
         provider = os.environ.get("LLM_PROVIDER", "ollama").lower()
-        base_url = os.environ.get("LLM_BASE_URL") or (
-            DEFAULT_OPENROUTER_URL if provider == "openrouter" else DEFAULT_OLLAMA_URL
-        )
+        if provider == "groq":
+            default_url = DEFAULT_GROQ_URL
+        elif provider == "openrouter":
+            default_url = DEFAULT_OPENROUTER_URL
+        else:
+            default_url = DEFAULT_OLLAMA_URL
+        base_url = os.environ.get("LLM_BASE_URL") or default_url
         return {
             "provider": provider,
             "model": env_model,
             "base_url": base_url,
-            "api_key": os.environ.get("LLM_API_KEY"),
+            "api_key": os.environ.get("LLM_API_KEY") or os.environ.get("GROQ_API_KEY"),
         }
 
     # Check webapp SQLite single-source-of-truth table if present
@@ -208,16 +235,30 @@ def chat(
     call (including errors/404s) to data/logs.db, and returns the response unchanged.
     """
     active_cfg: dict[str, Any] = {}
-    if not model or not provider:
-        try:
-            active_cfg = get_active_llm_config()
-        except Exception:
-            active_cfg = {}
+    try:
+        active_cfg = get_active_llm_config()
+    except Exception:
+        active_cfg = {}
 
     resolved_provider = (provider or active_cfg.get("provider") or "ollama").lower()
     resolved_model = model or active_cfg.get("model") or ""
-    resolved_base_url = base_url or active_cfg.get("base_url") or DEFAULT_OLLAMA_URL
-    resolved_api_key = api_key if api_key is not None else active_cfg.get("api_key")
+    if base_url:
+        resolved_base_url = base_url
+    elif provider and provider.lower() == "groq":
+        resolved_base_url = DEFAULT_GROQ_URL
+    elif provider and provider.lower() == "openrouter":
+        resolved_base_url = DEFAULT_OPENROUTER_URL
+    elif active_cfg.get("base_url") and not provider:
+        resolved_base_url = active_cfg["base_url"]
+    elif resolved_provider == "groq":
+        resolved_base_url = DEFAULT_GROQ_URL
+    elif resolved_provider == "openrouter":
+        resolved_base_url = DEFAULT_OPENROUTER_URL
+    else:
+        resolved_base_url = active_cfg.get("base_url") or DEFAULT_OLLAMA_URL
+    resolved_api_key = api_key if api_key is not None else (
+        active_cfg.get("api_key") or os.environ.get("LLM_API_KEY") or os.environ.get("GROQ_API_KEY")
+    )
 
     logged_input = {
         "messages": _prepare_logged_messages(messages, image_paths=image_paths),
@@ -254,7 +295,7 @@ def chat(
             )
             return response
 
-        # OpenAI-compatible / OpenRouter synchronous call
+        # OpenAI-compatible / OpenRouter / Groq synchronous call
         headers: dict[str, str] = {"Content-Type": "application/json"}
         if resolved_api_key:
             headers["Authorization"] = f"Bearer {resolved_api_key}"
@@ -263,16 +304,138 @@ def chat(
             headers["X-Title"] = "ZongoVita RAG Pipeline"
 
         endpoint = f"{resolved_base_url.rstrip('/')}/chat/completions"
+        call_kwargs = dict(kwargs)
+        fmt = call_kwargs.pop("format", None)
+        options = call_kwargs.pop("options", None) or {}
         req_body = {
             "model": resolved_model,
             "messages": messages,
             "stream": False,
-            **kwargs,
+            **call_kwargs,
         }
+        if fmt == "json" and "response_format" not in req_body:
+            req_body["response_format"] = {"type": "json_object"}
+        if "temperature" in options:
+            req_body["temperature"] = options["temperature"]
+        if "max_tokens" in options:
+            req_body["max_tokens"] = options["max_tokens"]
+
         with httpx.Client(timeout=120.0) as http_client:
-            resp = http_client.post(endpoint, headers=headers, json=req_body)
-            resp.raise_for_status()
-            data = resp.json()
+            max_retries = 20
+            current_model = resolved_model
+            active_key = resolved_api_key
+            for attempt in range(max_retries):
+                # Multi-Account & Multi-Model Adaptive Controller
+                if resolved_provider == "groq":
+                    global _groq_key_index
+                    with _rate_lock:
+                        now = time.monotonic()
+                        # Select (key, model) pair with available capacity
+                        available_pairs = []
+                        for k_idx, k_val in enumerate(GROQ_API_KEYS):
+                            for m in GROQ_MODEL_POOL:
+                                pair = (k_idx, m)
+                                deadline = _adaptive_state["token_reset_deadlines"].get(pair, 0.0)
+                                if now >= deadline:
+                                    # Calculate tokens used in the last 60 seconds
+                                    hist = _token_history.get(pair, [])
+                                    tok_60 = sum(tok for (t, tok) in hist if now - t < 60.0)
+                                    available_pairs.append((tok_60, k_idx, k_val, m))
+
+                        if available_pairs:
+                            available_pairs.sort(key=lambda x: x[0])
+                            _, sel_k_idx, active_key, current_model = available_pairs[0]
+                        else:
+                            # All pairs cooling down; brief sleep until earliest resets
+                            earliest_reset = min(_adaptive_state["token_reset_deadlines"].values()) if _adaptive_state["token_reset_deadlines"] else now + 2.0
+                            sleep_needed = max(0.5, min(15.0, earliest_reset - now + 0.2))
+                            time.sleep(sleep_needed)
+                            now = time.monotonic()
+                            sel_k_idx = _groq_key_index % len(GROQ_API_KEYS)
+                            active_key = GROQ_API_KEYS[sel_k_idx]
+                            current_model = GROQ_MODEL_POOL[0]
+
+                        req_body["model"] = current_model
+                        headers["Authorization"] = f"Bearer {active_key}"
+
+                        # Clean history
+                        p_hist = _token_history.setdefault((sel_k_idx, current_model), [])
+                        p_hist[:] = [(t, tok) for (t, tok) in p_hist if now - t < 60.0]
+
+                        elapsed = now - _adaptive_state["last_request_time"]
+                        curr_gap = _adaptive_state["min_gap"]
+                        if elapsed < curr_gap:
+                            time.sleep(curr_gap - elapsed)
+                        _adaptive_state["last_request_time"] = time.monotonic()
+
+                resp = http_client.post(endpoint, headers=headers, json=req_body)
+
+                if resp.status_code == 429:
+                    wait_sec = 8.0
+                    retry_after = resp.headers.get("retry-after")
+                    if retry_after:
+                        try:
+                            wait_sec = float(retry_after) + 0.5
+                        except Exception:
+                            pass
+                    else:
+                        reset_tokens_hdr = resp.headers.get("x-ratelimit-reset-tokens")
+                        if reset_tokens_hdr:
+                            m_hdr = re.search(r"([\d\.]+)s", reset_tokens_hdr)
+                            if m_hdr:
+                                wait_sec = float(m_hdr.group(1)) + 0.5
+                            elif "ms" in reset_tokens_hdr:
+                                m_ms = re.search(r"([\d\.]+)ms", reset_tokens_hdr)
+                                if m_ms:
+                                    wait_sec = (float(m_ms.group(1)) / 1000.0) + 0.5
+                        else:
+                            try:
+                                err_msg = resp.json().get("error", {}).get("message", "")
+                                m = re.search(r"try again in ([\d\.]+)s", err_msg)
+                                if m:
+                                    wait_sec = float(m.group(1)) + 0.8
+                            except Exception:
+                                wait_sec = min(60.0, 4.0 * (attempt + 1))
+
+                    if resolved_provider == "groq":
+                        with _rate_lock:
+                            k_idx = GROQ_API_KEYS.index(active_key) if active_key in GROQ_API_KEYS else 0
+                            pair = (k_idx, current_model)
+                            _adaptive_state["token_reset_deadlines"][pair] = time.monotonic() + wait_sec
+                            _adaptive_state["consecutive_success"] = 0
+
+                    time.sleep(0.3)
+                    continue
+
+                if resp.status_code in (500, 502, 503, 504):
+                    time.sleep(min(15.0, 1.5 * (attempt + 1)))
+                    continue
+
+                resp.raise_for_status()
+                data = resp.json()
+
+                # On success: Record token usage & recover gap
+                if resolved_provider == "groq":
+                    with _rate_lock:
+                        u = data.get("usage") or {}
+                        c_tok = u.get("completion_tokens", 50)
+                        now_m = time.monotonic()
+                        k_idx = GROQ_API_KEYS.index(active_key) if active_key in GROQ_API_KEYS else 0
+                        pair = (k_idx, current_model)
+                        _token_history.setdefault(pair, []).append((now_m, c_tok))
+
+                        _adaptive_state["consecutive_success"] += 1
+                        if _adaptive_state["consecutive_success"] >= 4:
+                            _adaptive_state["min_gap"] = max(
+                                _adaptive_state["min_gap_floor"],
+                                _adaptive_state["min_gap"] - 0.1,
+                            )
+                            _adaptive_state["consecutive_success"] = 0
+                resolved_model = current_model
+                break
+            else:
+                resp.raise_for_status()
+                data = resp.json()
 
         elapsed_ms = (time.perf_counter() - start) * 1000.0
         usage = data.get("usage") or {}

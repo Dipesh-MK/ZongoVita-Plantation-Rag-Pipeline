@@ -9,10 +9,21 @@ Provides persistent storage across app restarts for:
 import json
 import os
 import sqlite3
+import sys
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
+
+PIPELINE_ROOT = str(Path(__file__).resolve().parents[2] / "pdf-qa-pipeline")
+if PIPELINE_ROOT not in sys.path:
+    sys.path.insert(0, PIPELINE_ROOT)
+
+try:
+    from observability.logger import log_data_change
+except Exception:  # pragma: no cover
+    def log_data_change(**kwargs: Any) -> dict[str, Any]:
+        return {}
 
 # Default database location in pdf-qa-webapp/backend/data/webapp.db
 DB_DIR = Path(__file__).resolve().parent / "data"
@@ -53,7 +64,8 @@ class ChatStore:
                     session_id TEXT NOT NULL REFERENCES chat_sessions(session_id) ON DELETE CASCADE,
                     role TEXT NOT NULL,
                     content TEXT NOT NULL,
-                    timestamp TEXT NOT NULL
+                    timestamp TEXT NOT NULL,
+                    citations_json TEXT NOT NULL DEFAULT '[]'
                 );
 
                 CREATE TABLE IF NOT EXISTS llm_config (
@@ -98,6 +110,10 @@ class ChatStore:
                 conn.execute("ALTER TABLE documents ADD COLUMN doc_type TEXT DEFAULT 'digital'")
             except Exception:
                 pass
+            try:
+                conn.execute("ALTER TABLE chat_messages ADD COLUMN citations_json TEXT NOT NULL DEFAULT '[]'")
+            except Exception:
+                pass
 
     # -------------------------------------------------------------------------
     # Chat Sessions
@@ -131,16 +147,26 @@ class ChatStore:
                 return None
 
             messages = conn.execute(
-                "SELECT message_id, role, content, timestamp FROM chat_messages WHERE session_id = ? ORDER BY id ASC",
+                "SELECT message_id, role, content, timestamp, citations_json FROM chat_messages WHERE session_id = ? ORDER BY id ASC",
                 (session_id,),
             ).fetchall()
+
+            parsed_messages = []
+            for m in messages:
+                md = dict(m)
+                raw_cits = md.get("citations_json") or "[]"
+                try:
+                    md["citations"] = json.loads(raw_cits)
+                except Exception:
+                    md["citations"] = []
+                parsed_messages.append(md)
 
             return {
                 "session_id": row["session_id"],
                 "title": row["title"],
                 "created_at": row["created_at"],
                 "updated_at": row["updated_at"],
-                "messages": [dict(m) for m in messages],
+                "messages": parsed_messages,
             }
 
     def list_sessions(self) -> list[dict[str, Any]]:
@@ -177,7 +203,12 @@ class ChatStore:
     # -------------------------------------------------------------------------
 
     def add_message(
-        self, session_id: str, role: str, content: str, message_id: Optional[str] = None
+        self,
+        session_id: str,
+        role: str,
+        content: str,
+        message_id: Optional[str] = None,
+        citations: Optional[list[dict[str, Any]]] = None,
     ) -> dict[str, Any]:
         """Appends a message to a session and updates the session's timestamp.
         
@@ -185,10 +216,12 @@ class ChatStore:
         """
         mid = message_id or str(uuid.uuid4())
         now = datetime.utcnow().isoformat()
+        cits_list = citations or []
+        cits_json = json.dumps(cits_list, ensure_ascii=False)
         with self._get_connection() as conn:
             conn.execute(
-                "INSERT INTO chat_messages (message_id, session_id, role, content, timestamp) VALUES (?, ?, ?, ?, ?)",
-                (mid, session_id, role, content, now),
+                "INSERT INTO chat_messages (message_id, session_id, role, content, timestamp, citations_json) VALUES (?, ?, ?, ?, ?, ?)",
+                (mid, session_id, role, content, now, cits_json),
             )
             conn.execute(
                 "UPDATE chat_sessions SET updated_at = ? WHERE session_id = ?",
@@ -200,6 +233,8 @@ class ChatStore:
             "role": role,
             "content": content,
             "timestamp": now,
+            "citations": cits_list,
+            "citations_json": cits_json,
         }
 
     # -------------------------------------------------------------------------
@@ -248,6 +283,40 @@ class ChatStore:
     # Documents and Chunks Persistence
     # -------------------------------------------------------------------------
 
+    def count_documents(self) -> int:
+        with self._get_connection() as conn:
+            return int(conn.execute("SELECT COUNT(*) as c FROM documents").fetchone()["c"])
+
+    def count_chunks(self) -> int:
+        with self._get_connection() as conn:
+            return int(conn.execute("SELECT COUNT(*) as c FROM chunks").fetchone()["c"])
+
+    def count_review_queue(self) -> int:
+        with self._get_connection() as conn:
+            return int(
+                conn.execute(
+                    """
+                    SELECT COUNT(*) as c
+                    FROM chunks c
+                    JOIN documents d ON c.doc_id = d.doc_id
+                    WHERE c.verification_status IN ('pending', 'unverified')
+                    AND d.status = 'active'
+                    """
+                ).fetchone()["c"]
+            )
+
+    def list_active_chunk_ids(self) -> list[str]:
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT c.chunk_id
+                FROM chunks c
+                JOIN documents d ON c.doc_id = d.doc_id
+                WHERE c.status = 'active' AND d.status = 'active'
+                """
+            ).fetchall()
+            return [str(r["chunk_id"]) for r in rows]
+
     def save_document(
         self,
         doc_id: str,
@@ -257,10 +326,15 @@ class ChatStore:
         status: str = "active",
         chunk_count: int = 0,
         doc_type: str = "digital",
+        *,
+        actor: str = "ingestion",
+        reason: str = "save_document",
     ) -> dict[str, Any]:
         """Saves ingested document metadata to SQLite."""
         now = datetime.utcnow().isoformat()
         with self._get_connection() as conn:
+            count_before = int(conn.execute("SELECT COUNT(*) as c FROM documents").fetchone()["c"])
+            existing = conn.execute("SELECT doc_id FROM documents WHERE doc_id = ?", (doc_id,)).fetchone()
             conn.execute("""
                 INSERT INTO documents (doc_id, filename, file_hash, version, status, uploaded_at, chunk_count, doc_type)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -270,6 +344,19 @@ class ChatStore:
                     chunk_count = excluded.chunk_count,
                     doc_type = excluded.doc_type
             """, (doc_id, filename, file_hash, version, status, now, chunk_count, doc_type))
+            count_after = int(conn.execute("SELECT COUNT(*) as c FROM documents").fetchone()["c"])
+        op = "supersede" if status == "superseded" else ("update" if existing else "insert")
+        log_data_change(
+            store="documents",
+            operation=op,
+            count_before=count_before,
+            count_after=count_after,
+            affected_count=1,
+            affected_ids_sample=[doc_id],
+            actor=actor,
+            reason=reason,
+            component="webapp.chat_store",
+        )
         return {
             "doc_id": doc_id,
             "filename": filename,
@@ -289,10 +376,15 @@ class ChatStore:
         page: int = 0,
         bbox: list[float] | None = None,
         verification_status: str = "verified",
+        *,
+        actor: str = "ui",
+        reason: str = "create_chunk",
     ) -> dict[str, Any]:
         """Manually creates a new chunk (e.g. for missed sections)."""
         cid = str(uuid.uuid4())
         bbox_json = json.dumps(bbox or [0.0, 0.0, 0.0, 0.0])
+        chunks_before = self.count_chunks()
+        rq_before = self.count_review_queue()
         with self._get_connection() as conn:
             conn.execute("""
                 INSERT INTO chunks (
@@ -303,6 +395,31 @@ class ChatStore:
             conn.execute(
                 "UPDATE documents SET chunk_count = (SELECT COUNT(*) FROM chunks WHERE doc_id = ?) WHERE doc_id = ?",
                 (doc_id, doc_id),
+            )
+        chunks_after = self.count_chunks()
+        rq_after = self.count_review_queue()
+        log_data_change(
+            store="chunks",
+            operation="insert",
+            count_before=chunks_before,
+            count_after=chunks_after,
+            affected_count=1,
+            affected_ids_sample=[cid],
+            actor=actor,
+            reason=reason,
+            component="webapp.chat_store",
+        )
+        if rq_after != rq_before:
+            log_data_change(
+                store="review_queue",
+                operation="insert",
+                count_before=rq_before,
+                count_after=rq_after,
+                affected_count=abs(rq_after - rq_before),
+                affected_ids_sample=[cid],
+                actor=actor,
+                reason=reason,
+                component="webapp.chat_store",
             )
         return {
             "chunk_id": cid,
@@ -315,11 +432,21 @@ class ChatStore:
             "ocr_confidence": 1.0,
         }
 
-    def save_chunks(self, chunks: list[Any]) -> int:
+    def save_chunks(
+        self,
+        chunks: list[Any],
+        *,
+        actor: str = "ingestion",
+        reason: str = "save_chunks",
+    ) -> int:
         """Stores a list of Chunk Pydantic objects from ../pdf-qa-pipeline into SQLite."""
         if not chunks:
             return 0
+        chunks_before = self.count_chunks()
+        rq_before = self.count_review_queue()
         records = []
+        sample_ids: list[str] = []
+        rq_sample_ids: list[str] = []
         for c in chunks:
             # Supports both Pydantic Chunk objects and dict representations
             if isinstance(c, dict):
@@ -346,6 +473,11 @@ class ChatStore:
                 content = getattr(c, "content", "")
                 img_path = getattr(c, "image_path", None)
                 status = getattr(c, "status", "active")
+
+            if cid and len(sample_ids) < 20:
+                sample_ids.append(str(cid))
+            if vstatus in ("pending", "unverified") and cid and len(rq_sample_ids) < 20:
+                rq_sample_ids.append(str(cid))
 
             records.append((
                 cid,
@@ -376,6 +508,30 @@ class ChatStore:
                     "UPDATE documents SET chunk_count = (SELECT COUNT(*) FROM chunks WHERE doc_id = ?) WHERE doc_id = ?",
                     (doc_id, doc_id),
                 )
+        chunks_after = self.count_chunks()
+        rq_after = self.count_review_queue()
+        log_data_change(
+            store="chunks",
+            operation="insert",
+            count_before=chunks_before,
+            count_after=chunks_after,
+            affected_count=len(records),
+            affected_ids_sample=sample_ids,
+            actor=actor,
+            reason=reason,
+            component="webapp.chat_store",
+        )
+        log_data_change(
+            store="review_queue",
+            operation="insert",
+            count_before=rq_before,
+            count_after=rq_after,
+            affected_count=max(0, rq_after - rq_before) or len(rq_sample_ids),
+            affected_ids_sample=rq_sample_ids,
+            actor=actor,
+            reason=reason,
+            component="webapp.chat_store",
+        )
         return len(records)
 
     def list_documents(self) -> list[dict[str, Any]]:
@@ -407,7 +563,7 @@ class ChatStore:
                 result.append(d)
             return result
 
-# -------------------------------------------------------------------------
+    # -------------------------------------------------------------------------
     # Review Queue Operations
     # -------------------------------------------------------------------------
 
@@ -450,35 +606,196 @@ class ChatStore:
                 stats["total"] += r["count"]
             return stats
 
-    def update_chunk(self, chunk_id: str, updates: dict[str, Any]) -> bool:
+    def update_chunk(
+        self,
+        chunk_id: str,
+        updates: dict[str, Any],
+        *,
+        actor: str = "ui",
+        reason: str = "update_chunk",
+    ) -> bool:
         """Updates a chunk's verification_status, content, and/or block_type."""
         allowed_fields = {"verification_status", "content", "block_type"}
         filtered = {k: v for k, v in updates.items() if k in allowed_fields}
         if not filtered:
             return False
+        chunks_before = self.count_chunks()
+        rq_before = self.count_review_queue()
         set_clause = ", ".join(f"{k} = ?" for k in filtered)
         values = list(filtered.values()) + [chunk_id]
         with self._get_connection() as conn:
             cur = conn.execute(
                 f"UPDATE chunks SET {set_clause} WHERE chunk_id = ?", values
             )
-            return cur.rowcount > 0
+            changed = cur.rowcount > 0
+        if changed:
+            chunks_after = self.count_chunks()
+            rq_after = self.count_review_queue()
+            log_data_change(
+                store="chunks",
+                operation="update",
+                count_before=chunks_before,
+                count_after=chunks_after,
+                affected_count=1,
+                affected_ids_sample=[chunk_id],
+                actor=actor,
+                reason=reason,
+                component="webapp.chat_store",
+            )
+            if rq_before != rq_after or "verification_status" in filtered:
+                log_data_change(
+                    store="review_queue",
+                    operation="update",
+                    count_before=rq_before,
+                    count_after=rq_after,
+                    affected_count=1,
+                    affected_ids_sample=[chunk_id],
+                    actor=actor,
+                    reason=reason,
+                    component="webapp.chat_store",
+                )
+        return changed
 
-    def bulk_approve_document_chunks(self, doc_id: str) -> int:
+    def bulk_approve_document_chunks(
+        self,
+        doc_id: str,
+        *,
+        actor: str = "ui",
+        reason: str = "bulk_approve_document_chunks",
+    ) -> int:
         """Sets all pending/unverified chunks for a document to 'verified'."""
+        chunks_before = self.count_chunks()
+        rq_before = self.count_review_queue()
         with self._get_connection() as conn:
+            rows = conn.execute(
+                "SELECT chunk_id FROM chunks WHERE doc_id = ? AND verification_status IN ('pending', 'unverified') LIMIT 20",
+                (doc_id,),
+            ).fetchall()
+            sample_ids = [r["chunk_id"] for r in rows]
             cur = conn.execute(
                 "UPDATE chunks SET verification_status = 'verified' WHERE doc_id = ? AND verification_status IN ('pending', 'unverified')",
                 (doc_id,),
             )
-            return cur.rowcount
+            affected = int(cur.rowcount)
+        if affected > 0:
+            chunks_after = self.count_chunks()
+            rq_after = self.count_review_queue()
+            log_data_change(
+                store="chunks",
+                operation="update",
+                count_before=chunks_before,
+                count_after=chunks_after,
+                affected_count=affected,
+                affected_ids_sample=sample_ids,
+                actor=actor,
+                reason=reason,
+                component="webapp.chat_store",
+            )
+            log_data_change(
+                store="review_queue",
+                operation="update",
+                count_before=rq_before,
+                count_after=rq_after,
+                affected_count=affected,
+                affected_ids_sample=sample_ids,
+                actor=actor,
+                reason=reason,
+                component="webapp.chat_store",
+            )
+        return affected
 
-    def clear_all_documents(self) -> None:
+    def clear_all_documents(
+        self,
+        *,
+        actor: str = "ui",
+        reason: str = "clear_all_documents",
+        backup_path: Optional[str] = None,
+        log_event: bool = True,
+    ) -> dict[str, Any]:
         """Deletes all chunks and documents records from SQLite."""
         with self._get_connection() as conn:
+            chunks_before = int(conn.execute("SELECT COUNT(*) as c FROM chunks").fetchone()["c"])
+            docs_before = int(conn.execute("SELECT COUNT(*) as c FROM documents").fetchone()["c"])
+            rq_before = int(
+                conn.execute(
+                    """
+                    SELECT COUNT(*) as c
+                    FROM chunks c
+                    JOIN documents d ON c.doc_id = d.doc_id
+                    WHERE c.verification_status IN ('pending', 'unverified')
+                    AND d.status = 'active'
+                    """
+                ).fetchone()["c"]
+            )
+            sample_chunks = [
+                r["chunk_id"]
+                for r in conn.execute("SELECT chunk_id FROM chunks LIMIT 20").fetchall()
+            ]
+            sample_rq = [
+                r["chunk_id"]
+                for r in conn.execute(
+                    """
+                    SELECT c.chunk_id
+                    FROM chunks c
+                    JOIN documents d ON c.doc_id = d.doc_id
+                    WHERE c.verification_status IN ('pending', 'unverified')
+                    AND d.status = 'active'
+                    LIMIT 20
+                    """
+                ).fetchall()
+            ]
+            sample_docs = [
+                r["doc_id"]
+                for r in conn.execute("SELECT doc_id FROM documents LIMIT 20").fetchall()
+            ]
             conn.execute("DELETE FROM chunks")
             conn.execute("DELETE FROM documents")
             conn.commit()
+        if log_event:
+            log_data_change(
+                store="chunks",
+                operation="clear",
+                count_before=chunks_before,
+                count_after=0,
+                affected_count=chunks_before,
+                affected_ids_sample=sample_chunks,
+                actor=actor,
+                reason=reason,
+                backup_path=backup_path,
+                component="webapp.chat_store",
+            )
+            log_data_change(
+                store="review_queue",
+                operation="clear",
+                count_before=rq_before,
+                count_after=0,
+                affected_count=rq_before,
+                affected_ids_sample=sample_rq,
+                actor=actor,
+                reason=reason,
+                backup_path=backup_path,
+                component="webapp.chat_store",
+            )
+            log_data_change(
+                store="documents",
+                operation="clear",
+                count_before=docs_before,
+                count_after=0,
+                affected_count=docs_before,
+                affected_ids_sample=sample_docs,
+                actor=actor,
+                reason=reason,
+                backup_path=backup_path,
+                component="webapp.chat_store",
+            )
+        return {
+            "chunks_before": chunks_before,
+            "review_queue_before": rq_before,
+            "documents_before": docs_before,
+            "sample_chunks": sample_chunks,
+            "sample_review_queue": sample_rq,
+            "sample_documents": sample_docs,
+        }
 
 
 # Global singleton instance for easy import across route modules

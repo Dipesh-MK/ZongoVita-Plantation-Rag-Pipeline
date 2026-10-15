@@ -227,14 +227,19 @@ export class DocumentsController {
     });
   }
 
-  openDocumentViewer(doc) {
+  openDocumentViewer(doc, page = 1, snippet = "", secTitle = "") {
     if (!this.viewerModalEl) return;
-    const fileUrl = api.getDocumentFileUrl(doc.doc_id);
+    const pNum = Math.max(1, Number(page || 1));
+    const rawUrl = api.getDocumentFileUrl(doc.doc_id);
+    const fileUrl = `${rawUrl}#page=${pNum}`;
+
     if (this.viewerTitleEl) {
-      this.viewerTitleEl.textContent = doc.filename || "Document Viewer";
+      this.viewerTitleEl.textContent = doc.filename || doc.doc_title || "Document Viewer";
     }
     if (this.viewerMetaEl) {
-      this.viewerMetaEl.textContent = `Doc ID: ${doc.doc_id} • Version ${doc.version} • ${doc.chunk_count || 0} chunks`;
+      const pageInfo = `Page ${pNum}`;
+      const secInfo = secTitle ? ` • ${secTitle}` : "";
+      this.viewerMetaEl.textContent = `${pageInfo}${secInfo} • Doc: ${(doc.filename || doc.doc_id || "").slice(0, 32)}`;
     }
     if (this.viewerIframeEl) {
       this.viewerIframeEl.src = fileUrl;
@@ -242,6 +247,21 @@ export class DocumentsController {
     if (this.viewerNewTabBtnEl) {
       this.viewerNewTabBtnEl.href = fileUrl;
     }
+
+    // Highlighted chunk snippet panel
+    const highlightBoxEl = document.getElementById("doc-viewer-chunk-highlight");
+    const snippetTextEl = document.getElementById("doc-viewer-chunk-text");
+    const chunkBadgeEl = document.getElementById("doc-viewer-chunk-badge");
+    if (highlightBoxEl && snippetTextEl) {
+      if (snippet && snippet.trim()) {
+        snippetTextEl.textContent = snippet;
+        if (chunkBadgeEl) chunkBadgeEl.textContent = secTitle ? `Section: ${secTitle}` : `Page ${pNum}`;
+        highlightBoxEl.classList.remove("hidden");
+      } else {
+        highlightBoxEl.classList.add("hidden");
+      }
+    }
+
     this.viewerModalEl.classList.remove("hidden");
   }
 

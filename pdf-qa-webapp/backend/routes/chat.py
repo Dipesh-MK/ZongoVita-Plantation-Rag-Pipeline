@@ -15,6 +15,8 @@ Imports from ../pdf-qa-pipeline/:
    simulate fake citations."
 """
 
+import asyncio
+import contextvars
 import json
 import logging
 import uuid
@@ -37,6 +39,10 @@ class SendMessageRequest(BaseModel):
     session_id: Optional[str] = Field(
         default=None,
         description="Session UUID. If omitted or empty, a new session is created.",
+    )
+    grounded: bool = Field(
+        default=True,
+        description="Grounded mode (default ON): retrieve chunks + synthesize with citations. OFF: plain LLM chat.",
     )
 
 
@@ -139,16 +145,7 @@ async def _stream_openai_compatible(
 
 @router.post("/send")
 async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
-    """Sends a message, persists to SQLite BEFORE LLM invocation, and streams response.
-
-    Features:
-    - Session creation: If `session_id` is missing/new, creates session in SQLite.
-    - Pre-persistence: User message is stored in SQLite before making any network call,
-      preventing data loss if a timeout or crash occurs during LLM generation.
-    - Model selection: Dynamically reads active connection from SQLite (Ollama or remote).
-    - Streaming: Yields Server-Sent Events (SSE) chunks formatted as `data: {"type": ...}\n\n`.
-    - Post-persistence: Once generation completes, stores assistant message in SQLite.
-    """
+    """Sends a message, persists to SQLite BEFORE LLM invocation, and streams response."""
     user_prompt = req.message.strip()
     if not user_prompt:
         raise HTTPException(
@@ -173,7 +170,8 @@ async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
             is_new_session = True
 
     # 2. PERSIST USER MESSAGE BEFORE CALLING LLM (Crash-resilience requirement)
-    chat_store.add_message(session_id=session_id, role="user", content=user_prompt)
+    user_msg_record = chat_store.add_message(session_id=session_id, role="user", content=user_prompt)
+    user_msg_id = user_msg_record["message_id"]
 
     # 3. Retrieve active LLM config dynamically from single source of truth
     from routes.llm import get_current_active_llm
@@ -195,46 +193,102 @@ async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
 
     # 5. Define streaming generator with observability trace per chat message
     from observability import llm_client, trace_context
+    from conversation.engine import converse
 
     async def event_generator() -> AsyncGenerator[str, None]:
         with trace_context(
             component="webapp.chat",
             step_name="chat_message",
-            input_payload={"session_id": session_id, "message": user_prompt},
-            metadata={"session_id": session_id, "is_new_session": is_new_session},
+            input_payload={"session_id": session_id, "message": user_prompt, "grounded": req.grounded},
+            metadata={"session_id": session_id, "is_new_session": is_new_session, "grounded": req.grounded},
             log_root_step=True,
         ) as trace_id:
             # Send initial event with session metadata
-            yield f"data: {json.dumps({'type': 'session_info', 'session_id': session_id, 'is_new': is_new_session, 'trace_id': trace_id})}\n\n"
-
-            assistant_full_response = []
+            yield f"data: {json.dumps({'type': 'session_info', 'session_id': session_id, 'is_new': is_new_session, 'trace_id': trace_id, 'grounded': req.grounded})}\n\n"
 
             try:
-                token_stream = llm_client.stream_chat(
-                    history_messages,
-                    model=model,
-                    provider=provider,
-                    base_url=base_url,
-                    api_key=api_key,
-                    component="webapp.chat",
-                    metadata={"session_id": session_id},
-                )
+                if req.grounded:
+                    step_queue: asyncio.Queue[str] = asyncio.Queue()
+                    loop = asyncio.get_running_loop()
 
-                async for token in token_stream:
-                    assistant_full_response.append(token)
-                    yield f"data: {json.dumps({'type': 'token', 'token': token})}\n\n"
+                    def on_step(msg: str) -> None:
+                        loop.call_soon_threadsafe(step_queue.put_nowait, msg)
 
-                # Generation completed -> Persist assistant message in SQLite
-                full_text = "".join(assistant_full_response)
-                saved_msg = chat_store.add_message(
-                    session_id=session_id, role="assistant", content=full_text
-                )
+                    ctx = contextvars.copy_context()
 
-                # Signal completion to frontend
-                yield f"data: {json.dumps({'type': 'done', 'session_id': session_id, 'message_id': saved_msg['message_id']})}\n\n"
+                    def run_converse():
+                        return converse(
+                            session_id=session_id,
+                            message_id=user_msg_id,
+                            user_message=user_prompt,
+                            step_callback=on_step,
+                        )
+
+                    converse_future = asyncio.to_thread(ctx.run, run_converse)
+
+                    # Yield step events dynamically while converse runs in thread
+                    while not converse_future.done():
+                        try:
+                            step_msg = await asyncio.wait_for(step_queue.get(), timeout=0.1)
+                            yield f"data: {json.dumps({'type': 'step', 'step': step_msg})}\n\n"
+                        except asyncio.TimeoutError:
+                            pass
+
+                    # Drain any pending step messages
+                    while not step_queue.empty():
+                        step_msg = step_queue.get_nowait()
+                        yield f"data: {json.dumps({'type': 'step', 'step': step_msg})}\n\n"
+
+                    conv_res = await converse_future
+                    full_text = conv_res.answer
+                    citations = conv_res.citations
+                    state_summary = conv_res.state_summary
+                    outcome_type = conv_res.outcome_type
+
+                    # Stream tokens smoothly to UI
+                    words = full_text.split(" ")
+                    for idx, w in enumerate(words):
+                        piece = w if idx == 0 else " " + w
+                        yield f"data: {json.dumps({'type': 'token', 'token': piece})}\n\n"
+                        await asyncio.sleep(0.005)
+
+                    saved_msg = chat_store.add_message(
+                        session_id=session_id,
+                        role="assistant",
+                        content=full_text,
+                        citations=citations,
+                    )
+
+                    yield f"data: {json.dumps({'type': 'done', 'session_id': session_id, 'message_id': saved_msg['message_id'], 'citations': citations, 'state_summary': state_summary, 'outcome_type': outcome_type, 'grounded': True})}\n\n"
+
+                else:
+                    assistant_full_response = []
+                    token_stream = llm_client.stream_chat(
+                        history_messages,
+                        model=model,
+                        provider=provider,
+                        base_url=base_url,
+                        api_key=api_key,
+                        component="webapp.chat",
+                        metadata={"session_id": session_id, "grounded": False},
+                    )
+
+                    async for token in token_stream:
+                        assistant_full_response.append(token)
+                        yield f"data: {json.dumps({'type': 'token', 'token': token})}\n\n"
+
+                    full_text = "".join(assistant_full_response)
+                    saved_msg = chat_store.add_message(
+                        session_id=session_id,
+                        role="assistant",
+                        content=full_text,
+                        citations=[],
+                    )
+
+                    yield f"data: {json.dumps({'type': 'done', 'session_id': session_id, 'message_id': saved_msg['message_id'], 'citations': [], 'grounded': False})}\n\n"
 
             except Exception as e:
-                logger.exception("Error during LLM streaming: %s", e)
+                logger.exception("Error during chat generation: %s", e)
                 yield f"data: {json.dumps({'type': 'error', 'detail': str(e)})}\n\n"
 
     return StreamingResponse(

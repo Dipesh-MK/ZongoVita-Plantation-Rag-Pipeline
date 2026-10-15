@@ -20,6 +20,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
 
 from graph.store import ALLOWED_NODE_TYPES, ALLOWED_RELATIONS, get_graph_db_path
+from observability.logger import get_db_path as get_logs_db_path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WEBAPP_DB_PATH = REPO_ROOT / "pdf-qa-webapp" / "backend" / "data" / "webapp.db"
@@ -42,6 +43,85 @@ def _connect_graph_ro() -> Optional[sqlite3.Connection]:
         return conn
     except sqlite3.Error:
         return None
+
+
+def _read_data_change_summary() -> tuple[Optional[dict[str, Any]], list[dict[str, Any]]]:
+    """Reads last_cleared info and the last 20 data_change events from logs.db (read-only)."""
+    logs_path = get_logs_db_path()
+    if not logs_path.is_file():
+        return None, []
+    try:
+        conn = sqlite3.connect(f"file:{logs_path}?mode=ro", uri=True, timeout=3.0)
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT event_id, timestamp, trace_id, component, status, metadata_json
+            FROM events
+            WHERE event_type = 'data_change'
+            ORDER BY timestamp DESC, rowid DESC
+            LIMIT 20
+            """
+        ).fetchall()
+
+        history: list[dict[str, Any]] = []
+        last_cleared: Optional[dict[str, Any]] = None
+
+        for r in rows:
+            try:
+                meta = json.loads(r["metadata_json"] or "{}")
+            except Exception:
+                meta = {}
+            item = {
+                "event_id": r["event_id"],
+                "timestamp": r["timestamp"],
+                "trace_id": r["trace_id"],
+                "component": r["component"],
+                "status": r["status"],
+                "store": meta.get("store", ""),
+                "operation": meta.get("operation", ""),
+                "actor": meta.get("actor", ""),
+                "reason": meta.get("reason"),
+                "count_before": meta.get("count_before", 0),
+                "count_after": meta.get("count_after", 0),
+                "delta": meta.get("delta", 0),
+                "affected_count": meta.get("affected_count", 0),
+            }
+            history.append(item)
+            if last_cleared is None and item["operation"] in ("clear", "clear_all"):
+                last_cleared = {
+                    "timestamp": item["timestamp"],
+                    "actor": item["actor"] or "unknown",
+                    "reason": item["reason"],
+                }
+
+        if last_cleared is None:
+            clear_rows = conn.execute(
+                """
+                SELECT timestamp, metadata_json
+                FROM events
+                WHERE event_type = 'data_change'
+                  AND metadata_json LIKE '%"clear%'
+                ORDER BY timestamp DESC, rowid DESC
+                LIMIT 10
+                """
+            ).fetchall()
+            for cr in clear_rows:
+                try:
+                    cmeta = json.loads(cr["metadata_json"] or "{}")
+                except Exception:
+                    cmeta = {}
+                if cmeta.get("operation") in ("clear", "clear_all"):
+                    last_cleared = {
+                        "timestamp": cr["timestamp"],
+                        "actor": cmeta.get("actor") or "unknown",
+                        "reason": cmeta.get("reason"),
+                    }
+                    break
+
+        conn.close()
+        return last_cleared, history
+    except Exception:
+        return None, []
 
 
 def _lookup_webapp_chunk_text(chunk_id: str) -> Optional[str]:
@@ -69,12 +149,15 @@ def get_graph_data(
     q: Optional[str] = Query(None, description="Search node canonical name or aliases"),
     include_inactive: bool = Query(False, description="Include superseded/inactive edges"),
 ) -> dict[str, Any]:
-    """Returns filtered nodes, edges, and available filter options for the force-directed graph."""
+    """Returns filtered nodes, edges, available filter options, last_cleared, and change_history."""
+    last_cleared, change_history = _read_data_change_summary()
     conn = _connect_graph_ro()
     if conn is None:
         return {
             "nodes": [],
             "edges": [],
+            "last_cleared": last_cleared,
+            "change_history": change_history,
             "filters": {
                 "docs": [],
                 "node_types": list(ALLOWED_NODE_TYPES),
@@ -192,6 +275,8 @@ def get_graph_data(
         return {
             "nodes": nodes,
             "edges": edges,
+            "last_cleared": last_cleared,
+            "change_history": change_history,
             "filters": {
                 "docs": available_docs,
                 "node_types": list(ALLOWED_NODE_TYPES),
@@ -202,6 +287,8 @@ def get_graph_data(
         return {
             "nodes": [],
             "edges": [],
+            "last_cleared": last_cleared,
+            "change_history": change_history,
             "filters": {
                 "docs": [],
                 "node_types": list(ALLOWED_NODE_TYPES),
@@ -314,6 +401,17 @@ INDEX_HTML = """<!DOCTYPE html>
     font-weight: 700;
     font-size: 16px;
     color: var(--accent);
+    flex-wrap: wrap;
+  }
+  .last-cleared-pill {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: none;
   }
   .controls {
     display: flex;
@@ -357,6 +455,28 @@ INDEX_HTML = """<!DOCTYPE html>
     cursor: grab;
   }
   canvas:active { cursor: grabbing; }
+  .empty-state {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+  }
+  .empty-state.visible {
+    display: flex;
+  }
+  .empty-state-box {
+    background: rgba(17, 24, 39, 0.88);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 24px 32px;
+    max-width: 420px;
+  }
   .legend {
     position: absolute;
     bottom: 16px;
@@ -398,7 +518,38 @@ INDEX_HTML = """<!DOCTYPE html>
     flex: 1;
     overflow-y: auto;
     padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
   }
+  .history-panel {
+    height: 250px;
+    display: flex;
+    flex-direction: column;
+    background: #0e1422;
+    overflow: hidden;
+  }
+  .history-header {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .history-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 16px;
+  }
+  .history-item {
+    font-size: 11.5px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(55, 65, 81, 0.5);
+  }
+  .history-item:last-child { border-bottom: none; }
   .badge {
     display: inline-block;
     padding: 2px 8px;
@@ -472,6 +623,7 @@ INDEX_HTML = """<!DOCTYPE html>
   <div class="brand">
     <span>ZongoVita Knowledge Graph</span>
     <span class="stats-pill" id="statsPill">0 nodes · 0 edges</span>
+    <span class="last-cleared-pill" id="lastClearedBanner"></span>
   </div>
   <div class="controls">
     <input type="text" id="searchInput" placeholder="Search entity or alias..." />
@@ -481,13 +633,23 @@ INDEX_HTML = """<!DOCTYPE html>
     <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;">
       <input type="checkbox" id="inactiveToggle" /> Show Inactive
     </label>
-    <button id="resetBtn">Reset View</button>
+    <button id="refreshBtn" type="button">Refresh</button>
+    <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;">
+      <input type="checkbox" id="autoRefreshToggle" /> Auto-refresh (5s)
+    </label>
+    <button id="resetBtn" type="button">Reset View</button>
   </div>
 </header>
 
 <div class="workspace">
   <div class="canvas-wrap">
     <canvas id="graphCanvas"></canvas>
+    <div class="empty-state" id="emptyStateOverlay">
+      <div class="empty-state-box">
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">Knowledge Graph is Empty</div>
+        <div style="font-size:12.5px;line-height:1.5;">0 nodes and 0 edges are currently indexed. Upload and index a document to populate entities and relationships.</div>
+      </div>
+    </div>
     <div class="legend" id="legendBox"></div>
   </div>
   <aside class="sidebar">
@@ -498,6 +660,13 @@ INDEX_HTML = """<!DOCTYPE html>
       </div>
     </div>
     <div class="sidebar-body" id="sidebarBody"></div>
+    <div class="history-panel">
+      <div class="history-header">
+        <span>Change History (Last 20)</span>
+        <span id="historyCountLabel">0 events</span>
+      </div>
+      <div class="history-body" id="changeHistoryList"></div>
+    </div>
   </aside>
 </div>
 
@@ -542,6 +711,44 @@ INDEX_HTML = """<!DOCTYPE html>
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
+  function renderChangeHistory(history, lastCleared) {
+    const banner = document.getElementById("lastClearedBanner");
+    if (lastCleared && lastCleared.timestamp) {
+      banner.textContent = `Last cleared ${lastCleared.timestamp} by ${lastCleared.actor || "unknown"}`;
+      banner.style.display = "inline-block";
+    } else {
+      banner.style.display = "none";
+      banner.textContent = "";
+    }
+
+    const listEl = document.getElementById("changeHistoryList");
+    const countEl = document.getElementById("historyCountLabel");
+    const items = history || [];
+    countEl.textContent = `${items.length} event${items.length === 1 ? "" : "s"}`;
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px 0;">No data_change events recorded yet.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map(ev => {
+      const deltaNum = Number(ev.delta) || 0;
+      const deltaStr = (deltaNum > 0 ? "+" : "") + deltaNum;
+      return `
+        <div class="history-item">
+          <div style="display:flex;justify-content:space-between;gap:6px;">
+            <strong style="color:var(--accent);font-family:monospace;">${escapeHtml(ev.store)} · ${escapeHtml(ev.operation)}</strong>
+            <span style="color:var(--muted);font-family:monospace;font-size:10.5px;">${escapeHtml((ev.timestamp || "").slice(0, 19))}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted);margin-top:2px;">
+            <span>actor: ${escapeHtml(ev.actor || "—")}</span>
+            <span style="font-family:monospace;">${escapeHtml(ev.count_before)} → ${escapeHtml(ev.count_after)} (${escapeHtml(deltaStr)})</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
   async function loadGraph() {
     const params = new URLSearchParams();
     const docVal = document.getElementById("docFilter").value;
@@ -558,6 +765,8 @@ INDEX_HTML = """<!DOCTYPE html>
 
     const res = await fetch("/graph?" + params.toString());
     const data = await res.json();
+
+    renderChangeHistory(data.change_history || [], data.last_cleared || null);
 
     if (data.filters) {
       const docSel = document.getElementById("docFilter");
@@ -605,6 +814,13 @@ INDEX_HTML = """<!DOCTYPE html>
 
     nodeMap = new Map(nodes.map(n => [n.node_id, n]));
     edges = (data.edges || []).filter(e => nodeMap.has(e.src_node_id) && nodeMap.has(e.dst_node_id));
+
+    const emptyOverlay = document.getElementById("emptyStateOverlay");
+    if (nodes.length === 0) {
+      emptyOverlay.classList.add("visible");
+    } else {
+      emptyOverlay.classList.remove("visible");
+    }
 
     if (selectedNodeId && !nodeMap.has(selectedNodeId)) {
       selectedNodeId = null;
@@ -874,6 +1090,7 @@ INDEX_HTML = """<!DOCTYPE html>
     clearTimeout(searchTimer);
     searchTimer = setTimeout(loadGraph, 200);
   });
+  document.getElementById("refreshBtn").addEventListener("click", loadGraph);
   document.getElementById("resetBtn").addEventListener("click", () => {
     camera = { x: 0, y: 0, zoom: 1.0 };
     document.getElementById("docFilter").value = "";
@@ -886,8 +1103,11 @@ INDEX_HTML = """<!DOCTYPE html>
 
   loadGraph().then(() => requestAnimationFrame(loop));
   setInterval(() => {
-    if (!draggingNode && !isPanning) loadGraph();
-  }, 3000);
+    const autoToggle = document.getElementById("autoRefreshToggle");
+    if (autoToggle && autoToggle.checked && !draggingNode && !isPanning) {
+      loadGraph();
+    }
+  }, 5000);
 })();
 </script>
 </body>

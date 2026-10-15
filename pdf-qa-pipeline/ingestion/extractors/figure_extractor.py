@@ -21,9 +21,11 @@ def extract_figure_region(pdf_path: str, region: Region, doc_id: str,
         messages=[{
             "role": "user",
             "content": (
-                "Describe this technical diagram or image in detail — labeled "
-                "components, equipment names, and what it illustrates. This "
-                "caption will be used for search indexing, so be specific."
+                "Describe only what is visibly present: objects, their arrangement, "
+                "and any text labels or numbers readable in the image. Do not "
+                "explain what components do. Do not mention components that are not "
+                "visible. Do not use general knowledge about this type of equipment. "
+                "If a label is unreadable, say so."
             ),
             "images": [img_bytes],
         }],

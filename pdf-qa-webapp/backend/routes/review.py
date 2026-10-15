@@ -111,7 +111,7 @@ async def update_chunk(chunk_id: str, req: ChunkUpdateRequest) -> dict[str, Any]
             detail=f"Chunk '{chunk_id}' not found.",
         )
 
-    # Sync verification_status and edited content to the Knowledge Graph
+    # Sync verification_status and edited content to the Knowledge Graph and Qdrant VectorStore
     graph_edges_updated = 0
     try:
         gstore = SQLiteGraphStore()
@@ -122,6 +122,12 @@ async def update_chunk(chunk_id: str, req: ChunkUpdateRequest) -> dict[str, Any]
         )
     except Exception as e:
         logger.warning("Failed syncing chunk update to Knowledge Graph: %s", e)
+
+    try:
+        from retrieval.vector_store import VectorStore
+        VectorStore().update_chunk_payload(chunk_id, updates)
+    except Exception as e:
+        logger.warning("Failed syncing chunk update to VectorStore: %s", e)
 
     log_step(
         component="webapp.review",
@@ -150,6 +156,12 @@ async def approve_all_document_chunks(doc_id: str) -> dict[str, Any]:
         graph_edges_verified = gstore.bulk_verify_doc_edges(doc_id)
     except Exception as e:
         logger.warning("Failed bulk-verifying edges in Knowledge Graph: %s", e)
+
+    try:
+        from retrieval.vector_store import VectorStore
+        VectorStore().bulk_verify_doc_chunks(doc_id)
+    except Exception as e:
+        logger.warning("Failed bulk-verifying chunks in VectorStore: %s", e)
 
     log_step(
         component="webapp.review",

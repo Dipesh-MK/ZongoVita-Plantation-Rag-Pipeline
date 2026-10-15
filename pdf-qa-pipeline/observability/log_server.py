@@ -287,6 +287,66 @@ def get_trace_timeline(trace_id: str) -> dict[str, Any]:
         conn.close()
 
 
+@app.get("/data-changes")
+def list_data_changes(
+    store: Optional[str] = Query(None, description="Filter by store"),
+    operation: Optional[str] = Query(None, description="Filter by operation"),
+    actor: Optional[str] = Query(None, description="Filter by actor"),
+    trace_id: Optional[str] = Query(None, description="Filter by trace_id"),
+    limit: int = Query(500, ge=1, le=2000),
+) -> dict[str, Any]:
+    """Lists data_change events with parsed store/operation/count metadata for table & chart."""
+    conn = _connect_readonly()
+    if conn is None:
+        return {"events": [], "total": 0}
+
+    try:
+        rows = conn.execute(
+            """
+            SELECT * FROM events
+            WHERE event_type = 'data_change'
+            ORDER BY timestamp DESC, rowid DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+
+        results: list[dict[str, Any]] = []
+        for r in rows:
+            ev = _row_to_event_summary(r)
+            meta = ev.get("metadata") or {}
+            ev_store = str(meta.get("store") or "")
+            ev_op = str(meta.get("operation") or "")
+            ev_actor = str(meta.get("actor") or "")
+
+            if store and ev_store != store:
+                continue
+            if operation and ev_op != operation:
+                continue
+            if actor and ev_actor != actor:
+                continue
+            if trace_id and ev.get("trace_id") != trace_id:
+                continue
+
+            ev["store"] = ev_store
+            ev["operation"] = ev_op
+            ev["actor"] = ev_actor
+            ev["reason"] = meta.get("reason")
+            ev["count_before"] = meta.get("count_before", 0)
+            ev["count_after"] = meta.get("count_after", 0)
+            ev["delta"] = meta.get("delta", 0)
+            ev["affected_count"] = meta.get("affected_count", 0)
+            ev["affected_ids_sample"] = meta.get("affected_ids_sample") or []
+            ev["backup_path"] = meta.get("backup_path")
+            results.append(ev)
+
+        return {"events": results, "total": len(results)}
+    except sqlite3.OperationalError:
+        return {"events": [], "total": 0}
+    finally:
+        conn.close()
+
+
 VIEWER_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -346,6 +406,7 @@ VIEWER_HTML = """<!DOCTYPE html>
     .badge-ingestion_step { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.4); }
     .badge-retrieval { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
     .badge-tool_call { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .badge-data_change { background: rgba(236, 72, 153, 0.2); color: #f472b6; border-color: rgba(236, 72, 153, 0.4); }
 
     .tabs { display: flex; gap: 6px; }
     button, select, input {
@@ -512,6 +573,32 @@ VIEWER_HTML = """<!DOCTYPE html>
       border-radius: 4px;
       border: 1px solid var(--border);
     }
+    .chart-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .chart-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chart-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -524,6 +611,7 @@ VIEWER_HTML = """<!DOCTYPE html>
     <div class="tabs">
       <button id="tab-events" class="active" type="button">Events Table</button>
       <button id="tab-traces" type="button">Traces &amp; Timelines</button>
+      <button id="tab-data-changes" type="button">Data Changes</button>
       <button id="btn-refresh" type="button">Refresh</button>
     </div>
   </header>
@@ -535,6 +623,7 @@ VIEWER_HTML = """<!DOCTYPE html>
       <option value="ingestion_step">ingestion_step</option>
       <option value="retrieval">retrieval</option>
       <option value="tool_call">tool_call</option>
+      <option value="data_change">data_change</option>
       <option value="error">error</option>
     </select>
     <input type="text" id="f-component" placeholder="Component (e.g. figure_extractor)" />
@@ -550,6 +639,39 @@ VIEWER_HTML = """<!DOCTYPE html>
     <input type="search" id="f-search" placeholder="Search input / output / error..." />
     <button id="btn-apply" class="active" type="button">Apply Filters</button>
     <button id="btn-clear" type="button">Reset</button>
+  </section>
+
+  <section class="filter-bar" id="dc-filter-bar" style="display:none;">
+    <select id="dc-store">
+      <option value="">All Stores</option>
+      <option value="chunks">chunks</option>
+      <option value="vector_store">vector_store</option>
+      <option value="graph_nodes">graph_nodes</option>
+      <option value="graph_edges">graph_edges</option>
+      <option value="review_queue">review_queue</option>
+      <option value="documents">documents</option>
+      <option value="dedup_registry">dedup_registry</option>
+      <option value="image_files">image_files</option>
+    </select>
+    <select id="dc-operation">
+      <option value="">All Operations</option>
+      <option value="insert">insert</option>
+      <option value="update">update</option>
+      <option value="supersede">supersede</option>
+      <option value="delete">delete</option>
+      <option value="clear">clear</option>
+      <option value="restore">restore</option>
+    </select>
+    <select id="dc-actor">
+      <option value="">All Actors</option>
+      <option value="ui">ui</option>
+      <option value="cli">cli</option>
+      <option value="ingestion">ingestion</option>
+      <option value="script">script</option>
+    </select>
+    <input type="text" id="dc-trace" placeholder="Trace ID" />
+    <button id="btn-dc-apply" class="active" type="button">Apply Filters</button>
+    <button id="btn-dc-clear" type="button">Reset</button>
   </section>
 
   <main>
@@ -607,6 +729,37 @@ VIEWER_HTML = """<!DOCTYPE html>
         </table>
       </div>
     </div>
+
+    <!-- Data Changes View -->
+    <div id="view-data-changes" style="display:none;">
+      <div class="chart-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>Store Count Over Time (<code>count_after</code> per store)</strong>
+          <span class="muted" style="font-size:11px;">Inline SVG • Zero External Dependencies</span>
+        </div>
+        <div id="dc-svg-wrap" style="width:100%; overflow-x:auto;"></div>
+        <div id="dc-chart-legend" class="chart-legend"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp (UTC)</th>
+              <th>Trace ID</th>
+              <th>Store</th>
+              <th>Operation</th>
+              <th>Actor</th>
+              <th>Before → After (Delta)</th>
+              <th>Affected</th>
+              <th>Reason</th>
+              <th>Backup Path</th>
+            </tr>
+          </thead>
+          <tbody id="dc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
   </main>
 
   <!-- Full Event Modal -->
@@ -645,16 +798,33 @@ VIEWER_HTML = """<!DOCTYPE html>
     (function () {
       const tabEvents = document.getElementById('tab-events');
       const tabTraces = document.getElementById('tab-traces');
+      const tabDataChanges = document.getElementById('tab-data-changes');
       const viewEvents = document.getElementById('view-events');
       const viewTraces = document.getElementById('view-traces');
+      const viewDataChanges = document.getElementById('view-data-changes');
       const filterBar = document.getElementById('filter-bar');
+      const dcFilterBar = document.getElementById('dc-filter-bar');
       const eventsTbody = document.getElementById('events-tbody');
       const tracesTbody = document.getElementById('traces-tbody');
+      const dcTbody = document.getElementById('dc-tbody');
+      const dcSvgWrap = document.getElementById('dc-svg-wrap');
+      const dcChartLegend = document.getElementById('dc-chart-legend');
       const totalBadge = document.getElementById('total-count-badge');
       const tlContainer = document.getElementById('trace-timeline-container');
       const tlTraceId = document.getElementById('tl-trace-id');
       const tlRows = document.getElementById('tl-rows');
       const eventModal = document.getElementById('event-modal');
+
+      const STORE_COLORS = {
+        chunks: '#38bdf8',
+        vector_store: '#a78bfa',
+        graph_nodes: '#34d399',
+        graph_edges: '#fbbf24',
+        review_queue: '#f472b6',
+        documents: '#60a5fa',
+        dedup_registry: '#fb923c',
+        image_files: '#2dd4bf'
+      };
 
       function esc(str) {
         const d = document.createElement('div');
@@ -761,6 +931,126 @@ VIEWER_HTML = """<!DOCTYPE html>
         });
       }
 
+      function renderDataChangesChart(events) {
+        if (!events || events.length === 0) {
+          dcSvgWrap.innerHTML = '<div class="muted" style="padding:24px;text-align:center;">No data_change events to plot.</div>';
+          dcChartLegend.innerHTML = '';
+          return;
+        }
+        // Sort ascending by timestamp for chronological line plot
+        const chronological = [...events].reverse();
+        const width = 920;
+        const height = 210;
+        const padL = 48, padR = 24, padT = 16, padB = 28;
+        const plotW = width - padL - padR;
+        const plotH = height - padT - padB;
+
+        let maxCount = 1;
+        chronological.forEach(ev => {
+          const c = Number(ev.count_after) || 0;
+          if (c > maxCount) maxCount = c;
+        });
+
+        const byStore = {};
+        chronological.forEach((ev, idx) => {
+          const st = ev.store || 'unknown';
+          if (!byStore[st]) byStore[st] = [];
+          byStore[st].push({ idx, count: Number(ev.count_after) || 0, ts: ev.timestamp, op: ev.operation });
+        });
+
+        const totalPts = Math.max(1, chronological.length - 1);
+        const xFor = (i) => padL + (chronological.length === 1 ? plotW / 2 : (i / totalPts) * plotW);
+        const yFor = (val) => padT + plotH - (val / maxCount) * plotH;
+
+        let gridSvg = '';
+        for (let g = 0; g <= 4; g++) {
+          const val = Math.round((maxCount * g) / 4);
+          const y = yFor(val).toFixed(1);
+          gridSvg += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#334155" stroke-dasharray="3,3" stroke-width="1" />`;
+          gridSvg += `<text x="${padL - 8}" y="${Number(y) + 4}" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="end">${val}</text>`;
+        }
+
+        let linesSvg = '';
+        Object.entries(byStore).forEach(([st, pts]) => {
+          const color = STORE_COLORS[st] || '#cbd5e1';
+          if (pts.length > 1) {
+            const polyPts = pts.map(p => `${xFor(p.idx).toFixed(1)},${yFor(p.count).toFixed(1)}`).join(' ');
+            linesSvg += `<polyline fill="none" stroke="${color}" stroke-width="2" points="${polyPts}" />`;
+          }
+          pts.forEach(p => {
+            const cx = xFor(p.idx).toFixed(1);
+            const cy = yFor(p.count).toFixed(1);
+            linesSvg += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${color}"><title>${esc(st)} (${esc(p.op)}): ${p.count} @ ${esc(p.ts)}</title></circle>`;
+          });
+        });
+
+        dcSvgWrap.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; max-height:220px; display:block;">
+            ${gridSvg}
+            ${linesSvg}
+          </svg>
+        `;
+
+        dcChartLegend.innerHTML = Object.keys(byStore).map(st => {
+          const color = STORE_COLORS[st] || '#cbd5e1';
+          return `<div class="chart-legend-item"><span class="chart-swatch" style="background:${color}"></span><span class="mono">${esc(st)}</span></div>`;
+        }).join('');
+      }
+
+      async function loadDataChanges() {
+        const params = new URLSearchParams();
+        const store = document.getElementById('dc-store').value.trim();
+        const op = document.getElementById('dc-operation').value.trim();
+        const actor = document.getElementById('dc-actor').value.trim();
+        const trace = document.getElementById('dc-trace').value.trim();
+
+        if (store) params.set('store', store);
+        if (op) params.set('operation', op);
+        if (actor) params.set('actor', actor);
+        if (trace) params.set('trace_id', trace);
+
+        const res = await fetch('/data-changes?' + params.toString());
+        const data = await res.json();
+        const events = data.events || [];
+        renderDataChangesChart(events);
+
+        if (events.length === 0) {
+          dcTbody.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:24px;">No data_change events found.</td></tr>';
+          return;
+        }
+
+        dcTbody.innerHTML = events.map(ev => {
+          const deltaNum = Number(ev.delta) || 0;
+          const deltaStr = (deltaNum > 0 ? '+' : '') + deltaNum;
+          const deltaColor = deltaNum < 0 ? '#f87171' : (deltaNum > 0 ? '#34d399' : '#94a3b8');
+          return `
+            <tr class="clickable-row" data-event-id="${esc(ev.event_id)}">
+              <td class="mono muted">${esc(ev.timestamp)}</td>
+              <td><span class="trace-link" data-trace-id="${esc(ev.trace_id)}">${esc(ev.trace_id.slice(0, 12))}…</span></td>
+              <td class="mono" style="color:${STORE_COLORS[ev.store] || '#f8fafc'};font-weight:600;">${esc(ev.store)}</td>
+              <td><span class="badge badge-data_change">${esc(ev.operation)}</span></td>
+              <td class="mono">${esc(ev.actor)}</td>
+              <td class="mono">${esc(ev.count_before)} → <strong>${esc(ev.count_after)}</strong> <span style="color:${deltaColor}">(${esc(deltaStr)})</span></td>
+              <td class="mono">${esc(ev.affected_count)}</td>
+              <td class="preview-cell">${esc(ev.reason || '—')}</td>
+              <td class="mono muted">${esc(ev.backup_path || '—')}</td>
+            </tr>
+          `;
+        }).join('');
+
+        dcTbody.querySelectorAll('tr.clickable-row').forEach(tr => {
+          tr.addEventListener('click', (e) => {
+            const tLink = e.target.closest('.trace-link');
+            if (tLink) {
+              e.stopPropagation();
+              openTraceTimeline(tLink.dataset.traceId);
+              return;
+            }
+            openEventModal(tr.dataset.eventId);
+          });
+        });
+      }
+
       async function openTraceTimeline(traceId) {
         switchTab('traces');
         const res = await fetch('/traces/' + encodeURIComponent(traceId));
@@ -771,7 +1061,7 @@ VIEWER_HTML = """<!DOCTYPE html>
 
         tlRows.innerHTML = (data.events || []).map(ev => {
           const indentPx = (ev.depth || 0) * 24;
-          const stepLabel = (ev.metadata && (ev.metadata.step_name || ev.metadata.tool_name)) || ev.component;
+          const stepLabel = (ev.metadata && (ev.metadata.step_name || ev.metadata.tool_name || (ev.metadata.store ? ev.metadata.store + ':' + ev.metadata.operation : null))) || ev.component;
           return `
             <div class="timeline-row" data-event-id="${esc(ev.event_id)}">
               <div style="padding-left:${indentPx}px; display:flex; align-items:center; gap:8px;">
@@ -824,28 +1114,27 @@ VIEWER_HTML = """<!DOCTYPE html>
       }
 
       function switchTab(tab) {
-        if (tab === 'events') {
-          tabEvents.classList.add('active');
-          tabTraces.classList.remove('active');
-          viewEvents.style.display = 'block';
-          viewTraces.style.display = 'none';
-          filterBar.style.display = 'flex';
-          loadEvents();
-        } else {
-          tabTraces.classList.add('active');
-          tabEvents.classList.remove('active');
-          viewEvents.style.display = 'none';
-          viewTraces.style.display = 'block';
-          filterBar.style.display = 'none';
-          loadTraces();
-        }
+        tabEvents.classList.toggle('active', tab === 'events');
+        tabTraces.classList.toggle('active', tab === 'traces');
+        tabDataChanges.classList.toggle('active', tab === 'data_changes');
+        viewEvents.style.display = tab === 'events' ? 'block' : 'none';
+        viewTraces.style.display = tab === 'traces' ? 'block' : 'none';
+        viewDataChanges.style.display = tab === 'data_changes' ? 'block' : 'none';
+        filterBar.style.display = tab === 'events' ? 'flex' : 'none';
+        dcFilterBar.style.display = tab === 'data_changes' ? 'flex' : 'none';
+
+        if (tab === 'events') loadEvents();
+        else if (tab === 'traces') loadTraces();
+        else if (tab === 'data_changes') loadDataChanges();
       }
 
       tabEvents.addEventListener('click', () => switchTab('events'));
       tabTraces.addEventListener('click', () => switchTab('traces'));
+      tabDataChanges.addEventListener('click', () => switchTab('data_changes'));
       document.getElementById('btn-refresh').addEventListener('click', () => {
         if (viewEvents.style.display !== 'none') loadEvents();
-        else loadTraces();
+        else if (viewTraces.style.display !== 'none') loadTraces();
+        else loadDataChanges();
       });
       document.getElementById('btn-apply').addEventListener('click', loadEvents);
       document.getElementById('btn-clear').addEventListener('click', () => {
@@ -853,6 +1142,13 @@ VIEWER_HTML = """<!DOCTYPE html>
           document.getElementById(id).value = '';
         });
         loadEvents();
+      });
+      document.getElementById('btn-dc-apply').addEventListener('click', loadDataChanges);
+      document.getElementById('btn-dc-clear').addEventListener('click', () => {
+        ['dc-store','dc-operation','dc-actor','dc-trace'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        loadDataChanges();
       });
       document.getElementById('btn-close-timeline').addEventListener('click', () => {
         tlContainer.style.display = 'none';
@@ -868,7 +1164,8 @@ VIEWER_HTML = """<!DOCTYPE html>
       setInterval(() => {
         if (!eventModal.classList.contains('open')) {
           if (viewEvents.style.display !== 'none') loadEvents();
-          else loadTraces();
+          else if (viewTraces.style.display !== 'none') loadTraces();
+          else loadDataChanges();
         }
       }, 3000);
     })();

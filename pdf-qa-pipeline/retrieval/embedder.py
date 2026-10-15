@@ -1,0 +1,101 @@
+"""E5-large embedding wrapper for passages and queries.
+
+Uses cached `intfloat/multilingual-e5-large` from sentence-transformers:
+- Passages/documents are encoded with the `"passage: "` prefix.
+- Queries are encoded with the `"query: "` prefix.
+- L2-normalized embeddings, batched, with optional progress callback and GPU auto-detection.
+"""
+
+from __future__ import annotations
+
+from typing import Callable, Optional, Sequence
+import numpy as np
+import torch
+from sentence_transformers import SentenceTransformer
+
+DEFAULT_EMBED_MODEL = "intfloat/multilingual-e5-large"
+EMBEDDING_DIM = 1024
+
+_embedder_instance: Optional["Embedder"] = None
+
+
+def _detect_device() -> str:
+    try:
+        if torch.cuda.is_available():
+            return "cuda"
+    except Exception:
+        pass
+    return "cpu"
+
+
+class Embedder:
+    """Wrapper around sentence-transformers intfloat/multilingual-e5-large."""
+
+    def __init__(
+        self,
+        model_name: str = DEFAULT_EMBED_MODEL,
+        device: Optional[str] = None,
+        batch_size: int = 16,
+    ) -> None:
+        self.model_name = model_name
+        self.device = device or _detect_device()
+        self.batch_size = batch_size
+        try:
+            self.model = SentenceTransformer(
+                model_name, device=self.device, local_files_only=True
+            )
+        except Exception:
+            self.model = SentenceTransformer(model_name, device=self.device)
+
+    def encode_passages(
+        self,
+        texts: Sequence[str],
+        batch_size: Optional[int] = None,
+        progress_callback: Optional[Callable[[int, int], None]] = None,
+    ) -> list[list[float]]:
+        """Encodes document chunks with the mandatory 'passage: ' prefix in batches."""
+        if not texts:
+            return []
+
+        bs = batch_size or self.batch_size
+        total = len(texts)
+        prefixed = [
+            t if t.startswith("passage: ") else f"passage: {t}" for t in texts
+        ]
+
+        all_vecs: list[list[float]] = []
+        for start_idx in range(0, total, bs):
+            end_idx = min(start_idx + bs, total)
+            batch = prefixed[start_idx:end_idx]
+            emb: np.ndarray = self.model.encode(
+                batch,
+                batch_size=bs,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+                convert_to_numpy=True,
+            )
+            all_vecs.extend(emb.tolist())
+            if progress_callback is not None:
+                progress_callback(end_idx, total)
+
+        return all_vecs
+
+    def encode_query(self, query: str) -> list[float]:
+        """Encodes a search query with the mandatory 'query: ' prefix."""
+        q = query.strip()
+        prefixed = q if q.startswith("query: ") else f"query: {q}"
+        emb: np.ndarray = self.model.encode(
+            prefixed,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+        )
+        return emb.tolist()
+
+
+def get_embedder(model_name: str = DEFAULT_EMBED_MODEL) -> Embedder:
+    """Returns a process-wide singleton Embedder so the model is loaded once."""
+    global _embedder_instance
+    if _embedder_instance is None or _embedder_instance.model_name != model_name:
+        _embedder_instance = Embedder(model_name=model_name)
+    return _embedder_instance

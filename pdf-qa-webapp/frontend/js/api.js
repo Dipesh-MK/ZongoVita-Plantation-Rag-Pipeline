@@ -76,7 +76,7 @@ export const api = {
   /**
    * Sends a message and calls onToken/onDone callbacks as Server-Sent Events arrive.
    */
-  async sendMessageStream(message, sessionId, { onSessionInfo, onToken, onDone, onError }) {
+  async sendMessageStream(message, sessionId, { grounded = true, onSessionInfo, onStep, onToken, onDone, onError }) {
     try {
       const res = await fetch(`${API_BASE}/chat/send`, {
         method: "POST",
@@ -84,6 +84,7 @@ export const api = {
         body: JSON.stringify({
           message,
           session_id: sessionId || null,
+          grounded: Boolean(grounded),
         }),
       });
 
@@ -112,6 +113,8 @@ export const api = {
             const event = JSON.parse(jsonStr);
             if (event.type === "session_info" && onSessionInfo) {
               onSessionInfo(event);
+            } else if (event.type === "step" && onStep) {
+              onStep(event.step);
             } else if (event.type === "token" && onToken) {
               onToken(event.token);
             } else if (event.type === "done" && onDone) {
@@ -289,5 +292,29 @@ export const api = {
 
   getChunkImageUrl(chunkId) {
     return `${API_BASE}/review/chunk/${chunkId}/image`;
+  },
+
+  // Admin Data Maintenance Endpoints
+  async getClearChunksPreview() {
+    const res = await fetch(`${API_BASE}/admin/clear-chunks/preview`);
+    if (!res.ok) throw new Error("Failed to load clear-chunks preview counts");
+    return res.json();
+  },
+
+  async clearAllChunks(confirmToken, { reason = "ui_danger_zone_clear_all_chunks", backup = true } = {}) {
+    const res = await fetch(`${API_BASE}/admin/clear-chunks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        confirm: confirmToken,
+        reason,
+        backup,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.detail || `Clear chunks failed with status ${res.status}`);
+    }
+    return data;
   },
 };

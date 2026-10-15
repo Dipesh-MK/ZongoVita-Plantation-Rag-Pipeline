@@ -20,7 +20,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Generator, Optional
+from typing import Any, Callable, Generator, Optional, Sequence
 
 # Default SQLite database path: <repo_root>/data/logs.db
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -34,7 +34,36 @@ VALID_EVENT_TYPES = frozenset({
     "tool_call",
     "retrieval",
     "ingestion_step",
+    "data_change",
+    "state_transition",
     "error",
+})
+
+VALID_DATA_CHANGE_STORES = frozenset({
+    "chunks",
+    "vector_store",
+    "graph_nodes",
+    "graph_edges",
+    "review_queue",
+    "documents",
+    "dedup_registry",
+    "image_files",
+})
+
+VALID_DATA_CHANGE_OPERATIONS = frozenset({
+    "insert",
+    "update",
+    "supersede",
+    "delete",
+    "clear",
+    "restore",
+})
+
+VALID_DATA_CHANGE_ACTORS = frozenset({
+    "ui",
+    "cli",
+    "ingestion",
+    "script",
 })
 
 # Context variables for trace and span hierarchy propagation
@@ -500,7 +529,114 @@ def log_error(
     )
 
 
+def log_data_change(
+    *,
+    store: str,
+    operation: str,
+    count_before: int,
+    count_after: int,
+    affected_count: int,
+    affected_ids_sample: Optional[Sequence[Any]] = None,
+    actor: str = "ingestion",
+    reason: str = "",
+    backup_path: Optional[str] = None,
+    component: str = "storage",
+    status: str = "ok",
+    error: Optional[str] = None,
+    metadata: Optional[dict[str, Any]] = None,
+    trace_id: Optional[str] = None,
+    parent_event_id: Optional[str] = None,
+    db_path: Optional[Path] = None,
+) -> dict[str, Any]:
+    """Logs a batch data mutation across any store (one event per batch, never per row)."""
+    sample_ids = [str(x) for x in list(affected_ids_sample or [])[:20]]
+    effective_trace_id = trace_id or _trace_id_var.get() or str(uuid.uuid4())
+    meta: dict[str, Any] = dict(metadata or {})
+    meta.update(
+        {
+            "store": store,
+            "operation": operation,
+            "count_before": int(count_before),
+            "count_after": int(count_after),
+            "delta": int(count_after) - int(count_before),
+            "affected_count": int(affected_count),
+            "affected_ids_sample": sample_ids,
+            "actor": actor,
+            "reason": reason,
+            "backup_path": backup_path,
+            "trace_id": effective_trace_id,
+        }
+    )
+    input_payload = {
+        "store": store,
+        "operation": operation,
+        "actor": actor,
+        "reason": reason,
+        "count_before": int(count_before),
+    }
+    output_payload = {
+        "store": store,
+        "operation": operation,
+        "count_before": int(count_before),
+        "count_after": int(count_after),
+        "delta": int(count_after) - int(count_before),
+        "affected_count": int(affected_count),
+        "affected_ids_sample": sample_ids,
+        "backup_path": backup_path,
+    }
+    return write_event(
+        event_type="data_change",
+        component=component,
+        input_payload=input_payload,
+        output_payload=output_payload,
+        status=status,
+        error=error,
+        metadata=meta,
+        trace_id=effective_trace_id,
+        parent_event_id=parent_event_id,
+        db_path=db_path,
+    )
+
+
+def log_state_transition(
+    *,
+    session_id: str,
+    from_state: str,
+    to_state: str,
+    reason: str,
+    intent: str,
+    turn_id: Optional[str] = None,
+    trace_id: Optional[str] = None,
+    component: str = "conversation_engine",
+    metadata: Optional[dict[str, Any]] = None,
+    db_path: Optional[Path] = None,
+) -> dict[str, Any]:
+    """Logs a conversation state transition event."""
+    effective_trace_id = trace_id or _trace_id_var.get() or str(uuid.uuid4())
+    meta = dict(metadata or {})
+    meta.update({
+        "session_id": session_id,
+        "from": from_state,
+        "to": to_state,
+        "reason": reason,
+        "intent": intent,
+        "turn": turn_id,
+        "trace_id": effective_trace_id,
+    })
+    return write_event(
+        event_type="state_transition",
+        component=component,
+        input_payload={"session_id": session_id, "from": from_state, "intent": intent},
+        output_payload={"session_id": session_id, "to": to_state, "reason": reason},
+        status="ok",
+        metadata=meta,
+        trace_id=effective_trace_id,
+        db_path=db_path,
+    )
+
+
 @contextmanager
+
 def trace_context(
     trace_id: Optional[str] = None,
     component: Optional[str] = None,

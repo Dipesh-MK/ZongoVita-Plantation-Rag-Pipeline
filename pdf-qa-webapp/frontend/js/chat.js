@@ -10,6 +10,7 @@ export class ChatController {
     this.activeSessionId = null;
     this.sessions = [];
     this.isStreaming = false;
+    this.activeChunkIds = null;
 
     // DOM Elements
     this.sessionsListEl = document.getElementById("sessions-list");
@@ -20,11 +21,25 @@ export class ChatController {
     this.sessionTitleHeaderEl = document.getElementById("session-title-header");
     this.renameSessionBtnEl = document.getElementById("rename-session-btn");
     this.ingestedCountBadgeEl = document.getElementById("ingested-count-badge");
+    this.groundedModeToggleEl = document.getElementById("grounded-mode-toggle");
+
+    const savedGrounded = localStorage.getItem("plantdoc_grounded_mode");
+    this.groundedMode = savedGrounded === null ? true : savedGrounded === "true";
+    if (this.groundedModeToggleEl) {
+      this.groundedModeToggleEl.checked = this.groundedMode;
+    }
 
     this._bindEvents();
   }
 
   _bindEvents() {
+    if (this.groundedModeToggleEl) {
+      this.groundedModeToggleEl.addEventListener("change", () => {
+        this.groundedMode = Boolean(this.groundedModeToggleEl.checked);
+        localStorage.setItem("plantdoc_grounded_mode", String(this.groundedMode));
+      });
+    }
+
     // New Chat
     if (this.newChatBtnEl) {
       this.newChatBtnEl.addEventListener("click", () => this.startNewChat());
@@ -71,7 +86,13 @@ export class ChatController {
 
   async updateDocumentCountBadge() {
     try {
-      const data = await api.listDocuments();
+      const [data, preview] = await Promise.all([
+        api.listDocuments(),
+        api.getClearChunksPreview().catch(() => null),
+      ]);
+      if (preview && Array.isArray(preview.active_chunk_ids)) {
+        this.activeChunkIds = new Set(preview.active_chunk_ids.map(String));
+      }
       const count = data.documents ? data.documents.length : 0;
       if (this.ingestedCountBadgeEl) {
         if (count === 0) {
@@ -87,6 +108,13 @@ export class ChatController {
       if (this.ingestedCountBadgeEl) {
         this.ingestedCountBadgeEl.textContent = "No manuals ingested yet";
       }
+    }
+  }
+
+  async refreshActiveSessionCitations() {
+    await this.updateDocumentCountBadge();
+    if (this.activeSessionId) {
+      await this.loadSession(this.activeSessionId);
     }
   }
 
@@ -271,20 +299,29 @@ export class ChatController {
     }
 
     messages.forEach((msg) => {
-      this.appendMessageBubble(msg.role, msg.content, msg.timestamp, false);
+      this.appendMessageBubble(
+        msg.role,
+        msg.content,
+        msg.timestamp,
+        false,
+        msg.citations || [],
+        msg.message_id || null
+      );
     });
 
     this.scrollToBottom();
   }
 
-  appendMessageBubble(role, content, timestamp = null, scroll = true) {
+  appendMessageBubble(role, content, timestamp = null, scroll = true, citations = [], messageId = null) {
     if (!this.messagesContainerEl) return null;
 
+    const msgUid = messageId || `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const timeStr = timestamp
       ? new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
     const bubbleWrapper = document.createElement("div");
+    bubbleWrapper.dataset.messageId = msgUid;
 
     if (role === "user") {
       bubbleWrapper.className = "flex justify-end w-full animate-fade-in";
@@ -311,14 +348,148 @@ export class ChatController {
             <span class="font-headline-sm text-headline-sm text-surface-bright font-semibold">Assistant</span>
             <span class="font-code-sm text-code-sm text-outline-variant">${timeStr}</span>
           </div>
-          <div class="assistant-content space-y-space-md font-body-md text-body-md text-surface-variant leading-relaxed whitespace-pre-wrap">${this._formatMarkdownSimple(content)}</div>
+          <div class="assistant-content space-y-space-md font-body-md text-body-md text-surface-variant leading-relaxed whitespace-pre-wrap">${this._formatMarkdownSimple(content, citations, msgUid)}</div>
+          <div class="assistant-sources-slot"></div>
         </div>
       `;
+      this._renderSourcesSection(bubbleWrapper, citations, msgUid);
     }
 
     this.messagesContainerEl.appendChild(bubbleWrapper);
     if (scroll) this.scrollToBottom();
     return bubbleWrapper;
+  }
+
+  _renderSourcesSection(bubbleWrapper, citations, msgUid) {
+    const slot = bubbleWrapper.querySelector(".assistant-sources-slot");
+    if (!slot) return;
+    slot.innerHTML = "";
+
+    // Render nothing when there are no real citations
+    if (!Array.isArray(citations) || citations.length === 0) {
+      return;
+    }
+
+    const detailsEl = document.createElement("details");
+    detailsEl.id = `sources-details-${msgUid}`;
+    detailsEl.className = "mt-2 rounded-lg bg-surface-container-highest/15 border border-outline-variant/30 overflow-hidden";
+
+    const summaryEl = document.createElement("summary");
+    summaryEl.className = "px-space-md py-2 cursor-pointer select-none flex items-center justify-between text-secondary-fixed font-code-sm text-code-sm hover:bg-surface-container-highest/25 transition-colors";
+    summaryEl.innerHTML = `
+      <span class="inline-flex items-center gap-1.5 font-semibold">
+        <span class="material-symbols-outlined text-[15px]">menu_book</span>
+        <span>Sources (${citations.length})</span>
+      </span>
+      <span class="text-outline-variant text-[11px]">Click to expand</span>
+    `;
+    detailsEl.appendChild(summaryEl);
+
+    const listEl = document.createElement("div");
+    listEl.className = "divide-y divide-outline-variant/20 px-space-md py-2 space-y-2";
+
+    citations.forEach((cit, citIdx) => {
+      const idx = cit.index ?? cit.source_index ?? (citIdx + 1);
+      let docName = cit.doc_title || cit.doc_id || "Document";
+      if (docName.startsWith("[domain:")) {
+        const parts = docName.split("|");
+        docName = parts[parts.length - 1].trim();
+      }
+      const pStart = Number(cit.page ?? (cit.page_numbers?.[0] ?? 0)) + 1;
+      const pEnd = Number(cit.page_end ?? cit.page ?? (cit.page_numbers?.[cit.page_numbers.length - 1] ?? 0)) + 1;
+      const pageLabel = pStart === pEnd ? `p. ${pStart}` : `pp. ${pStart}-${pEnd}`;
+      const secTitle = cit.section_title || "";
+      const snippet = cit.snippet || cit.content || cit.text_snippet || "";
+      const isAiCaption = Boolean(cit.is_ai_generated || cit.block_type === "figure" || cit.caption_tag);
+      const isNoLongerIndexed = Boolean(
+        this.activeChunkIds instanceof Set &&
+        cit.chunk_id &&
+        !this.activeChunkIds.has(String(cit.chunk_id))
+      );
+
+      const item = document.createElement("div");
+      item.id = `source-${msgUid}-${idx}`;
+      item.className = "pt-2 first:pt-0 text-code-sm space-y-1 transition-colors rounded-lg p-2 cursor-pointer hover:bg-surface-container-highest/25 border border-transparent hover:border-primary/40 group";
+      item.title = "Click to open document at this page and view highlighted evidence chunk";
+
+      item.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-1.5 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-code-sm font-semibold">[${this._escapeHtml(String(idx))}]</span>
+            <span class="text-surface-bright font-semibold group-hover:text-primary transition-colors">${this._escapeHtml(docName)}</span>
+            <span class="text-secondary-fixed font-code-sm">• ${this._escapeHtml(pageLabel)}</span>
+            ${secTitle ? `<span class="text-outline-variant">• ${this._escapeHtml(secTitle)}</span>` : ""}
+            ${
+              isAiCaption
+                ? `<span class="px-1.5 py-0.5 rounded-DEFAULT bg-tertiary/20 text-tertiary border border-tertiary/40 font-code-sm text-[11px]">AI-generated caption</span>`
+                : ""
+            }
+            ${
+              isNoLongerIndexed
+                ? `<span class="px-1.5 py-0.5 rounded-DEFAULT bg-outline/20 text-outline-variant border border-outline-variant/40 font-code-sm text-[11px] italic">source no longer indexed</span>`
+                : ""
+            }
+          </div>
+          <span class="material-symbols-outlined text-outline group-hover:text-primary text-[16px] transition-colors">visibility</span>
+        </div>
+        <p class="text-outline-variant font-body-sm text-body-sm leading-snug pl-1 select-text">${this._escapeHtml(snippet)}</p>
+      `;
+
+      item.addEventListener("click", () => {
+        this.openChunkInDocViewer(cit);
+      });
+
+      listEl.appendChild(item);
+    });
+
+    detailsEl.appendChild(listEl);
+    slot.appendChild(detailsEl);
+
+    // Wire inline [n] citation links inside this bubble to open document and highlight chunk
+    const links = bubbleWrapper.querySelectorAll(".inline-citation-link");
+    links.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const citIdx = Number(link.getAttribute("data-cit-idx"));
+        const matchedCit = citations.find(c => Number(c.index ?? c.source_index) === citIdx);
+        detailsEl.open = true;
+        const targetId = link.getAttribute("data-target-id");
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          targetEl.classList.add("bg-primary/20");
+          setTimeout(() => targetEl.classList.remove("bg-primary/20"), 1600);
+        }
+        if (matchedCit) {
+          this.openChunkInDocViewer(matchedCit);
+        }
+      });
+    });
+  }
+
+  openChunkInDocViewer(cit) {
+    if (!cit) return;
+    const docs = this.app?.documents?.documents || [];
+    let doc = docs.find((d) => d.doc_id === cit.doc_id);
+    if (!doc && cit.doc_title) {
+      doc = docs.find(
+        (d) =>
+          d.filename.toLowerCase() === cit.doc_title.toLowerCase() ||
+          cit.doc_title.toLowerCase().includes(d.filename.toLowerCase()) ||
+          d.filename.toLowerCase().includes(cit.doc_title.toLowerCase())
+      );
+    }
+    if (!doc && docs.length > 0) {
+      doc = docs[0];
+    }
+    if (!doc) {
+      alert("Unable to locate document for this citation.");
+      return;
+    }
+    const pageNum = cit.page !== undefined ? Number(cit.page) + 1 : (cit.page_numbers?.[0] ? Number(cit.page_numbers[0]) + 1 : 1);
+    const snippet = cit.content || cit.snippet || cit.text_snippet || "";
+    const secTitle = cit.section_title || "";
+    this.app?.documents?.openDocumentViewer(doc, pageNum, snippet, secTitle);
   }
 
   async sendMessage() {
@@ -337,34 +508,68 @@ export class ChatController {
     // 1. Append User Message
     this.appendMessageBubble("user", text);
 
-    // 2. Append Assistant Placeholder
+    // 2. Append Assistant Placeholder with animated thinking step indicator
     const assistantBubble = this.appendMessageBubble("assistant", "");
     const contentEl = assistantBubble.querySelector(".assistant-content");
+    const msgUid = assistantBubble.dataset.messageId;
+
+    contentEl.innerHTML = `
+      <div class="thinking-step-box inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-surface-container-highest/20 border border-outline-variant/30 text-secondary font-code-sm text-xs mb-2 shadow-sm">
+        <span class="thinking-step-label text-surface-bright font-medium">Thinking</span>
+        <span class="inline-flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" style="animation-delay: 200ms;"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" style="animation-delay: 400ms;"></span>
+        </span>
+      </div>
+    `;
 
     let fullResponse = "";
     const activeSession = this.activeSessionId;
+    const grounded = this.groundedModeToggleEl ? Boolean(this.groundedModeToggleEl.checked) : this.groundedMode;
 
     await api.sendMessageStream(text, activeSession, {
+      grounded,
       onSessionInfo: (info) => {
         if (!this.activeSessionId && info.session_id) {
           this.activeSessionId = info.session_id;
         }
       },
+      onStep: (stepText) => {
+        const stepLabel = assistantBubble.querySelector(".thinking-step-label");
+        if (stepLabel) {
+          stepLabel.textContent = stepText;
+        }
+      },
       onToken: (token) => {
+        const thinkingBox = assistantBubble.querySelector(".thinking-step-box");
+        if (thinkingBox) thinkingBox.remove();
         fullResponse += token;
         if (contentEl) {
-          contentEl.innerHTML = this._formatMarkdownSimple(fullResponse);
+          contentEl.innerHTML = this._formatMarkdownSimple(fullResponse, [], msgUid);
         }
         this.scrollToBottom();
       },
       onDone: (doneEvent) => {
         this.isStreaming = false;
         if (this.sendBtnEl) this.sendBtnEl.disabled = false;
+        const thinkingBox = assistantBubble.querySelector(".thinking-step-box");
+        if (thinkingBox) thinkingBox.remove();
+        const citations = Array.isArray(doneEvent?.citations) ? doneEvent.citations : [];
+        const finalMsgId = doneEvent?.message_id || msgUid;
+        assistantBubble.dataset.messageId = finalMsgId;
+        if (contentEl) {
+          contentEl.innerHTML = this._formatMarkdownSimple(fullResponse, citations, finalMsgId);
+        }
+        this._renderSourcesSection(assistantBubble, citations, finalMsgId);
+        this.scrollToBottom();
         this.loadSessions();
       },
       onError: (err) => {
         this.isStreaming = false;
         if (this.sendBtnEl) this.sendBtnEl.disabled = false;
+        const thinkingBox = assistantBubble.querySelector(".thinking-step-box");
+        if (thinkingBox) thinkingBox.remove();
         if (contentEl) {
           contentEl.innerHTML = `<span class="text-error font-code-sm">Error: ${this._escapeHtml(err.message)}</span>`;
         }
@@ -394,8 +599,11 @@ export class ChatController {
     return div.innerHTML;
   }
 
-  _formatMarkdownSimple(text) {
+  _formatMarkdownSimple(text, citations = [], msgUid = "") {
     if (!text) return "";
+    const validIndices = new Set(
+      Array.isArray(citations) ? citations.map((c, i) => Number(c.index ?? c.source_index ?? (i + 1))) : []
+    );
     // Basic formatting for code blocks, bold, lists, and linebreaks
     let formatted = this._escapeHtml(text);
     // Code blocks ```code```
@@ -410,6 +618,15 @@ export class ChatController {
     );
     // Bold **text**
     formatted = formatted.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-surface-bright font-semibold">$1</strong>');
+    // Link inline [n] markers when backed by real citations
+    if (validIndices.size > 0 && msgUid) {
+      formatted = formatted.replace(/\[(\d+)\]/g, (match, numStr) => {
+        const idx = Number(numStr);
+        if (!validIndices.has(idx)) return match;
+        const targetId = `source-${msgUid}-${idx}`;
+        return `<a href="#${targetId}" data-target-id="${targetId}" data-cit-idx="${idx}" class="inline-citation-link px-1.5 py-0.5 mx-0.5 rounded bg-primary-container/90 hover:bg-primary text-on-primary font-code-sm text-xs font-bold underline decoration-dotted cursor-pointer inline-flex items-center gap-0.5 shadow-sm transition-all" title="Click to inspect citation & view highlighted chunk in document">[${idx}]</a>`;
+      });
+    }
     return formatted;
   }
 }
