@@ -197,7 +197,8 @@ def _split_into_sentence_units(chunks: list[Chunk]) -> list[dict]:
                 "doc_id": ch.doc_id,
                 "parent_section_id": ch.parent_section_id,
                 "section_title": ch.section_title,
-                "domain_ids": list(ch.domain_ids),
+                "domain_ids": list(ch.domain_ids) if ch.domain_ids else [],
+                "allowed_roles": list(getattr(ch, "allowed_roles", None) or ["all"]),
                 "verification_status": ch.verification_status,
                 "ocr_confidence": ch.ocr_confidence,
                 "status": ch.status,
@@ -339,6 +340,7 @@ def _merge_text_run(
             content=content,
             embed_text=embed_text,
             is_ai_generated=False,
+            allowed_roles=list(first.get("allowed_roles") or ["all"]),
             status=first["status"],
         ))
 

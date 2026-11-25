@@ -39,6 +39,16 @@ pdf-qa-webapp/backend/data/uploads/*
 !pdf-qa-webapp/backend/data/uploads/.gitkeep
 data/images/*
 !data/images/.gitkeep
+pdf-qa-webapp/backend/data/images/*
+!pdf-qa-webapp/backend/data/images/.gitkeep
+pdf-qa-pipeline/data/web/
+data/web/
+*.gz
+mock_regulatory_site/rules_store.json
+
+# Evaluation & Viewer HTML dumps
+*Benchmark viewer.html
+*Dataset viewer.html
 
 # Archives & Large Blobs
 *.zip
@@ -53,7 +63,9 @@ htmlcov/
 # App Logs & Local Caches
 .zongo_logs/
 pdf-qa-pipeline/data/qdrant/
+data/qdrant/
 *.qdrant
+pdf-qa-webapp/pdf-qa-pipeline/
 pdf-qa-pipeline/data/eval/
 data/eval/
 

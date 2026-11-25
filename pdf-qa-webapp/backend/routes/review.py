@@ -272,3 +272,152 @@ async def get_chunk_image(chunk_id: str):
         media_type="image/png",
         content_disposition_type="inline",
     )
+
+
+# -----------------------------------------------------------------------------
+# Stage 3 Web Ingestion Review Queue Endpoints
+# -----------------------------------------------------------------------------
+class EditChunkTextRequest(BaseModel):
+    new_content: str = Field(..., description="Edited chunk content")
+
+
+class OverrideDocStatusRequest(BaseModel):
+    doc_status: str = Field(..., description="Overridden doc_status (current, draft, etc.)")
+
+
+class OverrideDomainsRequest(BaseModel):
+    domain_ids: list[str] = Field(..., description="Overridden domain tags")
+
+
+class BulkApproveRequest(BaseModel):
+    confirm_count: int = Field(..., description="Explicit confirmation of zero-risk items count")
+
+
+@router.get("/items")
+async def list_review_items(
+    status: Optional[str] = None,
+    source_id: Optional[str] = None,
+    flag: Optional[str] = None,
+) -> dict[str, Any]:
+    """Lists web review items with risk flags."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    items = svc.list_items(status=status, source_id=source_id, flag=flag)
+    return {
+        "items": [it.model_dump() for it in items],
+        "count": len(items),
+    }
+
+
+@router.get("/items/{item_id}")
+async def get_review_item_detail(item_id: str) -> dict[str, Any]:
+    """Retrieves full item detail including cleaned markdown, raw preview, and staged chunks."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    detail = svc.get_item_detail(item_id)
+    if not detail:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Review item '{item_id}' not found.",
+        )
+    return detail
+
+
+@router.post("/items/{item_id}/approve")
+async def approve_review_item(item_id: str) -> dict[str, Any]:
+    """Approves a review item, verified its chunks, and indexes them into VectorStore."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    ok = svc.approve_item(item_id, reviewer="local")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Review item '{item_id}' not found.",
+        )
+    return {"status": "approved", "item_id": item_id}
+
+
+@router.post("/items/{item_id}/reject")
+async def reject_review_item(item_id: str, reason: Optional[str] = None) -> dict[str, Any]:
+    """Rejects a review item and records its content hash to prevent re-crawling."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    ok = svc.reject_item(item_id, reviewer="local", reason=reason or "user_rejected")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Review item '{item_id}' not found.",
+        )
+    return {"status": "rejected", "item_id": item_id}
+
+
+@router.patch("/items/{item_id}/chunk/{chunk_id}")
+async def edit_review_chunk(item_id: str, chunk_id: str, req: EditChunkTextRequest) -> dict[str, Any]:
+    """Edits chunk text in the review queue and logs the change to chunk_edits."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    ok = svc.edit_chunk(item_id, chunk_id, req.new_content, reviewer="local")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Chunk '{chunk_id}' not found in review item '{item_id}'.",
+        )
+    return {"status": "updated", "chunk_id": chunk_id}
+
+
+@router.post("/items/{item_id}/chunk/{chunk_id}/reject")
+async def reject_single_chunk(item_id: str, chunk_id: str) -> dict[str, Any]:
+    """Rejects a single chunk within an item."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    ok = svc.reject_chunk(item_id, chunk_id, reviewer="local")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Chunk '{chunk_id}' not found in review item '{item_id}'.",
+        )
+    return {"status": "rejected", "chunk_id": chunk_id}
+
+
+@router.post("/items/{item_id}/override-status")
+async def override_item_status(item_id: str, req: OverrideDocStatusRequest) -> dict[str, Any]:
+    """Overrides the doc_status of an item and its staged chunks."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    ok = svc.override_doc_status(item_id, req.doc_status, reviewer="local")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Review item '{item_id}' not found.",
+        )
+    return {"status": "overridden", "doc_status": req.doc_status}
+
+
+@router.post("/items/{item_id}/override-domains")
+async def override_item_domains(item_id: str, req: OverrideDomainsRequest) -> dict[str, Any]:
+    """Overrides the domain tags of staged chunks."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    ok = svc.override_domain_tags(item_id, req.domain_ids, reviewer="local")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Review item '{item_id}' not found.",
+        )
+    return {"status": "overridden", "domain_ids": req.domain_ids}
+
+
+@router.post("/bulk-approve-zero-risk")
+async def bulk_approve_zero_risk(req: BulkApproveRequest) -> dict[str, Any]:
+    """Bulk approves ONLY items with zero risk flags behind explicit count confirmation."""
+    from review.service import ReviewService
+    svc = ReviewService()
+    try:
+        approved_count = svc.bulk_approve_zero_risk(confirm_count=req.confirm_count, reviewer="local")
+        return {"status": "approved", "approved_count": approved_count}
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
+

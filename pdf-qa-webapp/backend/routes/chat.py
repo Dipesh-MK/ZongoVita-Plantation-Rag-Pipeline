@@ -44,6 +44,14 @@ class SendMessageRequest(BaseModel):
         default=True,
         description="Grounded mode (default ON): retrieve chunks + synthesize with citations. OFF: plain LLM chat.",
     )
+    user_role: Optional[str] = Field(
+        default=None,
+        description="Active user role for RBAC scoping (e.g. 'Plantation Worker', 'Accountant', 'Admin')",
+    )
+    user_roles: Optional[list[str]] = Field(
+        default=None,
+        description="List of active user roles for multi-role scoping",
+    )
 
 
 class SessionTitleUpdate(BaseModel):
@@ -222,17 +230,25 @@ async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
                             message_id=user_msg_id,
                             user_message=user_prompt,
                             step_callback=on_step,
+                            user_role=req.user_role,
+                            user_roles=req.user_roles,
                         )
 
                     converse_task = asyncio.create_task(asyncio.to_thread(ctx.run, run_converse))
 
                     # Yield step events dynamically while converse runs in thread
+                    last_ping = asyncio.get_running_loop().time()
                     while not converse_task.done():
                         try:
-                            step_msg = await asyncio.wait_for(step_queue.get(), timeout=0.1)
+                            step_msg = await asyncio.wait_for(step_queue.get(), timeout=1.0)
                             yield f"data: {json.dumps({'type': 'step', 'step': step_msg})}\n\n"
+                            last_ping = asyncio.get_running_loop().time()
                         except asyncio.TimeoutError:
-                            pass
+                            now = asyncio.get_running_loop().time()
+                            if now - last_ping >= 2.0:
+                                # Keep connection alive with periodic heartbeat
+                                yield f"data: {json.dumps({'type': 'ping'})}\n\n"
+                                last_ping = now
 
                     # Drain any pending step messages
                     while not step_queue.empty():

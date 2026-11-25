@@ -436,9 +436,336 @@ export class ReviewQueueController {
     await this.updateBadgeCounts();
   }
 
+  // ---------------------------------------------------------------------------
+  // Stage 3 Web Review Queue Integration
+  // ---------------------------------------------------------------------------
+  async initWebQueue() {
+    this.webItemsContainer = document.getElementById("review-queue-items-list");
+    this.statusFilterEl = document.getElementById("filter-review-status");
+    this.flagFilterEl = document.getElementById("filter-review-flag");
+    this.refreshBtn = document.getElementById("btn-refresh-review-queue");
+    this.bulkApproveBtn = document.getElementById("btn-bulk-approve-zero-risk");
+    this.badgeEl = document.getElementById("review-queue-badge");
+
+    // Modal elements
+    this.detailModal = document.getElementById("review-detail-modal");
+    this.closeModalBtn = document.getElementById("btn-close-review-modal");
+    this.toggleExtractedBtn = document.getElementById("btn-toggle-extracted");
+    this.toggleRawBtn = document.getElementById("btn-toggle-raw");
+    this.extractedPane = document.getElementById("modal-content-extracted-pane");
+    this.rawPane = document.getElementById("modal-content-raw-pane");
+    this.chunksListEl = document.getElementById("modal-chunks-list");
+    this.modalApproveBtn = document.getElementById("btn-modal-approve-item");
+    this.modalRejectBtn = document.getElementById("btn-modal-reject-item");
+
+    // Bulk approve modal
+    this.bulkModal = document.getElementById("bulk-approve-confirm-modal");
+    this.bulkCancelBtn = document.getElementById("btn-bulk-approve-cancel");
+    this.bulkConfirmBtn = document.getElementById("btn-bulk-approve-confirm");
+    this.bulkCountDisplay = document.getElementById("bulk-approve-count-display");
+
+    this._bindWebQueueEvents();
+    await this.loadWebQueue();
+  }
+
+  _bindWebQueueEvents() {
+    if (this.refreshBtn) this.refreshBtn.addEventListener("click", () => this.loadWebQueue());
+    if (this.statusFilterEl) this.statusFilterEl.addEventListener("change", () => this.loadWebQueue());
+    if (this.flagFilterEl) this.flagFilterEl.addEventListener("change", () => this.loadWebQueue());
+
+    if (this.closeModalBtn && this.detailModal) {
+      this.closeModalBtn.addEventListener("click", () => {
+        this.detailModal.style.display = "none";
+      });
+    }
+
+    if (this.toggleExtractedBtn && this.toggleRawBtn) {
+      this.toggleExtractedBtn.addEventListener("click", () => {
+        this.extractedPane.classList.remove("hidden");
+        this.rawPane.classList.add("hidden");
+        this.toggleExtractedBtn.className = "px-2.5 py-1 rounded bg-surface-container-lowest text-primary font-code-sm text-xs font-bold shadow-xs";
+        this.toggleRawBtn.className = "px-2.5 py-1 rounded text-outline hover:text-on-surface font-code-sm text-xs";
+      });
+
+      this.toggleRawBtn.addEventListener("click", () => {
+        this.rawPane.classList.remove("hidden");
+        this.extractedPane.classList.add("hidden");
+        this.toggleRawBtn.className = "px-2.5 py-1 rounded bg-surface-container-lowest text-primary font-code-sm text-xs font-bold shadow-xs";
+        this.toggleExtractedBtn.className = "px-2.5 py-1 rounded text-outline hover:text-on-surface font-code-sm text-xs";
+      });
+    }
+
+    if (this.bulkApproveBtn) {
+      this.bulkApproveBtn.addEventListener("click", () => this._openBulkApproveModal());
+    }
+
+    if (this.bulkCancelBtn && this.bulkModal) {
+      this.bulkCancelBtn.addEventListener("click", () => {
+        this.bulkModal.style.display = "none";
+      });
+    }
+  }
+
+  async loadWebQueue() {
+    if (!this.webItemsContainer) return;
+    const status = this.statusFilterEl ? this.statusFilterEl.value : "pending";
+    const flag = this.flagFilterEl ? this.flagFilterEl.value : "";
+
+    try {
+      const data = await api.listReviewItems(status, flag);
+      const items = data.items || [];
+
+      if (this.badgeEl) {
+        const pendingCount = items.filter(it => it.status === "pending").length;
+        this.badgeEl.textContent = String(pendingCount);
+      }
+
+      if (items.length === 0) {
+        this.webItemsContainer.innerHTML = `
+          <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 p-space-xl text-center">
+            <span class="material-symbols-outlined text-[48px] text-outline/40 block mb-space-sm">task_alt</span>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">Queue Empty</h3>
+            <p class="font-body-sm text-body-sm text-outline">No items matching the selected filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      this.webItemsContainer.innerHTML = "";
+      items.forEach(it => {
+        this.webItemsContainer.appendChild(this._createWebItemCard(it));
+      });
+    } catch (err) {
+      console.error("Failed loading web review queue:", err);
+      this.webItemsContainer.innerHTML = `<div class="p-4 text-error font-body-sm">Failed to load review items: ${this._escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  _createWebItemCard(item) {
+    const card = document.createElement("div");
+    card.className = "bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 p-space-md space-y-3 transition-colors hover:border-primary/40";
+    card.dataset.itemId = item.item_id;
+
+    const flagChips = (item.flags || []).map(f => {
+      const isDangerous = f === "injection_suspect" || f === "ocr_low_conf";
+      const bg = isDangerous ? "bg-error/15 text-error border-error/30" : "bg-yellow-500/15 text-yellow-600 border-yellow-500/30";
+      return `<span class="px-2 py-0.5 rounded-full border ${bg} font-code-sm text-xs font-semibold">${this._escapeHtml(f)}</span>`;
+    }).join(" ");
+
+    const statusBadge = item.status === "approved"
+      ? `<span class="px-2 py-0.5 rounded bg-primary/20 text-primary font-code-sm text-xs font-bold">APPROVED</span>`
+      : item.status === "rejected"
+      ? `<span class="px-2 py-0.5 rounded bg-error/20 text-error font-code-sm text-xs font-bold">REJECTED</span>`
+      : `<span class="px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-600 font-code-sm text-xs font-bold">PENDING</span>`;
+
+    card.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-space-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-code-sm text-xs font-bold uppercase">${this._escapeHtml(item.kind)}</span>
+          <span class="px-2 py-0.5 rounded bg-surface-container text-outline font-code-sm text-xs">${this._escapeHtml(item.doc_status || "current")}</span>
+          ${statusBadge}
+        </div>
+        <div class="text-xs font-code-sm text-outline">${new Date(item.created_at).toLocaleString()}</div>
+      </div>
+
+      <div>
+        <h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold">${this._escapeHtml(item.page_title || item.url_or_page)}</h4>
+        <a href="${this._escapeHtml(item.url_or_page)}" target="_blank" rel="noopener noreferrer" class="font-code-sm text-xs text-primary hover:underline break-all block mt-0.5">
+          ${this._escapeHtml(item.url_or_page)}
+        </a>
+      </div>
+
+      ${flagChips ? `<div class="flex flex-wrap gap-1.5 pt-1">${flagChips}</div>` : `<div class="text-xs font-code-sm text-secondary font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">check_circle</span> Zero risk flags</div>`}
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/30">
+        <span class="text-xs font-code-sm text-outline">Source: <code class="text-on-surface">${this._escapeHtml(item.source_id)}</code></span>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn-inspect-item px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-xs font-semibold transition-colors">
+            Inspect &amp; Verify
+          </button>
+          ${item.status === "pending" ? `
+            <button type="button" class="btn-quick-reject px-3 py-1 rounded bg-error/15 text-error hover:bg-error/25 font-headline-sm text-xs font-semibold transition-colors">
+              Reject
+            </button>
+            <button type="button" class="btn-quick-approve px-3 py-1 rounded bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-xs font-semibold shadow-xs transition-all">
+              Approve
+            </button>
+          ` : ""}
+        </div>
+      </div>
+    `;
+
+    const inspectBtn = card.querySelector(".btn-inspect-item");
+    if (inspectBtn) inspectBtn.addEventListener("click", () => this._openDetailModal(item.item_id));
+
+    const quickApproveBtn = card.querySelector(".btn-quick-approve");
+    if (quickApproveBtn) quickApproveBtn.addEventListener("click", async () => {
+      try {
+        await api.approveReviewItem(item.item_id);
+        await this.loadWebQueue();
+      } catch (e) {
+        alert(`Approval failed: ${e.message}`);
+      }
+    });
+
+    const quickRejectBtn = card.querySelector(".btn-quick-reject");
+    if (quickRejectBtn) quickRejectBtn.addEventListener("click", async () => {
+      const reason = prompt("Enter rejection reason (optional):", "Rejected during review");
+      if (reason === null) return;
+      try {
+        await api.rejectReviewItem(item.item_id, reason);
+        await this.loadWebQueue();
+      } catch (e) {
+        alert(`Rejection failed: ${e.message}`);
+      }
+    });
+
+    return card;
+  }
+
+  async _openDetailModal(itemId) {
+    if (!this.detailModal) return;
+    try {
+      const detail = await api.getReviewItemDetail(itemId);
+      const item = detail.item;
+      const chunks = detail.chunks || [];
+
+      document.getElementById("modal-item-title").textContent = item.page_title || item.url_or_page;
+      document.getElementById("modal-item-subtitle").textContent = item.url_or_page;
+      document.getElementById("modal-chunks-count").textContent = String(chunks.length);
+
+      this.extractedPane.textContent = item.cleaned_markdown || "(Empty Markdown content)";
+      this.rawPane.textContent = item.raw_content_preview || "(Empty snapshot text)";
+
+      // Render risk summary
+      const flagsSummaryEl = document.getElementById("modal-risk-flags-summary");
+      if (flagsSummaryEl) {
+        flagsSummaryEl.innerHTML = (item.flags || []).map(f =>
+          `<span class="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-600 font-code-sm text-xs font-semibold">${this._escapeHtml(f)}</span>`
+        ).join(" ") || `<span class="text-xs font-code-sm text-secondary font-medium">No risk flags</span>`;
+      }
+
+      // Render staged chunks
+      this.chunksListEl.innerHTML = "";
+      chunks.forEach((chk, idx) => {
+        const cCard = document.createElement("div");
+        cCard.className = "p-3 rounded-lg bg-surface-container-low border border-outline-variant/60 space-y-2";
+        cCard.dataset.chunkId = chk.chunk_id;
+
+        const domTags = (chk.domain_ids || []).map(d => `<span class="px-2 py-0.5 rounded bg-surface-container-highest text-surface-bright font-code-sm text-[11px]">${this._escapeHtml(d)}</span>`).join(" ");
+        const machTag = (chk.machinery || []).map(m => `<span class="px-2 py-0.5 rounded bg-primary/20 text-primary font-code-sm text-[11px]">${this._escapeHtml(m)}</span>`).join(" ");
+        const roleTag = chk.chunk_role ? `<span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary font-code-sm text-[11px]">${this._escapeHtml(chk.chunk_role)}</span>` : "";
+
+        cCard.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-code-sm text-xs font-bold text-on-surface">#${idx + 1}</span>
+              <span class="font-code-sm text-xs text-outline">${this._escapeHtml(chk.section_path || "General")}</span>
+              ${domTags}
+              ${machTag}
+              ${roleTag}
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="btn-reject-chunk text-error hover:underline font-code-sm text-xs">Reject Chunk</button>
+              <button type="button" class="btn-save-chunk-edit px-2 py-0.5 rounded bg-primary text-on-primary font-code-sm text-xs font-bold shadow-xs">Save Edit</button>
+            </div>
+          </div>
+          <textarea class="chunk-edit-textarea w-full min-h-[80px] p-2 rounded bg-surface-container-lowest text-on-surface font-body-sm text-xs leading-relaxed border border-outline-variant/60 focus:border-primary focus:outline-none">${this._escapeHtml(chk.content)}</textarea>
+        `;
+
+        const saveEditBtn = cCard.querySelector(".btn-save-chunk-edit");
+        saveEditBtn.addEventListener("click", async () => {
+          const val = cCard.querySelector(".chunk-edit-textarea").value.trim();
+          if (!val) return;
+          try {
+            await api.editReviewChunk(itemId, chk.chunk_id, val);
+            saveEditBtn.textContent = "Saved!";
+            setTimeout(() => { saveEditBtn.textContent = "Save Edit"; }, 1500);
+          } catch (e) {
+            alert(`Save failed: ${e.message}`);
+          }
+        });
+
+        const rejectChunkBtn = cCard.querySelector(".btn-reject-chunk");
+        rejectChunkBtn.addEventListener("click", async () => {
+          try {
+            await api.rejectSingleChunk(itemId, chk.chunk_id);
+            cCard.classList.add("opacity-40", "line-through");
+          } catch (e) {
+            alert(`Rejection failed: ${e.message}`);
+          }
+        });
+
+        this.chunksListEl.appendChild(cCard);
+      });
+
+      // Bind modal approve/reject
+      if (this.modalApproveBtn) {
+        this.modalApproveBtn.onclick = async () => {
+          try {
+            await api.approveReviewItem(itemId);
+            this.detailModal.style.display = "none";
+            await this.loadWebQueue();
+          } catch (e) {
+            alert(`Approve failed: ${e.message}`);
+          }
+        };
+      }
+
+      if (this.modalRejectBtn) {
+        this.modalRejectBtn.onclick = async () => {
+          const reason = prompt("Enter rejection reason:", "Rejected via review detail");
+          if (reason === null) return;
+          try {
+            await api.rejectReviewItem(itemId, reason);
+            this.detailModal.style.display = "none";
+            await this.loadWebQueue();
+          } catch (e) {
+            alert(`Reject failed: ${e.message}`);
+          }
+        };
+      }
+
+      this.detailModal.style.display = "flex";
+    } catch (e) {
+      alert(`Failed to load item detail: ${e.message}`);
+    }
+  }
+
+  async _openBulkApproveModal() {
+    if (!this.bulkModal) return;
+    try {
+      const data = await api.listReviewItems("pending");
+      const zeroRisk = (data.items || []).filter(it => !it.flags || it.flags.length === 0);
+      const count = zeroRisk.length;
+
+      if (count === 0) {
+        alert("There are 0 pending items with zero risk flags to bulk approve.");
+        return;
+      }
+
+      if (this.bulkCountDisplay) this.bulkCountDisplay.textContent = String(count);
+
+      this.bulkConfirmBtn.onclick = async () => {
+        try {
+          const res = await api.bulkApproveZeroRisk(count);
+          alert(`Successfully approved ${res.approved_count} items!`);
+          this.bulkModal.style.display = "none";
+          await this.loadWebQueue();
+        } catch (e) {
+          alert(`Bulk approval error: ${e.message}`);
+        }
+      };
+
+      this.bulkModal.style.display = "flex";
+    } catch (e) {
+      alert(`Error preparing bulk approval: ${e.message}`);
+    }
+  }
+
   _escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text || '';
+    const div = document.createElement("div");
+    div.textContent = text || "";
     return div.innerHTML;
   }
 }

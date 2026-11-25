@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# ZongoVita Unified Multi-Service Launcher
+# ZongoVita Unified Multi-Service Launcher (zongovitaStart.bs)
 # Launches:
 #   1. Main Chat Website & Backend API  (Port 8000) -> http://localhost:8000
-#   2. Observability Log Viewer          (Port 8101) -> http://127.0.0.1:8101
-#   3. Knowledge Graph Visualizer        (Port 8102) -> http://127.0.0.1:8102
-#   4. Live State & Memory Visualizer    (Port 8103) -> http://127.0.0.1:8103
+#      - Diagnostic Chat:                              http://localhost:8000/
+#      - Admin Portal:                                 http://localhost:8000/admin
+#   2. Mock Regulatory Agency Test Site (Port 8088) -> http://localhost:8088
+#   3. Observability Log Viewer          (Port 8101) -> http://127.0.0.1:8101
+#   4. Knowledge Graph Visualizer        (Port 8102) -> http://127.0.0.1:8102
+#   5. Live State & Memory Visualizer    (Port 8103) -> http://127.0.0.1:8103
+#   6. Dataset & Benchmark Viewer        (Port 8104) -> http://127.0.0.1:8104
 # ==============================================================================
 
 set -e
@@ -13,6 +17,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIPELINE_DIR="$SCRIPT_DIR/pdf-qa-pipeline"
 WEBAPP_DIR="$SCRIPT_DIR/pdf-qa-webapp/backend"
+MOCK_DIR="$SCRIPT_DIR/mock_regulatory_site"
 LOG_DIR="$SCRIPT_DIR/.zongo_logs"
 
 mkdir -p "$LOG_DIR"
@@ -33,38 +38,45 @@ echo " Python binary: $PYTHON_BIN"
 echo " Log directory: $LOG_DIR"
 echo "================================================================================"
 
-# Check if ports are available
+# Helper: check port availability
 check_port() {
     local port=$1
     if command -v lsof >/dev/null 2>&1; then
-        if lsof -Pi :"$port" -sTCP:LISTEN -t >/dev/null 2>&1; then
-            echo "WARNING: Port $port is already in use by process $(lsof -Pi :"$port" -sTCP:LISTEN -t | tr '\n' ' ')" >&2
-        fi
-    elif command -v nc >/dev/null 2>&1; then
-        if nc -z 127.0.0.1 "$port" 2>/dev/null; then
-            echo "WARNING: Port $port appears to be in use." >&2
+        local pid
+        pid=$(lsof -Pi :"$port" -sTCP:LISTEN -t 2>/dev/null || true)
+        if [ -n "$pid" ]; then
+            echo "NOTICE: Port $port is currently active (PID: $pid)."
         fi
     fi
 }
 
 check_port 8000
+check_port 8088
 check_port 8101
 check_port 8102
 check_port 8103
+check_port 8104
 
 # Service PIDs
+PID_OLLAMA=""
 PID_WEBAPP=""
+PID_MOCK=""
 PID_LOGGER=""
 PID_GRAPH=""
 PID_STATE=""
+PID_DATASET=""
 
 cleanup() {
     echo ""
     echo "Shutting down ZongoVita services..."
     
     if [ -n "$PID_WEBAPP" ] && kill -0 "$PID_WEBAPP" 2>/dev/null; then
-        echo " - Stopping Main Chat Website (PID: $PID_WEBAPP)..."
+        echo " - Stopping Main Webapp (PID: $PID_WEBAPP)..."
         kill -TERM "$PID_WEBAPP" 2>/dev/null || true
+    fi
+    if [ -n "$PID_MOCK" ] && kill -0 "$PID_MOCK" 2>/dev/null; then
+        echo " - Stopping Mock Regulatory Site (PID: $PID_MOCK)..."
+        kill -TERM "$PID_MOCK" 2>/dev/null || true
     fi
     if [ -n "$PID_LOGGER" ] && kill -0 "$PID_LOGGER" 2>/dev/null; then
         echo " - Stopping Log Viewer (PID: $PID_LOGGER)..."
@@ -78,23 +90,54 @@ cleanup() {
         echo " - Stopping Live State & Memory Visualizer (PID: $PID_STATE)..."
         kill -TERM "$PID_STATE" 2>/dev/null || true
     fi
+    if [ -n "$PID_DATASET" ] && kill -0 "$PID_DATASET" 2>/dev/null; then
+        echo " - Stopping Dataset Viewer (PID: $PID_DATASET)..."
+        kill -TERM "$PID_DATASET" 2>/dev/null || true
+    fi
+    if [ -n "$PID_OLLAMA" ] && kill -0 "$PID_OLLAMA" 2>/dev/null; then
+        echo " - Stopping Ollama (PID: $PID_OLLAMA)..."
+        kill -TERM "$PID_OLLAMA" 2>/dev/null || true
+    fi
 
-    # Wait for all processes to finish terminating
+    # Wait for child processes to finish terminating
     wait 2>/dev/null || true
     echo "All ZongoVita services stopped cleanly."
 }
 
 trap cleanup SIGINT SIGTERM EXIT
 
+# 0. Ollama Local LLM Server (Port 11434)
+if command -v ollama >/dev/null 2>&1 || [ -f "$HOME/.local/bin/ollama" ]; then
+    OLLAMA_BIN=$(command -v ollama 2>/dev/null || echo "$HOME/.local/bin/ollama")
+    if ! curl -s http://localhost:11434/api/tags >/dev/null 2>&1; then
+        echo "-> Starting Ollama server..."
+        "$OLLAMA_BIN" serve > "$LOG_DIR/ollama.log" 2>&1 &
+        PID_OLLAMA=$!
+        sleep 2
+    else
+        echo "-> Ollama server already running on port 11434."
+    fi
+fi
+
 # 1. Main Chat Website & Backend API (Port 8000)
 echo "-> Starting Main Chat Website on http://localhost:8000 ..."
 (
     cd "$WEBAPP_DIR"
-    PYTHONPATH="$PIPELINE_DIR:$WEBAPP_DIR" "$PYTHON_BIN" -m uvicorn main:app --host 0.0.0.0 --port 8000
+    PYTHONPATH="$PIPELINE_DIR:$WEBAPP_DIR" "$PYTHON_BIN" -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ) > "$LOG_DIR/webapp.log" 2>&1 &
 PID_WEBAPP=$!
 
-# 2. Observability Log Viewer (Port 8101)
+# 2. Mock Regulatory Test Agency (Port 8088)
+if [ -f "$MOCK_DIR/server.py" ]; then
+    echo "-> Starting Mock Regulatory Site on http://127.0.0.1:8088 ..."
+    (
+        cd "$MOCK_DIR"
+        python3 server.py
+    ) > "$LOG_DIR/mock_site.log" 2>&1 &
+    PID_MOCK=$!
+fi
+
+# 3. Observability Log Viewer (Port 8101)
 echo "-> Starting Observability Log Viewer on http://127.0.0.1:8101 ..."
 (
     cd "$PIPELINE_DIR"
@@ -102,7 +145,7 @@ echo "-> Starting Observability Log Viewer on http://127.0.0.1:8101 ..."
 ) > "$LOG_DIR/logger.log" 2>&1 &
 PID_LOGGER=$!
 
-# 3. Knowledge Graph Visualizer (Port 8102)
+# 4. Knowledge Graph Visualizer (Port 8102)
 echo "-> Starting Knowledge Graph Visualizer on http://127.0.0.1:8102 ..."
 (
     cd "$PIPELINE_DIR"
@@ -110,7 +153,7 @@ echo "-> Starting Knowledge Graph Visualizer on http://127.0.0.1:8102 ..."
 ) > "$LOG_DIR/graph.log" 2>&1 &
 PID_GRAPH=$!
 
-# 4. Live State & Memory Visualizer (Port 8103)
+# 5. Live State & Memory Visualizer (Port 8103)
 echo "-> Starting Live State & Memory Visualizer on http://127.0.0.1:8103 ..."
 (
     cd "$PIPELINE_DIR"
@@ -118,17 +161,32 @@ echo "-> Starting Live State & Memory Visualizer on http://127.0.0.1:8103 ..."
 ) > "$LOG_DIR/state_viewer.log" 2>&1 &
 PID_STATE=$!
 
+# 6. Dataset Viewer & Evaluation Suite (Port 8104)
+if [ -d "$PIPELINE_DIR/data/eval/datasets/v2_large" ]; then
+    echo "-> Starting Dataset Viewer on http://127.0.0.1:8104 ..."
+    (
+        cd "$PIPELINE_DIR/data/eval/datasets/v2_large"
+        "$PYTHON_BIN" -m http.server 8104 --bind 127.0.0.1
+    ) > "$LOG_DIR/dataset_viewer.log" 2>&1 &
+    PID_DATASET=$!
+fi
+
 # Give services a brief moment to bind ports
-sleep 1.5
+sleep 2
 
 echo ""
 echo "================================================================================"
 echo " All ZongoVita Services are Running!"
 echo "================================================================================"
-echo " 1. Main Chat Website:             http://localhost:8000     [PID: $PID_WEBAPP]"
-echo " 2. Observability Log Viewer:      http://127.0.0.1:8101     [PID: $PID_LOGGER]"
-echo " 3. Knowledge Graph Visualizer:    http://127.0.0.1:8102     [PID: $PID_GRAPH]"
-echo " 4. Live State & Memory Viewer:    http://127.0.0.1:8103     [PID: $PID_STATE]"
+echo " 1. Diagnostic Chatbot:            http://localhost:8000     [PID: $PID_WEBAPP]"
+echo "    Admin & Configuration Portal:  http://localhost:8000/admin"
+echo " 2. Mock Regulatory Test Site:     http://localhost:8088     [PID: $PID_MOCK]"
+echo " 3. Observability Log Viewer:      http://127.0.0.1:8101     [PID: $PID_LOGGER]"
+echo " 4. Knowledge Graph Visualizer:    http://127.0.0.1:8102     [PID: $PID_GRAPH]"
+echo " 5. Live State & Memory Viewer:    http://127.0.0.1:8103     [PID: $PID_STATE]"
+if [ -n "$PID_DATASET" ]; then
+echo " 6. Dataset Viewer (1,425 Qs):     http://127.0.0.1:8104     [PID: $PID_DATASET]"
+fi
 echo "================================================================================"
 echo " Service logs are available in: $LOG_DIR/"
 echo " Press [Ctrl+C] to stop all services simultaneously."

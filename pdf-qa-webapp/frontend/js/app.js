@@ -2,10 +2,11 @@
  * Main application coordinator: view routing and theme management.
  */
 
-import { ChatController } from "./chat.js?v=2.3";
-import { DocumentsController } from "./documents.js?v=2.3";
-import { SettingsController } from "./settings.js?v=2.3";
-import { ReviewQueueController } from "./review-queue.js?v=2.3";
+import { ChatController } from "./chat.js?v=3.0";
+import { DocumentsController } from "./documents.js?v=3.0";
+import { SettingsController } from "./settings.js?v=3.0";
+import { ReviewQueueController } from "./review-queue.js?v=3.0";
+import { WebSourcesController } from "./web-sources.js?v=3.0";
 
 class App {
   constructor() {
@@ -16,13 +17,15 @@ class App {
     this.viewChat = document.getElementById("view-chat");
     this.viewDocuments = document.getElementById("view-documents");
     this.viewSettings = document.getElementById("view-settings");
-    this.viewReviewQueue = document.getElementById('view-review-queue');
+    this.viewReviewQueue = document.getElementById("view-review-queue");
+    this.viewWebSources = document.getElementById("view-web-sources");
 
     // Nav Links
     this.navChat = document.getElementById("nav-chat");
     this.navDocuments = document.getElementById("nav-documents");
     this.navSettings = document.getElementById("nav-settings");
-    this.navReviewQueue = document.getElementById('nav-review-queue');
+    this.navReviewQueue = document.getElementById("nav-review-queue");
+    this.navWebSources = document.getElementById("nav-web-sources");
 
     // Theme Buttons
     this.themeLightBtn = document.getElementById("theme-light-btn");
@@ -33,6 +36,7 @@ class App {
     this.documents = new DocumentsController(this);
     this.settings = new SettingsController(this);
     this.reviewQueue = new ReviewQueueController(this);
+    this.webSources = new WebSourcesController(this);
 
     this._bindEvents();
   }
@@ -51,16 +55,22 @@ class App {
         this.switchView("documents");
       });
     }
+    if (this.navReviewQueue) {
+      this.navReviewQueue.addEventListener("click", (e) => {
+        e.preventDefault();
+        this.switchView("review-queue");
+      });
+    }
+    if (this.navWebSources) {
+      this.navWebSources.addEventListener("click", (e) => {
+        e.preventDefault();
+        this.switchView("web-sources");
+      });
+    }
     if (this.navSettings) {
       this.navSettings.addEventListener("click", (e) => {
         e.preventDefault();
         this.switchView("settings");
-      });
-    }
-    if (this.navReviewQueue) {
-      this.navReviewQueue.addEventListener('click', (e) => {
-        e.preventDefault();
-        this.switchView('review-queue');
       });
     }
 
@@ -123,8 +133,15 @@ class App {
     this.applyTheme();
     await this.settings.init();
     await this.chat.init();
-    await this.documents.init();
-    await this.reviewQueue.init();
+    if (this.documents?.init) {
+      await this.documents.init().catch(e => console.warn("Failed documents.init:", e));
+    }
+    if (this.reviewQueue?.initWebQueue) {
+      await this.reviewQueue.initWebQueue().catch(e => console.warn("Failed initWebQueue:", e));
+    }
+    if (this.webSources?.init) {
+      await this.webSources.init().catch(e => console.warn("Failed webSources.init:", e));
+    }
     this.switchView("chat");
   }
 
@@ -135,7 +152,8 @@ class App {
     if (this.viewChat) this.viewChat.classList.toggle("hidden", viewName !== "chat");
     if (this.viewDocuments) this.viewDocuments.classList.toggle("hidden", viewName !== "documents");
     if (this.viewSettings) this.viewSettings.classList.toggle("hidden", viewName !== "settings");
-    if (this.viewReviewQueue) this.viewReviewQueue.classList.toggle('hidden', viewName !== 'review-queue');
+    if (this.viewReviewQueue) this.viewReviewQueue.classList.toggle("hidden", viewName !== "review-queue");
+    if (this.viewWebSources) this.viewWebSources.classList.toggle("hidden", viewName !== "web-sources");
 
     // Update Nav Active State
     const activeClasses = ["bg-surface-container", "text-on-surface", "font-semibold"];
@@ -144,8 +162,9 @@ class App {
     [
       { name: "chat", el: this.navChat },
       { name: "documents", el: this.navDocuments },
+      { name: "review-queue", el: this.navReviewQueue },
+      { name: "web-sources", el: this.navWebSources },
       { name: "settings", el: this.navSettings },
-      { name: 'review-queue', el: this.navReviewQueue },
     ].forEach(({ name, el }) => {
       if (!el) return;
       if (name === viewName) {
@@ -161,8 +180,10 @@ class App {
       this.documents.loadDocuments();
     } else if (viewName === "settings") {
       this.settings.loadLLMSettings();
-    } else if (viewName === 'review-queue') {
-      this.reviewQueue.loadQueue();
+    } else if (viewName === "review-queue") {
+      this.reviewQueue.loadWebQueue();
+    } else if (viewName === "web-sources") {
+      this.webSources.loadSources();
     }
   }
 
@@ -182,18 +203,23 @@ class App {
 
     if (this.themeLightBtn && this.themeDarkBtn) {
       if (isDark) {
-        this.themeDarkBtn.className = "p-1 rounded-DEFAULT bg-surface-container-lowest text-primary shadow-xs";
-        this.themeLightBtn.className = "p-1 rounded-DEFAULT text-outline hover:text-on-surface";
+        this.themeDarkBtn.className =
+          "p-1 rounded-DEFAULT bg-surface-container-lowest text-primary shadow-xs";
+        this.themeLightBtn.className =
+          "p-1 rounded-DEFAULT text-outline hover:text-on-surface";
       } else {
-        this.themeLightBtn.className = "p-1 rounded-DEFAULT bg-surface-container-lowest text-primary shadow-xs";
-        this.themeDarkBtn.className = "p-1 rounded-DEFAULT text-outline hover:text-on-surface";
+        this.themeLightBtn.className =
+          "p-1 rounded-DEFAULT bg-surface-container-lowest text-primary shadow-xs";
+        this.themeDarkBtn.className =
+          "p-1 rounded-DEFAULT text-outline hover:text-on-surface";
       }
     }
   }
 }
 
-// Boot application when DOM is ready
+// Global bootstrap
 document.addEventListener("DOMContentLoaded", () => {
   const app = new App();
-  app.init();
+  window.app = app;
+  app.init().catch((err) => console.error("App initialization failed:", err));
 });

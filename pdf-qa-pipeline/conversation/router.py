@@ -36,6 +36,10 @@ PRONOUN_FOLLOWUP_RE = re.compile(
     r"\b(it|its|they|their|this|that|these|those|the same|also|what about|and what|how about)\b",
     re.IGNORECASE,
 )
+CAPABILITY_QUERY_RE = re.compile(
+    r"\b(what\s+can\s+(?:you|u)\s+do|what\s+can\s+i\s+ask|who\s+are\s+(?:you|u)|what\s+are\s+your\s+capabilities|how\s+can\s+you\s+help|what\s+is\s+your\s+purpose|what\s+documents\s+(?:do\s+you\s+have|are\s+available)|what\s+files\s+can\s+you\s+search|what\s+topics\s+can\s+i\s+ask|what\s+can\s+this\s+(?:chatbot|bot|assistant)\s+do|what\s+are\s+you\s+capable\s+of|^help\??$|^what\s+do\s+you\s+know\??$)\b",
+    re.IGNORECASE,
+)
 
 STOPWORDS = {
     "a", "an", "the", "and", "or", "in", "on", "at", "to", "for", "of", "with",
@@ -116,6 +120,10 @@ class QueryRouter:
         self.taxonomy = get_domain_taxonomy()
         self.term_index = get_term_index()
 
+    def is_capability_query(self, message: str) -> bool:
+        """Checks if user is asking about assistant capabilities, identity, or help."""
+        return bool(CAPABILITY_QUERY_RE.search(message.strip()))
+
     def classify_confirmation_intent(self, message: str) -> str:
         """Determines intent while in awaiting_confirmation state."""
         trimmed = message.strip()
@@ -154,7 +162,10 @@ class QueryRouter:
             )
             content = ""
             if isinstance(resp, dict):
-                content = resp.get("message", {}).get("content", "")
+                msg = resp.get("message")
+                if not msg and "choices" in resp and resp["choices"]:
+                    msg = resp["choices"][0].get("message")
+                content = str(msg.get("content", "") if isinstance(msg, dict) else (msg or ""))
             else:
                 msg = getattr(resp, "message", None)
                 content = getattr(msg, "content", "") if msg else str(resp)
@@ -316,7 +327,10 @@ class QueryRouter:
             )
             content = ""
             if isinstance(resp, dict):
-                content = resp.get("message", {}).get("content", "")
+                msg = resp.get("message")
+                if not msg and "choices" in resp and resp["choices"]:
+                    msg = resp["choices"][0].get("message")
+                content = str(msg.get("content", "") if isinstance(msg, dict) else (msg or ""))
             else:
                 msg = getattr(resp, "message", None)
                 content = getattr(msg, "content", "") if msg else str(resp)

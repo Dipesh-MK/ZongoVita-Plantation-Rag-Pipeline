@@ -22,6 +22,32 @@ export class ChatController {
     this.renameSessionBtnEl = document.getElementById("rename-session-btn");
     this.ingestedCountBadgeEl = document.getElementById("ingested-count-badge");
     this.groundedModeToggleEl = document.getElementById("grounded-mode-toggle");
+    this.activeRoleSelectEl = document.getElementById("chat-active-role");
+
+    // Document Viewer Modal Elements (for citation previews)
+    this.viewerModalEl = document.getElementById("document-viewer-modal");
+    this.viewerTitleEl = document.getElementById("doc-viewer-title");
+    this.viewerMetaEl = document.getElementById("doc-viewer-meta");
+    this.viewerIframeEl = document.getElementById("doc-viewer-iframe");
+    this.viewerNewTabBtnEl = document.getElementById("doc-viewer-newtab-btn");
+    this.viewerCloseBtnEl = document.getElementById("doc-viewer-close-btn");
+
+    // Authentication & Profile Elements
+    this.authProfileWidgetEl = document.getElementById("auth-profile-widget");
+    this.authModalEl = document.getElementById("auth-modal");
+    this.authTabLoginBtnEl = document.getElementById("auth-tab-login-btn");
+    this.authTabSignupBtnEl = document.getElementById("auth-tab-signup-btn");
+    this.authModalCloseBtnEl = document.getElementById("auth-modal-close-btn");
+    this.authLoginFormEl = document.getElementById("auth-login-form");
+    this.authSignupFormEl = document.getElementById("auth-signup-form");
+    this.loginUsernameEl = document.getElementById("login-username");
+    this.loginPasswordEl = document.getElementById("login-password");
+    this.loginErrorMsgEl = document.getElementById("login-error-msg");
+    this.signupFullnameEl = document.getElementById("signup-fullname");
+    this.signupUsernameEl = document.getElementById("signup-username");
+    this.signupPasswordEl = document.getElementById("signup-password");
+    this.signupEmailEl = document.getElementById("signup-email");
+    this.signupErrorMsgEl = document.getElementById("signup-error-msg");
 
     const savedGrounded = localStorage.getItem("plantdoc_grounded_mode");
     this.groundedMode = savedGrounded === null ? true : savedGrounded === "true";
@@ -37,6 +63,13 @@ export class ChatController {
       this.groundedModeToggleEl.addEventListener("change", () => {
         this.groundedMode = Boolean(this.groundedModeToggleEl.checked);
         localStorage.setItem("plantdoc_grounded_mode", String(this.groundedMode));
+      });
+    }
+
+    if (this.activeRoleSelectEl) {
+      this.activeRoleSelectEl.addEventListener("change", () => {
+        const val = this.activeRoleSelectEl.value;
+        localStorage.setItem("plantdoc_active_role", val);
       });
     }
 
@@ -65,6 +98,38 @@ export class ChatController {
       this.renameSessionBtnEl.addEventListener("click", () => this.promptRenameSession());
     }
 
+    // Viewer modal close events
+    if (this.viewerCloseBtnEl) {
+      this.viewerCloseBtnEl.addEventListener("click", () => this.closeDocumentViewer());
+    }
+    if (this.viewerModalEl) {
+      this.viewerModalEl.addEventListener("click", (e) => {
+        if (e.target === this.viewerModalEl) this.closeDocumentViewer();
+      });
+    }
+
+    // Auth modal events
+    if (this.authModalCloseBtnEl) {
+      this.authModalCloseBtnEl.addEventListener("click", () => this.closeAuthModal());
+    }
+    if (this.authModalEl) {
+      this.authModalEl.addEventListener("click", (e) => {
+        if (e.target === this.authModalEl) this.closeAuthModal();
+      });
+    }
+    if (this.authTabLoginBtnEl) {
+      this.authTabLoginBtnEl.addEventListener("click", () => this.switchAuthTab("login"));
+    }
+    if (this.authTabSignupBtnEl) {
+      this.authTabSignupBtnEl.addEventListener("click", () => this.switchAuthTab("signup"));
+    }
+    if (this.authLoginFormEl) {
+      this.authLoginFormEl.addEventListener("submit", (e) => this.handleLogin(e));
+    }
+    if (this.authSignupFormEl) {
+      this.authSignupFormEl.addEventListener("submit", (e) => this.handleSignup(e));
+    }
+
     // Global shortcut Ctrl+N
     window.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
@@ -75,12 +140,172 @@ export class ChatController {
   }
 
   async init() {
-    await this.updateDocumentCountBadge();
-    await this.loadSessions();
+    await Promise.all([
+      this.loadRoles(),
+      this.updateDocumentCountBadge(),
+      this.loadSessions(),
+    ]);
     if (this.sessions.length > 0) {
       await this.loadSession(this.sessions[0].session_id);
     } else {
       this.startNewChat();
+    }
+  }
+
+  updateAuthWidget() {
+    if (!this.authProfileWidgetEl) return;
+    const curUser = api.getCurrentUser();
+
+    if (!curUser) {
+      this.authProfileWidgetEl.innerHTML = `
+        <button id="header-auth-btn" class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-headline-sm text-xs transition-colors shadow-xs font-semibold" type="button">
+          <span class="material-symbols-outlined text-[16px]">login</span>
+          <span>Sign In / Register</span>
+        </button>
+      `;
+      const btn = document.getElementById("header-auth-btn");
+      if (btn) btn.addEventListener("click", () => this.openAuthModal("login"));
+    } else {
+      const initials = (curUser.full_name || curUser.username || "U")
+        .split(" ")
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
+      const roles = Array.isArray(curUser.roles) ? curUser.roles : [];
+      const roleBadges = roles
+        .map((r) => `<span class="px-1.5 py-0.2 rounded bg-primary/20 text-primary text-[10px] font-code-sm font-semibold">${this._escapeHtml(r)}</span>`)
+        .join("");
+
+      this.authProfileWidgetEl.innerHTML = `
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 bg-surface-container-lowest px-2.5 py-1 rounded-lg border border-outline-variant/60 shadow-xs">
+            <div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-code-sm text-[11px] font-bold">
+              ${initials}
+            </div>
+            <div class="flex flex-col text-left">
+              <span class="font-headline-sm text-xs font-semibold text-on-surface truncate max-w-[130px]">${this._escapeHtml(curUser.full_name)}</span>
+              <div class="flex items-center gap-1">${roleBadges}</div>
+            </div>
+          </div>
+          <button id="header-logout-btn" class="p-1.5 text-outline hover:text-error hover:bg-surface-container-low rounded-DEFAULT transition-colors" title="Sign out" type="button">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+          </button>
+        </div>
+      `;
+
+      const logoutBtn = document.getElementById("header-logout-btn");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          api.logout();
+          this.updateAuthWidget();
+          this.loadRoles();
+          this.openAuthModal("login");
+        });
+      }
+    }
+  }
+
+  openAuthModal(tab = "login") {
+    if (!this.authModalEl) return;
+    this.switchAuthTab(tab);
+    if (this.loginErrorMsgEl) this.loginErrorMsgEl.classList.add("hidden");
+    if (this.signupErrorMsgEl) this.signupErrorMsgEl.classList.add("hidden");
+    this.authModalEl.classList.remove("hidden");
+  }
+
+  closeAuthModal() {
+    if (this.authModalEl) this.authModalEl.classList.add("hidden");
+  }
+
+  switchAuthTab(tab) {
+    const isLogin = tab === "login";
+    if (this.authTabLoginBtnEl) {
+      this.authTabLoginBtnEl.className = isLogin
+        ? "px-space-md py-1 rounded-md font-headline-sm text-xs font-semibold bg-surface-container-lowest text-primary shadow-xs transition-all"
+        : "px-space-md py-1 rounded-md font-headline-sm text-xs font-semibold text-outline hover:text-on-surface transition-all";
+    }
+    if (this.authTabSignupBtnEl) {
+      this.authTabSignupBtnEl.className = !isLogin
+        ? "px-space-md py-1 rounded-md font-headline-sm text-xs font-semibold bg-surface-container-lowest text-primary shadow-xs transition-all"
+        : "px-space-md py-1 rounded-md font-headline-sm text-xs font-semibold text-outline hover:text-on-surface transition-all";
+    }
+    if (this.authLoginFormEl) this.authLoginFormEl.classList.toggle("hidden", !isLogin);
+    if (this.authSignupFormEl) this.authSignupFormEl.classList.toggle("hidden", isLogin);
+  }
+
+  async handleLogin(e) {
+    e.preventDefault();
+    const username = this.loginUsernameEl ? this.loginUsernameEl.value.trim() : "";
+    const password = this.loginPasswordEl ? this.loginPasswordEl.value : "";
+    if (!username || !password) return;
+
+    try {
+      await api.login({ username, password });
+      this.closeAuthModal();
+      this.updateAuthWidget();
+      await this.loadRoles();
+    } catch (err) {
+      if (this.loginErrorMsgEl) {
+        this.loginErrorMsgEl.textContent = err.message || "Invalid credentials.";
+        this.loginErrorMsgEl.classList.remove("hidden");
+      }
+    }
+  }
+
+  async handleSignup(e) {
+    e.preventDefault();
+    const fullName = this.signupFullnameEl ? this.signupFullnameEl.value.trim() : "";
+    const username = this.signupUsernameEl ? this.signupUsernameEl.value.trim() : "";
+    const password = this.signupPasswordEl ? this.signupPasswordEl.value : "";
+    const email = this.signupEmailEl ? this.signupEmailEl.value.trim() : "";
+
+    if (!fullName || !username || !password) return;
+
+    try {
+      await api.signup({
+        username,
+        full_name: fullName,
+        password,
+        email: email || null,
+        roles: ["Plantation Worker"],
+      });
+      this.closeAuthModal();
+      this.updateAuthWidget();
+      await this.loadRoles();
+    } catch (err) {
+      if (this.signupErrorMsgEl) {
+        this.signupErrorMsgEl.textContent = err.message || "Signup failed.";
+        this.signupErrorMsgEl.classList.remove("hidden");
+      }
+    }
+  }
+
+  async loadRoles() {
+    if (!this.activeRoleSelectEl) return;
+    try {
+      const savedRole = localStorage.getItem("plantdoc_active_role") || "";
+      this.activeRoleSelectEl.innerHTML = "";
+
+      const optDefault = document.createElement("option");
+      optDefault.value = "";
+      optDefault.textContent = "All Roles (Admin / Superuser)";
+      this.activeRoleSelectEl.appendChild(optDefault);
+
+      const data = await api.getRoles();
+      const allRoles = Array.isArray(data) ? data : (data.roles || []);
+      allRoles.forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r.name;
+        opt.textContent = r.name;
+        this.activeRoleSelectEl.appendChild(opt);
+      });
+
+      if (savedRole && Array.from(this.activeRoleSelectEl.options).some((o) => o.value === savedRole)) {
+        this.activeRoleSelectEl.value = savedRole;
+      }
+    } catch (err) {
+      console.error("Failed to load chat roles:", err);
     }
   }
 
@@ -392,7 +617,8 @@ export class ChatController {
 
     citations.forEach((cit, citIdx) => {
       const idx = cit.index ?? cit.source_index ?? (citIdx + 1);
-      let docName = cit.doc_title || cit.doc_id || "Document";
+      const sourceType = (cit.source_type || "pdf").toLowerCase();
+      let docName = cit.page_title || cit.doc_title || cit.doc_id || "Document";
       if (docName.startsWith("[domain:")) {
         const parts = docName.split("|");
         docName = parts[parts.length - 1].trim();
@@ -409,17 +635,54 @@ export class ChatController {
         !this.activeChunkIds.has(String(cit.chunk_id))
       );
 
+      let verifiedDate = cit.retrieved_at || cit.decided_at || "";
+      if (verifiedDate && verifiedDate.includes("T")) verifiedDate = verifiedDate.split("T")[0];
+
+      let citationBadge = "";
+      let actionBtn = "";
+
+      if (sourceType === "web") {
+        const webUrl = cit.canonical_url || cit.source_url || "#";
+        let host = "";
+        try { host = new URL(webUrl).hostname; } catch { host = "web"; }
+        const anchorPart = cit.heading_anchor ? `#${cit.heading_anchor}` : "";
+        citationBadge = `[Web: ${this._escapeHtml(docName)} (${this._escapeHtml(host)})${this._escapeHtml(anchorPart)}]${verifiedDate ? ` [verified ${this._escapeHtml(verifiedDate)}]` : ""}`;
+        actionBtn = `
+          <a href="${this._escapeHtml(webUrl + anchorPart)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary/20 hover:bg-primary text-primary hover:text-on-primary font-code-sm text-xs font-semibold shadow-sm transition-all" onclick="event.stopPropagation();">
+            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+            <span>Visit Web Source</span>
+          </a>
+        `;
+      } else if (sourceType === "web_pdf") {
+        const pdfUrl = cit.source_url || "#";
+        citationBadge = `[PDF: ${this._escapeHtml(docName)}, p.${pStart}]${verifiedDate ? ` [verified ${this._escapeHtml(verifiedDate)}]` : ""}`;
+        actionBtn = `
+          <a href="${this._escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary/20 hover:bg-primary text-primary hover:text-on-primary font-code-sm text-xs font-semibold shadow-sm transition-all" onclick="event.stopPropagation();">
+            <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+            <span>Open Online PDF (p. ${pStart})</span>
+          </a>
+        `;
+      } else {
+        // Legacy PDF citation format must not change
+        citationBadge = `${this._escapeHtml(docName)} • ${this._escapeHtml(pageLabel)}`;
+        actionBtn = `
+          <button type="button" class="open-pdf-btn inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary/20 hover:bg-primary text-primary hover:text-on-primary font-code-sm text-xs font-semibold shadow-sm transition-all">
+            <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+            <span>Open PDF (${pageLabel})</span>
+          </button>
+        `;
+      }
+
       const item = document.createElement("div");
       item.id = `source-${msgUid}-${idx}`;
       item.className = "pt-2 first:pt-0 text-code-sm space-y-2 transition-colors rounded-lg p-2.5 cursor-pointer hover:bg-surface-container-highest/30 border border-transparent hover:border-primary/40 group";
-      item.title = "Click anywhere to open document at this page and view highlighted evidence chunk";
+      item.title = "Click anywhere to view highlighted evidence chunk";
 
       item.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary font-code-sm font-bold text-xs">[${this._escapeHtml(String(idx))}]</span>
-            <span class="text-surface-bright font-semibold group-hover:text-primary transition-colors">${this._escapeHtml(docName)}</span>
-            <span class="text-secondary-fixed font-code-sm">• ${this._escapeHtml(pageLabel)}</span>
+            <span class="text-surface-bright font-semibold group-hover:text-primary transition-colors">${citationBadge}</span>
             ${secTitle ? `<span class="text-outline-variant font-code-sm">• ${this._escapeHtml(secTitle)}</span>` : ""}
             ${
               isAiCaption
@@ -432,10 +695,7 @@ export class ChatController {
                 : ""
             }
           </div>
-          <button type="button" class="open-pdf-btn inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary/20 hover:bg-primary text-primary hover:text-on-primary font-code-sm text-xs font-semibold shadow-sm transition-all">
-            <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
-            <span>Open PDF (${pageLabel})</span>
-          </button>
+          ${actionBtn}
         </div>
         <div class="mt-1 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/30 text-surface-bright font-body-sm text-xs leading-relaxed select-text whitespace-pre-wrap max-h-56 overflow-y-auto">${this._escapeHtml(snippet)}</div>
       `;
@@ -528,7 +788,72 @@ export class ChatController {
     const snippet = cit.content || chunkData?.content || cit.snippet || cit.text_snippet || "";
     const secTitle = cit.section_title || chunkData?.parent_section_id || "";
 
-    this.app?.documents?.openDocumentViewer(doc, pageNum, snippet, secTitle);
+    if (this.app?.documents?.openDocumentViewer) {
+      this.app.documents.openDocumentViewer(doc, pageNum, snippet, secTitle);
+    } else {
+      this.openDocumentViewer(doc, pageNum, snippet, secTitle);
+    }
+  }
+
+  openDocumentViewer(doc, page = 1, snippet = "", secTitle = "") {
+    if (!this.viewerModalEl) {
+      this.viewerModalEl = document.getElementById("document-viewer-modal");
+      this.viewerTitleEl = document.getElementById("doc-viewer-title");
+      this.viewerMetaEl = document.getElementById("doc-viewer-meta");
+      this.viewerIframeEl = document.getElementById("doc-viewer-iframe");
+      this.viewerNewTabBtnEl = document.getElementById("doc-viewer-newtab-btn");
+      this.viewerCloseBtnEl = document.getElementById("doc-viewer-close-btn");
+    }
+    if (!this.viewerModalEl) return;
+    const pNum = Math.max(1, Number(page || 1));
+    const rawUrl = api.getDocumentFileUrl(doc.doc_id);
+    const fileUrl = `${rawUrl}#page=${pNum}`;
+
+    if (this.viewerTitleEl) {
+      this.viewerTitleEl.textContent = doc.filename || doc.doc_title || "Document Viewer";
+    }
+    if (this.viewerMetaEl) {
+      const pageInfo = `Page ${pNum}`;
+      const secInfo = secTitle ? ` • ${secTitle}` : "";
+      this.viewerMetaEl.textContent = `${pageInfo}${secInfo} • Doc: ${(doc.filename || doc.doc_id || "").slice(0, 32)}`;
+    }
+    if (this.viewerIframeEl) {
+      this.viewerIframeEl.src = "about:blank";
+      setTimeout(() => {
+        if (this.viewerIframeEl) {
+          this.viewerIframeEl.src = fileUrl;
+        }
+      }, 40);
+    }
+    if (this.viewerNewTabBtnEl) {
+      this.viewerNewTabBtnEl.href = fileUrl;
+    }
+
+    const highlightBoxEl = document.getElementById("doc-viewer-chunk-highlight");
+    const snippetTextEl = document.getElementById("doc-viewer-chunk-text");
+    const chunkBadgeEl = document.getElementById("doc-viewer-chunk-badge");
+    if (highlightBoxEl && snippetTextEl) {
+      if (snippet && snippet.trim()) {
+        snippetTextEl.textContent = snippet;
+        if (chunkBadgeEl) chunkBadgeEl.textContent = secTitle ? `Section: ${secTitle} • Page ${pNum}` : `Page ${pNum}`;
+        highlightBoxEl.style.display = "block";
+      } else {
+        highlightBoxEl.style.display = "none";
+      }
+    }
+
+    this.viewerModalEl.style.display = "flex";
+  }
+
+  closeDocumentViewer() {
+    if (!this.viewerModalEl) {
+      this.viewerModalEl = document.getElementById("document-viewer-modal");
+    }
+    if (!this.viewerModalEl) return;
+    this.viewerModalEl.style.display = "none";
+    if (this.viewerIframeEl) {
+      this.viewerIframeEl.src = "about:blank";
+    }
   }
 
   async sendMessage() {
@@ -569,52 +894,76 @@ export class ChatController {
 
     let fullResponse = "";
     const activeSession = this.activeSessionId;
-    const grounded = this.groundedModeToggleEl ? Boolean(this.groundedModeToggleEl.checked) : this.groundedMode;
+    const selectedVal = this.activeRoleSelectEl && this.activeRoleSelectEl.value ? this.activeRoleSelectEl.value : null;
+    let userRole = null;
+    let userRoles = null;
 
-    await api.sendMessageStream(text, activeSession, {
-      grounded,
-      onSessionInfo: (info) => {
-        if (!this.activeSessionId && info.session_id) {
-          this.activeSessionId = info.session_id;
-        }
-      },
-      onStep: (stepText) => {
-        const stepLabel = assistantBubble.querySelector(".thinking-step-label");
-        if (stepLabel) {
-          stepLabel.textContent = stepText;
-        }
-      },
-      onToken: (token) => {
-        if (thinkingSlot) thinkingSlot.innerHTML = "";
-        fullResponse += token;
-        if (contentEl) {
-          contentEl.innerHTML = this._formatMarkdownSimple(fullResponse, [], msgUid);
-        }
-        this.scrollToBottom();
-      },
-      onDone: (doneEvent) => {
-        this.isStreaming = false;
-        if (this.sendBtnEl) this.sendBtnEl.disabled = false;
-        if (thinkingSlot) thinkingSlot.innerHTML = "";
-        const citations = Array.isArray(doneEvent?.citations) ? doneEvent.citations : [];
-        const finalMsgId = doneEvent?.message_id || msgUid;
-        assistantBubble.dataset.messageId = finalMsgId;
-        if (contentEl) {
-          contentEl.innerHTML = this._formatMarkdownSimple(fullResponse, citations, finalMsgId);
-        }
-        this._renderSourcesSection(assistantBubble, citations, finalMsgId);
-        this.scrollToBottom();
-        this.loadSessions();
-      },
-      onError: (err) => {
-        this.isStreaming = false;
-        if (this.sendBtnEl) this.sendBtnEl.disabled = false;
-        if (thinkingSlot) thinkingSlot.innerHTML = "";
-        if (contentEl) {
-          contentEl.innerHTML = `<span class="text-error font-code-sm">Error: ${this._escapeHtml(err.message)}</span>`;
-        }
-      },
-    });
+    if (selectedVal === "__all_my_roles__") {
+      const curUser = api.getCurrentUser();
+      userRoles = curUser?.roles && curUser.roles.length ? curUser.roles : null;
+    } else if (selectedVal) {
+      userRole = selectedVal;
+    }
+
+    const isGrounded = this.groundedModeToggleEl ? Boolean(this.groundedModeToggleEl.checked) : Boolean(this.groundedMode);
+
+    try {
+      await api.sendMessageStream(text, activeSession, {
+        grounded: isGrounded,
+        userRole,
+        userRoles,
+        onSessionInfo: (info) => {
+          if (!this.activeSessionId && info.session_id) {
+            this.activeSessionId = info.session_id;
+          }
+        },
+        onStep: (stepText) => {
+          const stepLabel = assistantBubble.querySelector(".thinking-step-label");
+          if (stepLabel) {
+            stepLabel.textContent = stepText;
+          }
+        },
+        onToken: (token) => {
+          if (thinkingSlot) thinkingSlot.innerHTML = "";
+          fullResponse += token;
+          if (contentEl) {
+            contentEl.innerHTML = this._formatMarkdownSimple(fullResponse, [], msgUid);
+          }
+          this.scrollToBottom();
+        },
+        onDone: (doneEvent) => {
+          this.isStreaming = false;
+          if (this.sendBtnEl) this.sendBtnEl.disabled = false;
+          if (thinkingSlot) thinkingSlot.innerHTML = "";
+          const citations = Array.isArray(doneEvent?.citations) ? doneEvent.citations : [];
+          const finalMsgId = doneEvent?.message_id || msgUid;
+          assistantBubble.dataset.messageId = finalMsgId;
+          if (contentEl) {
+            contentEl.innerHTML = this._formatMarkdownSimple(fullResponse, citations, finalMsgId);
+          }
+          this._renderSourcesSection(assistantBubble, citations, finalMsgId);
+          this.scrollToBottom();
+          this.loadSessions();
+        },
+        onError: (err) => {
+          this.isStreaming = false;
+          if (this.sendBtnEl) this.sendBtnEl.disabled = false;
+          if (thinkingSlot) thinkingSlot.innerHTML = "";
+          if (contentEl) {
+            contentEl.innerHTML = `<span class="text-error font-code-sm">Error: ${this._escapeHtml(err.message)}</span>`;
+          }
+        },
+      });
+    } catch (fatalErr) {
+      console.error("Fatal chat error:", fatalErr);
+      if (thinkingSlot) thinkingSlot.innerHTML = "";
+      if (contentEl) {
+        contentEl.innerHTML = `<span class="text-error font-code-sm">Error: ${this._escapeHtml(fatalErr.message)}</span>`;
+      }
+    } finally {
+      this.isStreaming = false;
+      if (this.sendBtnEl) this.sendBtnEl.disabled = false;
+    }
   }
 
   scrollToBottom() {

@@ -69,6 +69,7 @@ def answer(
     domain_ids: Optional[Sequence[str]] = None,
     doc_ids: Optional[Sequence[str]] = None,
     expand_neighbors: bool = False,
+    user_roles: Optional[Sequence[str]] = None,
     verify: bool = True,
     verify_mode: Optional[str] = None,
     vector_store: Optional[VectorStore] = None,
@@ -112,6 +113,7 @@ def answer(
         doc_ids=doc_ids,
         min_score=min_score,
         expand_neighbors=expand_neighbors,
+        user_roles=user_roles,
         vector_store=store,
     )
 

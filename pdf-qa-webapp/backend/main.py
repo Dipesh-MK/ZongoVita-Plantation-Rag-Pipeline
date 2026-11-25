@@ -30,8 +30,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from chat_store import chat_store
-from routes import admin, chat, documents, llm
+from routes import admin, auth, chat, documents, llm
 from routes.review import router as review_router
+from routes.web_sources import router as web_sources_router
 
 # Configure logging
 logging.basicConfig(
@@ -80,11 +81,14 @@ async def add_no_cache_headers(request, call_next):
     return response
 
 # Register route modules
+app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(documents.router, prefix="/documents", tags=["documents"])
 app.include_router(llm.router, prefix="/llm", tags=["llm"])
 app.include_router(chat.router, prefix="/chat", tags=["chat"])
 app.include_router(review_router, prefix="/review", tags=["review"])
+app.include_router(web_sources_router, prefix="/web", tags=["web_sources"])
 app.include_router(admin.router, prefix="/admin", tags=["admin"])
+app.include_router(admin.router, prefix="/api/admin", tags=["admin"])
 
 
 @app.get("/health", tags=["system"])
@@ -105,11 +109,19 @@ async def health_check():
     }
 
 
-# Mount frontend static files for seamless single-command serving
+# Mount frontend static files and dedicated page routes
 FRONTEND_DIR = CURRENT_DIR.parent / "frontend"
 if FRONTEND_DIR.exists():
+    from fastapi.responses import FileResponse
     from fastapi.staticfiles import StaticFiles
+
+    @app.get("/admin", include_in_schema=False)
+    @app.get("/admin/", include_in_schema=False)
+    async def serve_admin_page():
+        return FileResponse(FRONTEND_DIR / "admin.html")
+
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
+
 
 
 if __name__ == "__main__":

@@ -207,7 +207,6 @@ def extract_from_chunk(
         log_step(
             component="graph.extractor",
             step_name="extract_from_chunk_llm_error",
-            event_type="error",
             status="error",
             error=f"{type(exc).__name__}: {exc}",
             input_payload=metadata,

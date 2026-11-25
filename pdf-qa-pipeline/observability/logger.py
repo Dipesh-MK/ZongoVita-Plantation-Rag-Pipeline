@@ -531,11 +531,11 @@ def log_error(
 
 def log_data_change(
     *,
-    store: str,
-    operation: str,
-    count_before: int,
-    count_after: int,
-    affected_count: int,
+    store: Optional[str] = None,
+    operation: Optional[str] = None,
+    count_before: int = 0,
+    count_after: int = 0,
+    affected_count: int = 0,
     affected_ids_sample: Optional[Sequence[Any]] = None,
     actor: str = "ingestion",
     reason: str = "",
@@ -547,19 +547,30 @@ def log_data_change(
     trace_id: Optional[str] = None,
     parent_event_id: Optional[str] = None,
     db_path: Optional[Path] = None,
+    entity_type: Optional[str] = None,
+    entity_id: Optional[str] = None,
+    action: Optional[str] = None,
+    details: Optional[dict[str, Any]] = None,
+    **kwargs: Any,
 ) -> dict[str, Any]:
     """Logs a batch data mutation across any store (one event per batch, never per row)."""
-    sample_ids = [str(x) for x in list(affected_ids_sample or [])[:20]]
+    effective_store = store or entity_type or "general"
+    effective_operation = operation or action or "mutate"
+    sample_ids = [str(x) for x in list(affected_ids_sample or ([entity_id] if entity_id else []))[:20]]
     effective_trace_id = trace_id or _trace_id_var.get() or str(uuid.uuid4())
     meta: dict[str, Any] = dict(metadata or {})
+    if details:
+        meta.update(details)
+    if kwargs:
+        meta.update(kwargs)
     meta.update(
         {
-            "store": store,
-            "operation": operation,
+            "store": effective_store,
+            "operation": effective_operation,
             "count_before": int(count_before),
             "count_after": int(count_after),
             "delta": int(count_after) - int(count_before),
-            "affected_count": int(affected_count),
+            "affected_count": int(affected_count) or (1 if entity_id else 0),
             "affected_ids_sample": sample_ids,
             "actor": actor,
             "reason": reason,

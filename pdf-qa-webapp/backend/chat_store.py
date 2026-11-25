@@ -6,6 +6,7 @@ Provides persistent storage across app restarts for:
 3. Ingested documents metadata and extracted chunks (storing Chunk models from ../pdf-qa-pipeline)
 """
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -103,17 +104,75 @@ class ChatStore:
                     status TEXT NOT NULL DEFAULT 'active'
                 );
 
+                CREATE TABLE IF NOT EXISTS roles (
+                    id TEXT PRIMARY KEY,
+                    name TEXT UNIQUE NOT NULL,
+                    description TEXT,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS users (
+                    id TEXT PRIMARY KEY,
+                    username TEXT UNIQUE NOT NULL,
+                    full_name TEXT NOT NULL,
+                    email TEXT UNIQUE,
+                    password_hash TEXT NOT NULL,
+                    roles_json TEXT NOT NULL DEFAULT '["Plantation Worker"]',
+                    is_active INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
                 CREATE INDEX IF NOT EXISTS idx_messages_session ON chat_messages(session_id);
                 CREATE INDEX IF NOT EXISTS idx_chunks_doc ON chunks(doc_id);
+                CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+                CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
             """)
             try:
                 conn.execute("ALTER TABLE documents ADD COLUMN doc_type TEXT DEFAULT 'digital'")
             except Exception:
                 pass
             try:
+                conn.execute("ALTER TABLE documents ADD COLUMN allowed_roles TEXT DEFAULT '[\"all\"]'")
+            except Exception:
+                pass
+            try:
                 conn.execute("ALTER TABLE chat_messages ADD COLUMN citations_json TEXT NOT NULL DEFAULT '[]'")
             except Exception:
                 pass
+
+            # Seed default custom roles if empty
+            cur = conn.execute("SELECT COUNT(*) as c FROM roles").fetchone()
+            if cur and int(cur["c"]) == 0:
+                now_str = datetime.utcnow().isoformat()
+                default_roles = [
+                    ("role_worker", "Plantation Worker", "Field agricultural staff and harvesters", now_str),
+                    ("role_agronomist", "Field Agronomist", "Soil, nutrient, and crop health specialists", now_str),
+                    ("role_accountant", "Accountant", "Finance, ledger, payroll, and audit staff", now_str),
+                    ("role_engineer", "Maintenance Engineer", "Heavy machinery, pump, and electrical engineers", now_str),
+                    ("role_hr", "HR Officer", "Human resources, benefits, and labor compliance", now_str),
+                    ("role_admin", "Admin", "Superuser with access to all domains and settings", now_str),
+                ]
+                conn.executemany(
+                    "INSERT OR IGNORE INTO roles (id, name, description, created_at) VALUES (?, ?, ?, ?)",
+                    default_roles,
+                )
+
+            # Seed default demo users if empty
+            user_cur = conn.execute("SELECT COUNT(*) as c FROM users").fetchone()
+            if user_cur and int(user_cur["c"]) == 0:
+                now_str = datetime.utcnow().isoformat()
+                demo_users = [
+                    ("usr_admin", "admin", "System Administrator", "admin@plantdoc.ai", self._hash_password("admin"), json.dumps(["Admin"]), 1, now_str, now_str),
+                    ("usr_worker", "worker1", "Kwame Mensah", "kwame.mensah@plantdoc.ai", self._hash_password("user123"), json.dumps(["Plantation Worker"]), 1, now_str, now_str),
+                    ("usr_accountant", "accountant1", "Abena Osei", "abena.osei@plantdoc.ai", self._hash_password("user123"), json.dumps(["Accountant"]), 1, now_str, now_str),
+                    ("usr_engineer", "engineer1", "Kofi Boateng", "kofi.boateng@plantdoc.ai", self._hash_password("user123"), json.dumps(["Maintenance Engineer"]), 1, now_str, now_str),
+                    ("usr_agronomist", "agronomist1", "Ama Serwaa", "ama.serwaa@plantdoc.ai", self._hash_password("user123"), json.dumps(["Field Agronomist", "Plantation Worker"]), 1, now_str, now_str),
+                ]
+                conn.executemany(
+                    "INSERT OR IGNORE INTO users (id, username, full_name, email, password_hash, roles_json, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    demo_users,
+                )
 
     # -------------------------------------------------------------------------
     # Chat Sessions
@@ -326,24 +385,27 @@ class ChatStore:
         status: str = "active",
         chunk_count: int = 0,
         doc_type: str = "digital",
+        allowed_roles: list[str] | None = None,
         *,
         actor: str = "ingestion",
         reason: str = "save_document",
     ) -> dict[str, Any]:
         """Saves ingested document metadata to SQLite."""
         now = datetime.utcnow().isoformat()
+        roles_json = json.dumps(list(allowed_roles) if allowed_roles else ["all"])
         with self._get_connection() as conn:
             count_before = int(conn.execute("SELECT COUNT(*) as c FROM documents").fetchone()["c"])
             existing = conn.execute("SELECT doc_id FROM documents WHERE doc_id = ?", (doc_id,)).fetchone()
             conn.execute("""
-                INSERT INTO documents (doc_id, filename, file_hash, version, status, uploaded_at, chunk_count, doc_type)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO documents (doc_id, filename, file_hash, version, status, uploaded_at, chunk_count, doc_type, allowed_roles)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(doc_id) DO UPDATE SET
                     version = excluded.version,
                     status = excluded.status,
                     chunk_count = excluded.chunk_count,
-                    doc_type = excluded.doc_type
-            """, (doc_id, filename, file_hash, version, status, now, chunk_count, doc_type))
+                    doc_type = excluded.doc_type,
+                    allowed_roles = excluded.allowed_roles
+            """, (doc_id, filename, file_hash, version, status, now, chunk_count, doc_type, roles_json))
             count_after = int(conn.execute("SELECT COUNT(*) as c FROM documents").fetchone()["c"])
         op = "supersede" if status == "superseded" else ("update" if existing else "insert")
         log_data_change(
@@ -538,13 +600,333 @@ class ChatStore:
         """Lists all ingested documents."""
         with self._get_connection() as conn:
             rows = conn.execute("SELECT * FROM documents ORDER BY uploaded_at DESC").fetchall()
-            return [dict(r) for r in rows]
+            docs = []
+            for r in rows:
+                d = dict(r)
+                if isinstance(d.get("allowed_roles"), str):
+                    try:
+                        d["allowed_roles"] = json.loads(d["allowed_roles"])
+                    except Exception:
+                        d["allowed_roles"] = [d["allowed_roles"]] if d["allowed_roles"] else ["all"]
+                elif not d.get("allowed_roles"):
+                    d["allowed_roles"] = ["all"]
+                docs.append(d)
+            return docs
 
     def get_document(self, doc_id: str) -> Optional[dict[str, Any]]:
         """Retrieves a single document by doc_id."""
         with self._get_connection() as conn:
             row = conn.execute("SELECT * FROM documents WHERE doc_id = ?", (doc_id,)).fetchone()
-            return dict(row) if row else None
+            if not row:
+                return None
+            d = dict(row)
+            if isinstance(d.get("allowed_roles"), str):
+                try:
+                    d["allowed_roles"] = json.loads(d["allowed_roles"])
+                except Exception:
+                    d["allowed_roles"] = [d["allowed_roles"]] if d["allowed_roles"] else ["all"]
+            elif not d.get("allowed_roles"):
+                d["allowed_roles"] = ["all"]
+            return d
+
+    def update_document_roles(self, doc_id: str, allowed_roles: list[str]) -> bool:
+        """Updates the allowed_roles for a document."""
+        roles_json = json.dumps(list(allowed_roles) if allowed_roles else ["all"])
+        with self._get_connection() as conn:
+            conn.execute("UPDATE documents SET allowed_roles = ? WHERE doc_id = ?", (roles_json, doc_id))
+        return True
+
+    # -------------------------------------------------------------------------
+    # Roles Management
+    # -------------------------------------------------------------------------
+
+    def get_roles(self) -> list[dict[str, Any]]:
+        """Returns all configured roles."""
+        with self._get_connection() as conn:
+            rows = conn.execute("SELECT * FROM roles ORDER BY name ASC").fetchall()
+            return [dict(r) for r in rows]
+
+    def add_role(self, name: str, description: str = "") -> dict[str, Any]:
+        """Creates a new custom role."""
+        clean_name = name.strip()
+        rid = f"role_{uuid.uuid4().hex[:8]}"
+        now = datetime.utcnow().isoformat()
+        with self._get_connection() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO roles (id, name, description, created_at) VALUES (?, ?, ?, ?)",
+                (rid, clean_name, description.strip(), now),
+            )
+        return {"id": rid, "name": clean_name, "description": description.strip(), "created_at": now}
+
+    def delete_role(self, name: str) -> bool:
+        """Deletes a role by name."""
+        with self._get_connection() as conn:
+            res = conn.execute("DELETE FROM roles WHERE name = ?", (name.strip(),))
+            return res.rowcount > 0
+
+    # -------------------------------------------------------------------------
+    # User Authentication & Role Management (RBAC)
+    # -------------------------------------------------------------------------
+
+    def _hash_password(self, password: str) -> str:
+        """Generates salted PBKDF2-HMAC-SHA256 password hash."""
+        salt = os.urandom(16).hex()
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 100000)
+        return f"{salt}${dk.hex()}"
+
+    def _verify_password(self, password: str, hashed: str) -> bool:
+        """Verifies plaintext password against salted hash."""
+        try:
+            salt, dk_hex = hashed.split("$")
+            dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 100000)
+            return dk.hex() == dk_hex
+        except Exception:
+            return False
+
+    def create_user(
+        self,
+        username: str,
+        full_name: str,
+        password: str,
+        email: Optional[str] = None,
+        roles: Optional[list[str]] = None,
+    ) -> dict[str, Any]:
+        """Creates a new user record with assigned roles."""
+        clean_user = username.strip().lower()
+        clean_name = full_name.strip()
+        clean_email = email.strip().lower() if email else None
+        user_roles = roles if roles is not None else ["Plantation Worker"]
+
+        with self._get_connection() as conn:
+            # Check existing username
+            exists = conn.execute("SELECT 1 FROM users WHERE username = ?", (clean_user,)).fetchone()
+            if exists:
+                raise ValueError(f"Username '{clean_user}' is already taken.")
+            if clean_email:
+                email_exists = conn.execute("SELECT 1 FROM users WHERE email = ?", (clean_email,)).fetchone()
+                if email_exists:
+                    raise ValueError(f"Email '{clean_email}' is already registered.")
+
+            uid = f"usr_{uuid.uuid4().hex[:10]}"
+            now_str = datetime.utcnow().isoformat()
+            pwd_hash = self._hash_password(password)
+            roles_json = json.dumps(user_roles)
+
+            conn.execute(
+                """
+                INSERT INTO users (id, username, full_name, email, password_hash, roles_json, is_active, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+                """,
+                (uid, clean_user, clean_name, clean_email, pwd_hash, roles_json, now_str, now_str),
+            )
+
+        return {
+            "id": uid,
+            "username": clean_user,
+            "full_name": clean_name,
+            "email": clean_email,
+            "roles": user_roles,
+            "is_active": 1,
+            "created_at": now_str,
+        }
+
+    def authenticate_user(self, username: str, password: str) -> Optional[dict[str, Any]]:
+        """Validates credentials by username or email and returns user dict."""
+        identifier = username.strip().lower()
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM users WHERE (username = ? OR email = ?) AND is_active = 1",
+                (identifier, identifier),
+            ).fetchone()
+            if not row:
+                return None
+            if not self._verify_password(password, row["password_hash"]):
+                return None
+
+            user_dict = dict(row)
+            try:
+                user_dict["roles"] = json.loads(user_dict.get("roles_json", "[]"))
+            except Exception:
+                user_dict["roles"] = []
+            user_dict.pop("password_hash", None)
+            user_dict.pop("roles_json", None)
+            return user_dict
+
+    def get_user(self, user_id: str) -> Optional[dict[str, Any]]:
+        """Retrieves user profile by ID."""
+        with self._get_connection() as conn:
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            if not row:
+                return None
+            user_dict = dict(row)
+            try:
+                user_dict["roles"] = json.loads(user_dict.get("roles_json", "[]"))
+            except Exception:
+                user_dict["roles"] = []
+            user_dict.pop("password_hash", None)
+            user_dict.pop("roles_json", None)
+            return user_dict
+
+    def list_users(
+        self,
+        search: Optional[str] = None,
+        role: Optional[str] = None,
+        limit: int = 25,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        """Lists users with search, role filter, and server-side pagination for thousands of users."""
+        conditions = ["is_active = 1"]
+        params: list[Any] = []
+
+        if search and search.strip():
+            s = f"%{search.strip().lower()}%"
+            conditions.append("(LOWER(username) LIKE ? OR LOWER(full_name) LIKE ? OR LOWER(COALESCE(email, '')) LIKE ?)")
+            params.extend([s, s, s])
+
+        if role and role.strip() and role != "all":
+            r_str = f'%"{role.strip()}"%'
+            conditions.append("roles_json LIKE ?")
+            params.append(r_str)
+
+        where_clause = " WHERE " + " AND ".join(conditions)
+
+        with self._get_connection() as conn:
+            count_row = conn.execute(f"SELECT COUNT(*) as c FROM users{where_clause}", params).fetchone()
+            total = int(count_row["c"]) if count_row else 0
+
+            query = f"""
+                SELECT id, username, full_name, email, roles_json, is_active, created_at, updated_at
+                FROM users
+                {where_clause}
+                ORDER BY created_at DESC
+                LIMIT ? OFFSET ?
+            """
+            rows = conn.execute(query, params + [limit, offset]).fetchall()
+
+            users = []
+            for r in rows:
+                ud = dict(r)
+                try:
+                    ud["roles"] = json.loads(ud.get("roles_json", "[]"))
+                except Exception:
+                    ud["roles"] = []
+                ud.pop("roles_json", None)
+                users.append(ud)
+
+            return {
+                "users": users,
+                "total": total,
+                "limit": limit,
+                "offset": offset,
+            }
+
+    def update_user_roles(self, user_id: str, roles: list[str]) -> Optional[dict[str, Any]]:
+        """Updates roles assigned to a user."""
+        now_str = datetime.utcnow().isoformat()
+        roles_json = json.dumps(roles)
+        with self._get_connection() as conn:
+            res = conn.execute(
+                "UPDATE users SET roles_json = ?, updated_at = ? WHERE id = ?",
+                (roles_json, now_str, user_id),
+            )
+            if res.rowcount == 0:
+                return None
+        return self.get_user(user_id)
+
+    def bulk_update_user_roles(
+        self,
+        user_ids: list[str],
+        action: str,
+        roles: list[str],
+    ) -> dict[str, Any]:
+        """Performs bulk role assignments for hundreds or thousands of users."""
+        if not user_ids or not roles:
+            return {"updated_count": 0}
+
+        action = action.lower()
+        now_str = datetime.utcnow().isoformat()
+        updated_count = 0
+
+        with self._get_connection() as conn:
+            for uid in user_ids:
+                row = conn.execute("SELECT roles_json FROM users WHERE id = ?", (uid,)).fetchone()
+                if not row:
+                    continue
+                try:
+                    cur_roles = json.loads(row["roles_json"] or "[]")
+                except Exception:
+                    cur_roles = []
+
+                if action == "add":
+                    new_roles = list(dict.fromkeys(cur_roles + roles))
+                elif action == "remove":
+                    remove_set = set(roles)
+                    new_roles = [r for r in cur_roles if r not in remove_set]
+                elif action == "set":
+                    new_roles = list(dict.fromkeys(roles))
+                else:
+                    continue
+
+                conn.execute(
+                    "UPDATE users SET roles_json = ?, updated_at = ? WHERE id = ?",
+                    (json.dumps(new_roles), now_str, uid),
+                )
+                updated_count += 1
+
+        return {"updated_count": updated_count}
+
+    def delete_user(self, user_id: str) -> bool:
+        """Deletes a user account."""
+        with self._get_connection() as conn:
+            res = conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+            return res.rowcount > 0
+
+    def seed_mock_users(self, count: int = 50) -> int:
+        """Seeds realistic mock enterprise employees for large-scale directory testing."""
+        first_names = [
+            "Kofi", "Ama", "Kwame", "Abena", "Yaw", "Akua", "Kwesi", "Yaa",
+            "Samuel", "Grace", "David", "Esther", "Emmanuel", "Mary", "Daniel",
+            "Ruth", "Joseph", "Mercy", "Benjamin", "Comfort", "Michael", "Dorothy",
+        ]
+        last_names = [
+            "Mensah", "Osei", "Boateng", "Appiah", "Agyeman", "Asante", "Darko",
+            "Owusu", "Adjei", "Frimpong", "Quaye", "Tetteh", "Addison", "Kwarteng",
+            "Sarpong", "Acheampong", "Amponsah", "Opoku", "Bonsu", "Antwi",
+        ]
+        available_roles = ["Plantation Worker", "Field Agronomist", "Accountant", "Maintenance Engineer", "HR Officer"]
+
+        now_str = datetime.utcnow().isoformat()
+        pwd_hash = self._hash_password("user123")
+        created = 0
+
+        with self._get_connection() as conn:
+            for i in range(count):
+                fn = first_names[i % len(first_names)]
+                ln = last_names[(i * 3 + 7) % len(last_names)]
+                fullname = f"{fn} {ln}"
+                uname = f"{fn.lower()}.{ln.lower()}{i + 1}"
+                email = f"{uname}@plantdoc.ai"
+
+                # Assign 1 or 2 roles realistically
+                primary_role = available_roles[i % len(available_roles)]
+                assigned_roles = [primary_role]
+                if i % 4 == 0 and primary_role != "Plantation Worker":
+                    assigned_roles.append("Plantation Worker")  # multi-role worker/agronomist
+
+                uid = f"usr_mock_{uuid.uuid4().hex[:8]}"
+                try:
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO users (id, username, full_name, email, password_hash, roles_json, is_active, created_at, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+                        """,
+                        (uid, uname, fullname, email, pwd_hash, json.dumps(assigned_roles), now_str, now_str),
+                    )
+                    created += 1
+                except Exception:
+                    pass
+
+        return created
 
     def get_chunks(self, doc_id: str) -> list[dict[str, Any]]:
         """Retrieves all chunks belonging to a document."""

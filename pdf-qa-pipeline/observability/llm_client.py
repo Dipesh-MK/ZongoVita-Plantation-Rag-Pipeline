@@ -29,11 +29,16 @@ DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1"
 # Multi-Account Key Pool & Adaptive Controller for Free Tier APIs
 import threading
 _rate_lock = threading.Lock()
-# Groq keys pool: 2 separate free accounts
-GROQ_API_KEYS = [
-    "your_groq_api_key_1",
-    "your_groq_api_key_2",
-]
+# Groq keys pool: prioritize environment variables, fallback to empty list
+env_keys = os.environ.get("GROQ_API_KEYS")
+if env_keys:
+    GROQ_API_KEYS = [k.strip() for k in env_keys.split(",") if k.strip()]
+elif os.environ.get("GROQ_API_KEY"):
+    GROQ_API_KEYS = [os.environ["GROQ_API_KEY"].strip()]
+elif os.environ.get("LLM_API_KEY"):
+    GROQ_API_KEYS = [os.environ["LLM_API_KEY"].strip()]
+else:
+    GROQ_API_KEYS = []
 _groq_key_index = 0
 
 # Separate free-tier model quota pool on Groq
@@ -330,10 +335,13 @@ def chat(
                     global _groq_key_index
                     with _rate_lock:
                         now = time.monotonic()
+                        # If a specific model was requested, stick to it; only rotate across pool if unconfigured
+                        models_to_try = [resolved_model] if (model or resolved_model) else GROQ_MODEL_POOL
+                        groq_keys = GROQ_API_KEYS if GROQ_API_KEYS else ([resolved_api_key] if resolved_api_key else [""])
                         # Select (key, model) pair with available capacity
                         available_pairs = []
-                        for k_idx, k_val in enumerate(GROQ_API_KEYS):
-                            for m in GROQ_MODEL_POOL:
+                        for k_idx, k_val in enumerate(groq_keys):
+                            for m in models_to_try:
                                 pair = (k_idx, m)
                                 deadline = _adaptive_state["token_reset_deadlines"].get(pair, 0.0)
                                 if now >= deadline:
@@ -351,9 +359,9 @@ def chat(
                             sleep_needed = max(0.5, min(15.0, earliest_reset - now + 0.2))
                             time.sleep(sleep_needed)
                             now = time.monotonic()
-                            sel_k_idx = _groq_key_index % len(GROQ_API_KEYS)
-                            active_key = GROQ_API_KEYS[sel_k_idx]
-                            current_model = GROQ_MODEL_POOL[0]
+                            sel_k_idx = _groq_key_index % len(groq_keys)
+                            active_key = groq_keys[sel_k_idx]
+                            current_model = models_to_try[0]
 
                         req_body["model"] = current_model
                         headers["Authorization"] = f"Bearer {active_key}"
@@ -399,7 +407,7 @@ def chat(
 
                     if resolved_provider == "groq":
                         with _rate_lock:
-                            k_idx = GROQ_API_KEYS.index(active_key) if active_key in GROQ_API_KEYS else 0
+                            k_idx = groq_keys.index(active_key) if active_key in groq_keys else 0
                             pair = (k_idx, current_model)
                             _adaptive_state["token_reset_deadlines"][pair] = time.monotonic() + wait_sec
                             _adaptive_state["consecutive_success"] = 0
@@ -413,6 +421,8 @@ def chat(
 
                 resp.raise_for_status()
                 data = resp.json()
+                if isinstance(data, dict) and "choices" in data and data["choices"] and "message" not in data:
+                    data["message"] = data["choices"][0].get("message") or {}
 
                 # On success: Record token usage & recover gap
                 if resolved_provider == "groq":
@@ -420,7 +430,7 @@ def chat(
                         u = data.get("usage") or {}
                         c_tok = u.get("completion_tokens", 50)
                         now_m = time.monotonic()
-                        k_idx = GROQ_API_KEYS.index(active_key) if active_key in GROQ_API_KEYS else 0
+                        k_idx = groq_keys.index(active_key) if active_key in groq_keys else 0
                         pair = (k_idx, current_model)
                         _token_history.setdefault(pair, []).append((now_m, c_tok))
 
@@ -436,6 +446,8 @@ def chat(
             else:
                 resp.raise_for_status()
                 data = resp.json()
+                if isinstance(data, dict) and "choices" in data and data["choices"] and "message" not in data:
+                    data["message"] = data["choices"][0].get("message") or {}
 
         elapsed_ms = (time.perf_counter() - start) * 1000.0
         usage = data.get("usage") or {}

@@ -9,6 +9,7 @@ Uses cached `intfloat/multilingual-e5-large` from sentence-transformers:
 from __future__ import annotations
 
 from typing import Callable, Optional, Sequence
+import os
 import numpy as np
 import torch
 from sentence_transformers import SentenceTransformer
@@ -20,9 +21,17 @@ _embedder_instance: Optional["Embedder"] = None
 
 
 def _detect_device() -> str:
+    forced = os.environ.get("EMBEDDER_DEVICE")
+    if forced:
+        return forced
     try:
         if torch.cuda.is_available():
-            return "cuda"
+            free_mem, _ = torch.cuda.mem_get_info()
+            # Need at least ~1.5 GB free VRAM to load multilingual-e5-large comfortably
+            if free_mem >= 1.5 * 1024 * 1024 * 1024:
+                return "cuda"
+            else:
+                return "cpu"
     except Exception:
         pass
     return "cpu"
@@ -41,11 +50,19 @@ class Embedder:
         self.device = device or _detect_device()
         self.batch_size = batch_size
         try:
-            self.model = SentenceTransformer(
-                model_name, device=self.device, local_files_only=True
-            )
-        except Exception:
-            self.model = SentenceTransformer(model_name, device=self.device)
+            try:
+                self.model = SentenceTransformer(
+                    model_name, device=self.device, local_files_only=True
+                )
+            except Exception:
+                self.model = SentenceTransformer(model_name, device=self.device)
+        except Exception as e:
+            if self.device != "cpu":
+                # Graceful fallback to CPU if CUDA OOM occurred
+                self.device = "cpu"
+                self.model = SentenceTransformer(model_name, device="cpu")
+            else:
+                raise e
 
     def encode_passages(
         self,
@@ -80,6 +97,9 @@ class Embedder:
 
         return all_vecs
 
+    encode_documents = encode_passages
+    embed_documents = encode_passages
+
     def encode_query(self, query: str) -> list[float]:
         """Encodes a search query with the mandatory 'query: ' prefix."""
         q = query.strip()
@@ -91,6 +111,8 @@ class Embedder:
             convert_to_numpy=True,
         )
         return emb.tolist()
+
+    embed_query = encode_query
 
 
 def get_embedder(model_name: str = DEFAULT_EMBED_MODEL) -> Embedder:

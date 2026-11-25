@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ZongoVita - Web Sync &amp; Admin Governance</title>
+  
+  <!-- Material Symbols & Typography -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS CDN & Design System Tokens -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00507d",
+            "primary-container": "#0369a1",
+            "on-primary": "#ffffff",
+            "secondary": "#006398",
+            "surface": "#f8f9ff",
+            "surface-dim": "#cbdbf5",
+            "surface-container": "#e5eeff",
+            "surface-container-high": "#dce9ff",
+            "surface-container-low": "#eff4ff",
+            "surface-container-lowest": "#ffffff",
+            "on-surface": "#0b1c30",
+            "outline": "#707881",
+            "outline-variant": "#c0c7d1",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff"
+          },
+          fontFamily: {
+            "body": ["Inter", "sans-serif"],
+            "code": ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="css/styles.css" rel="stylesheet"/>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================================
+       ADMIN TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="sticky top-0 h-16 bg-surface-container-lowest border-b border-outline-variant/50 z-40 flex items-center justify-between px-6 shadow-xs">
+    <div class="flex items-center gap-6 min-w-0">
+      <!-- Brand & Link to Chat -->
+      <a href="/" class="flex items-center gap-3 group" title="Return to Diagnostic Chat">
+        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm group-hover:scale-105 transition-transform">
+          <span class="material-symbols-outlined text-[20px]">sync_saved_locally</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-base text-primary tracking-tight font-bold">ZongoVita AI</span>
+          <span class="text-[11px] text-outline font-code -mt-1">ADMIN &amp; KNOWLEDGE SYNC</span>
+        </div>
+      </a>
+
+      <!-- Page Badge -->
+      <div class="hidden sm:flex items-center gap-2 pl-4 border-l border-outline-variant/60">
+        <span class="text-xs px-2.5 py-0.5 rounded bg-primary-container text-on-primary font-code font-semibold flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">admin_panel_settings</span>
+          Regulatory Sync
+        </span>
+        <span class="text-xs px-2 py-0.5 rounded bg-surface-container text-outline font-code">v3.0-webingest</span>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-3 shrink-0">
+      <!-- Visualizers Quick Links -->
+      <div class="hidden md:flex items-center gap-1.5 bg-surface-container-low px-2.5 py-1 rounded-lg border border-outline-variant/60 shadow-xs">
+        <span class="text-[11px] font-code text-outline font-semibold uppercase mr-1">Visualizers:</span>
+        <a href="http://localhost:8101" target="_blank" class="px-2 py-0.5 rounded text-xs font-code text-primary bg-surface-container hover:bg-surface-container-high flex items-center gap-1 transition-colors" title="SQLite WAL Trace & Event Logger (Port 8101)">
+          <span class="material-symbols-outlined text-[14px]">receipt_long</span>
+          <span>Logs:8101</span>
+        </a>
+        <a href="http://localhost:8102" target="_blank" class="px-2 py-0.5 rounded text-xs font-code text-primary bg-surface-container hover:bg-surface-container-high flex items-center gap-1 transition-colors" title="Knowledge Graph Visualizer (Port 8102)">
+          <span class="material-symbols-outlined text-[14px]">account_tree</span>
+          <span>KG:8102</span>
+        </a>
+        <a href="http://localhost:8103" target="_blank" class="px-2 py-0.5 rounded text-xs font-code text-primary bg-surface-container hover:bg-surface-container-high flex items-center gap-1 transition-colors" title="Pipeline State & Memory Viewer (Port 8103)">
+          <span class="material-symbols-outlined text-[14px]">monitoring</span>
+          <span>State:8103</span>
+        </a>
+      </div>
+
+      <a href="/" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors text-sm border border-outline-variant/60 shadow-xs">
+        <span class="material-symbols-outlined text-[18px] text-primary">chat</span>
+        <span>Diagnostic Chat</span>
+      </a>
+
+      <!-- Appearance Switcher (Light / Dark Mode) -->
+      <div class="flex items-center bg-surface-container-low p-0.5 rounded border border-outline-variant">
+        <button id="theme-light-btn" class="p-1 rounded text-outline hover:text-on-surface" title="Switch to Light Theme" type="button">
+          <span class="material-symbols-outlined text-[16px]">light_mode</span>
+        </button>
+        <button id="theme-dark-btn" class="p-1 rounded bg-surface-container-lowest text-primary shadow-xs" title="Switch to Dark Theme" type="button">
+          <span class="material-symbols-outlined text-[16px]">dark_mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       ADMIN TAB NAVIGATION BAR (5 Required Tabs per Section F)
+       ========================================================================= -->
+  <nav class="bg-surface-container-lowest border-b border-outline-variant/40 px-6">
+    <div class="max-w-[1440px] mx-auto flex items-center gap-2 overflow-x-auto py-2">
+      <button id="tab-btn-sources" class="tab-nav-btn flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all bg-primary-container text-on-primary shadow-xs" data-tab="tab-content-sources">
+        <span class="material-symbols-outlined text-[18px]">travel_explore</span>
+        <span>1. Sources</span>
+        <span id="nav-sources-count" class="px-2 py-0.2 rounded-full text-xs bg-white/20">0</span>
+      </button>
+
+      <button id="tab-btn-changes" class="tab-nav-btn flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all text-outline hover:text-on-surface hover:bg-surface-container" data-tab="tab-content-changes">
+        <span class="material-symbols-outlined text-[18px]">difference</span>
+        <span>2. Changes</span>
+        <span id="nav-changes-count" class="px-2 py-0.2 rounded-full text-xs bg-surface-container">0</span>
+      </button>
+
+      <button id="tab-btn-review" class="tab-nav-btn flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all text-outline hover:text-on-surface hover:bg-surface-container" data-tab="tab-content-review">
+        <span class="material-symbols-outlined text-[18px]">fact_check</span>
+        <span>3. Review Queue</span>
+        <span id="nav-review-count" class="px-2 py-0.2 rounded-full text-xs bg-amber-500/20 text-amber-600 font-code font-bold">0</span>
+      </button>
+
+      <button id="tab-btn-data" class="tab-nav-btn flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all text-outline hover:text-on-surface hover:bg-surface-container" data-tab="tab-content-data">
+        <span class="material-symbols-outlined text-[18px]">storage</span>
+        <span>4. Data &amp; Maintenance</span>
+      </button>
+
+      <button id="tab-btn-links" class="tab-nav-btn flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all text-outline hover:text-on-surface hover:bg-surface-container" data-tab="tab-content-links">
+        <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+        <span>5. Visualizers &amp; Links</span>
+      </button>
+
+      <button id="tab-btn-rbac" class="tab-nav-btn flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all text-outline hover:text-on-surface hover:bg-surface-container ml-auto" data-tab="tab-content-rbac">
+        <span class="material-symbols-outlined text-[18px]">shield</span>
+        <span>RBAC &amp; Roles</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       LIVE PROGRESS STREAM BANNER
+       ========================================================================= -->
+  <div id="sync-live-banner" class="hidden bg-primary/10 border-b border-primary/30 px-6 py-2.5 transition-all">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="font-code text-xs text-primary font-semibold">LIVE CRAWL STREAM:</span>
+        <span id="sync-live-message" class="font-code text-xs text-on-surface">Connecting to stream...</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sync-live-counts" class="text-xs font-code bg-surface-container-lowest px-2.5 py-1 rounded border border-outline-variant/60 font-semibold text-primary">crawled 0/0 | NEW 0 | CHANGED 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MAIN ADMIN CONTAINER
+       ========================================================================= -->
+  <main class="flex-1 p-6 max-w-[1440px] mx-auto w-full space-y-6">
+
+    <!-- =======================================================================
+         TAB 1: SOURCES
+         ======================================================================= -->
+    <div id="tab-content-sources" class="tab-content space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 shadow-xs">
+        <div>
+          <h2 class="text-xl font-bold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">travel_explore</span>
+            <span>Registered Web Knowledge Sources</span>
+          </h2>
+          <p class="text-sm text-outline mt-1">
+            Config-driven discovery and crawl synchronization. All content is polite, robots.txt-compliant, and auto-indexed into regulatory knowledge base.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <button id="btn-open-add-source-modal" class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-semibold text-sm transition-all shadow-xs" type="button">
+            <span class="material-symbols-outlined text-[20px]">add_circle</span>
+            <span>+ Add Web Source</span>
+          </button>
+        </div>
+      </div>
+
+
+      <!-- Sources Table Card -->
+      <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
+        <div class="p-4 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/40">
+          <span class="text-xs font-semibold text-outline uppercase tracking-wider font-code">Active Seed Registry</span>
+          <button id="btn-refresh-sources-table" class="flex items-center gap-1 text-xs text-primary font-semibold hover:underline">
+            <span class="material-symbols-outlined text-[16px]">refresh</span>
+            <span>Refresh</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-surface-container text-xs text-outline font-code border-b border-outline-variant/30 uppercase">
+              <tr>
+                <th class="py-3 px-4">Name</th>
+                <th class="py-3 px-4">Seed URL</th>
+                <th class="py-3 px-4">Backend</th>
+                <th class="py-3 px-4">Pages</th>
+                <th class="py-3 px-4">Refresh Days</th>
+                <th class="py-3 px-4">Last Sync</th>
+                <th class="py-3 px-4">Custom Scrape Timer</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sources-table-body" class="divide-y divide-outline-variant/20 font-body">
+              <tr>
+                <td colspan="8" class="py-8 text-center text-outline font-code text-xs">
+                  Loading registered web crawl sources...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Run History Table Card -->
+      <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
+        <div class="p-4 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/40">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px]">history</span>
+            <span class="text-xs font-semibold text-outline uppercase tracking-wider font-code">Crawl Run History</span>
+          </div>
+          <span class="text-xs text-outline font-code">Single Active Sync Lock Protected</span>
+        </div>
+        <div class="overflow-x-auto max-h-80">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-surface-container text-outline font-code border-b border-outline-variant/30 sticky top-0">
+              <tr>
+                <th class="py-2.5 px-4">Run ID</th>
+                <th class="py-2.5 px-4">Source</th>
+                <th class="py-2.5 px-4">Started</th>
+                <th class="py-2.5 px-4">Classification Counts</th>
+                <th class="py-2.5 px-4">Status</th>
+                <th class="py-2.5 px-4">Warning / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="runs-table-body" class="divide-y divide-outline-variant/20 font-code">
+              <tr>
+                <td colspan="6" class="py-6 text-center text-outline">Loading recent run execution history...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 2: CHANGES
+         ======================================================================= -->
+    <div id="tab-content-changes" class="tab-content hidden space-y-6">
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">difference</span>
+            <span>Versioned Changes &amp; Unified Diffs</span>
+          </h2>
+          <p class="text-sm text-outline mt-1">
+            Historical changelog and SHA-256 diffs between crawler snapshots. False-removal guarded.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btn-refresh-changes" class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container text-xs font-semibold text-primary hover:bg-surface-container-high transition-colors">
+            <span class="material-symbols-outlined text-[16px]">refresh</span>
+            <span>Refresh Diffs</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Changes list -->
+        <div class="lg:col-span-4 bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/40 space-y-3">
+          <span class="text-xs font-semibold text-outline uppercase tracking-wider font-code">Recent Diff Snapshots</span>
+          <div id="changes-list" class="space-y-2 max-h-[600px] overflow-y-auto pr-1">
+            <div class="p-4 text-center text-xs text-outline font-code">Loading changelog...</div>
+          </div>
+        </div>
+
+        <!-- Diff Viewer -->
+        <div class="lg:col-span-8 bg-surface-container-lowest rounded-xl border border-outline-variant/40 overflow-hidden flex flex-col min-h-[500px]">
+          <div class="p-3 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between">
+            <span id="diff-viewer-filename" class="font-code text-xs font-semibold text-on-surface">Select a diff to inspect changes</span>
+            <span id="diff-viewer-meta" class="font-code text-xs text-outline"></span>
+          </div>
+          <div class="flex-1 p-4 bg-surface-container-lowest overflow-x-auto font-code text-xs leading-relaxed">
+            <pre id="diff-viewer-code" class="whitespace-pre text-outline select-text">No diff selected.</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 3: REVIEW QUEUE
+         ======================================================================= -->
+    <div id="tab-content-review" class="tab-content hidden space-y-6">
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">fact_check</span>
+            <span>Human-in-the-Loop Review Queue</span>
+          </h2>
+          <p class="text-sm text-outline mt-1">
+            Inspect staged content and regulatory exception items before indexing. Flagged items require manual sign-off.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <button id="btn-bulk-approve-unflagged" class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all shadow-xs" title="Only approves pending items that have 0 flags (Decision D4)">
+            <span class="material-symbols-outlined text-[18px]">done_all</span>
+            <span>Bulk Approve Unflagged (D4)</span>
+          </button>
+          <button id="btn-bulk-approve-all" class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-all shadow-xs" title="Force approve and index all pending review items including flagged items">
+            <span class="material-symbols-outlined text-[18px]">verified</span>
+            <span>Approve All Pending (Inc. Flagged)</span>
+          </button>
+          <button id="btn-refresh-review-items" class="flex items-center gap-1 px-3 py-2 rounded bg-surface-container text-xs text-primary font-semibold hover:bg-surface-container-high transition-colors">
+            <span class="material-symbols-outlined text-[16px]">refresh</span>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters & Items List -->
+      <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
+        <div class="p-3 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-3">
+            <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded bg-primary-container text-on-primary" data-status="pending">Pending</button>
+            <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface" data-status="approved">Approved</button>
+            <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface" data-status="rejected">Rejected</button>
+          </div>
+          <span id="review-items-count-badge" class="font-code text-xs text-outline">0 items</span>
+        </div>
+        <div id="admin-review-items-container" class="p-4 space-y-4 max-h-[700px] overflow-y-auto">
+          <div class="p-8 text-center text-outline text-xs font-code">Loading review items...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 4: DATA & MAINTENANCE
+         ======================================================================= -->
+    <div id="tab-content-data" class="tab-content hidden space-y-6">
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 shadow-xs flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">storage</span>
+            <span>Knowledge Base Store Metrics</span>
+          </h2>
+          <p class="text-sm text-outline mt-1">Real-time counts across dual knowledge bases and graph indexes.</p>
+        </div>
+        <button id="btn-refresh-data-counts" class="flex items-center gap-1 text-xs font-semibold text-primary px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[16px]">refresh</span>
+          <span>Refresh Counts</span>
+        </button>
+      </div>
+
+      <!-- Per-Store Metric Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/40 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-outline">
+            <span class="text-xs font-semibold uppercase tracking-wider font-code">Web Rules Store</span>
+            <span class="material-symbols-outlined text-primary">language</span>
+          </div>
+          <div class="mt-3">
+            <span id="metric-web-kb" class="text-2xl font-bold font-code text-primary">0</span>
+            <span class="text-xs text-outline font-code ml-1">points (Qdrant)</span>
+          </div>
+          <span class="text-[11px] text-outline mt-2">Authoritative regulatory web rules</span>
+        </div>
+
+        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/40 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-outline">
+            <span class="text-xs font-semibold uppercase tracking-wider font-code">PDF Knowledge Base</span>
+            <span class="material-symbols-outlined text-secondary">picture_as_pdf</span>
+          </div>
+          <div class="mt-3">
+            <span id="metric-pdf-kb" class="text-2xl font-bold font-code text-secondary">0</span>
+            <span class="text-xs text-outline font-code ml-1">chunks (Qdrant)</span>
+          </div>
+          <span class="text-[11px] text-outline mt-2">Ingested manual and SOP PDF chunks</span>
+        </div>
+
+        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/40 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-outline">
+            <span class="text-xs font-semibold uppercase tracking-wider font-code">Review Queue</span>
+            <span class="material-symbols-outlined text-amber-500">pending_actions</span>
+          </div>
+          <div class="mt-3">
+            <span id="metric-review-pending" class="text-2xl font-bold font-code text-amber-600">0</span>
+            <span class="text-xs text-outline font-code ml-1">pending review</span>
+          </div>
+          <span class="text-[11px] text-outline mt-2">Exceptions awaiting approval</span>
+        </div>
+
+        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/40 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-outline">
+            <span class="text-xs font-semibold uppercase tracking-wider font-code">Active Web Pages</span>
+            <span class="material-symbols-outlined text-emerald-600">check_circle</span>
+          </div>
+          <div class="mt-3">
+            <span id="metric-crawl-pages" class="text-2xl font-bold font-code text-emerald-600">0</span>
+            <span class="text-xs text-outline font-code ml-1">active URLs</span>
+          </div>
+          <span class="text-[11px] text-outline mt-2">Tracked in SQLite crawl.db</span>
+        </div>
+      </div>
+
+      <!-- Danger Zone Purge Card -->
+      <div class="bg-surface-container-lowest p-6 rounded-xl border-2 border-red-500/30 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-error-container text-error flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]">warning</span>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-on-surface">Universal Danger Zone: Reset Knowledge Chunks</h3>
+            <p class="text-xs text-outline">
+              Clears derived vector embeddings and chunk tables while keeping uploaded PDF files, chat sessions, and audit logs untouched.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3 bg-surface-container-low rounded-lg border border-outline-variant/30 flex items-center gap-3">
+          <input id="checkbox-include-web" type="checkbox" class="w-4 h-4 text-primary rounded border-outline-variant focus:ring-primary cursor-pointer"/>
+          <label for="checkbox-include-web" class="text-xs font-semibold text-on-surface cursor-pointer">
+            Include Web Rules Knowledge Base (<span class="font-code text-primary">web_rules_knowledge_base</span>) in purge
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end">
+          <button id="btn-open-clear-chunks-modal" class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-error hover:bg-red-700 text-on-error font-semibold text-xs shadow-sm transition-all" type="button">
+            <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+            <span>Purge Chunk Stores...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 5: LINKS
+         ======================================================================= -->
+    <div id="tab-content-links" class="tab-content hidden space-y-6">
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 shadow-xs">
+        <h2 class="text-xl font-bold text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">open_in_new</span>
+          <span>External Pipeline Visualizers &amp; Diagnostic Services</span>
+        </h2>
+        <p class="text-sm text-outline mt-1">
+          Direct access to the running visualization and log inspection daemons.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Log Viewer Card -->
+        <a href="http://localhost:8101" target="_blank" class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 hover:border-primary transition-all group flex flex-col justify-between shadow-xs">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <span class="material-symbols-outlined text-[28px]">terminal</span>
+            </div>
+            <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">Log Viewer</h3>
+            <span class="text-xs font-code text-outline">Port 8101</span>
+            <p class="text-xs text-outline mt-2 leading-relaxed">
+              Real-time structured event logs, step inputs/outputs, and trace ID context inspection.
+            </p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-semibold text-primary gap-1">
+            <span>Open Log Viewer</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- KG Visualizer Card -->
+        <a href="http://localhost:8102" target="_blank" class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 hover:border-secondary transition-all group flex flex-col justify-between shadow-xs">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <span class="material-symbols-outlined text-[28px]">hub</span>
+            </div>
+            <h3 class="text-base font-bold text-on-surface group-hover:text-secondary transition-colors">Knowledge Graph Visualizer</h3>
+            <span class="text-xs font-code text-outline">Port 8102</span>
+            <p class="text-xs text-outline mt-2 leading-relaxed">
+              Interactive 2D/3D force-directed node graph inspecting relationships between equipment, roles, and sections.
+            </p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-semibold text-secondary gap-1">
+            <span>Open KG Visualizer</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- State Viewer Card -->
+        <a href="http://localhost:8103" target="_blank" class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 hover:border-emerald-600 transition-all group flex flex-col justify-between shadow-xs">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <span class="material-symbols-outlined text-[28px]">monitor_heart</span>
+            </div>
+            <h3 class="text-base font-bold text-on-surface group-hover:text-emerald-600 transition-colors">Pipeline State Viewer</h3>
+            <span class="text-xs font-code text-outline">Port 8103</span>
+            <p class="text-xs text-outline mt-2 leading-relaxed">
+              Inspect pipeline execution status, memory footprint, cache hits, and subsystem locks.
+            </p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-semibold text-emerald-600 gap-1">
+            <span>Open State Viewer</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         TAB 6: RBAC & ENTERPRISE ROLES
+         ======================================================================= -->
+    <div id="tab-content-rbac" class="tab-content hidden space-y-6">
+      <!-- Document Upload & Ingestion Card -->
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 space-y-4 shadow-xs">
+        <div class="flex items-center justify-between border-b border-outline-variant/30 pb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]">upload_file</span>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-on-surface">Upload Technical Manual (PDF)</h2>
+              <p class="text-xs text-outline">Upload pharmaceutical equipment manuals, SOPs, and regulatory PDFs directly into the RAG pipeline.</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="admin-pdf-upload-form" class="flex flex-col sm:flex-row items-center gap-3">
+          <input type="file" id="admin-pdf-upload-input" accept=".pdf" class="block w-full text-xs text-outline file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary-container file:text-on-primary hover:file:bg-primary file:cursor-pointer cursor-pointer border border-outline-variant/40 rounded-lg bg-surface-container-low p-1" required/>
+          <button id="admin-pdf-upload-btn" type="submit" class="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:bg-primary shadow-xs transition-colors shrink-0 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">upload</span>
+            <span>Upload &amp; Ingest</span>
+          </button>
+        </form>
+        <div id="admin-pdf-upload-status" class="hidden text-xs font-code p-3 rounded-lg bg-surface-container border border-outline-variant/40"></div>
+      </div>
+
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 space-y-4">
+        <div class="flex items-center justify-between border-b border-outline-variant/30 pb-3">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary text-[24px]">badge</span>
+            <h2 class="text-base font-bold text-on-surface">Custom Enterprise Roles</h2>
+          </div>
+          <span id="roles-count-badge" class="font-code text-xs text-outline">0 roles</span>
+        </div>
+        <div id="admin-roles-container" class="flex flex-wrap gap-2 min-h-[36px]"></div>
+        <form id="admin-add-role-form" class="flex flex-col sm:flex-row gap-3 pt-2 border-t border-outline-variant/20">
+          <input id="new-role-name" type="text" placeholder="New role name (e.g. Field Agronomist)" class="flex-1 px-3 py-2 rounded bg-surface-container-low text-xs border border-outline-variant focus:outline-none focus:border-primary" required/>
+          <input id="new-role-desc" type="text" placeholder="Description (optional)" class="flex-1 px-3 py-2 rounded bg-surface-container-low text-xs border border-outline-variant focus:outline-none focus:border-primary"/>
+          <button type="submit" class="px-4 py-2 bg-primary-container text-on-primary text-xs font-semibold rounded hover:bg-primary transition-colors shrink-0">
+            Add Custom Role
+          </button>
+        </form>
+      </div>
+
+      <!-- Document-Level Access Control Card -->
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 space-y-4 shadow-xs">
+        <div class="flex items-center justify-between border-b border-outline-variant/30 pb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]">lock_person</span>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-on-surface">PDF Document Access Permissions (RBAC)</h2>
+              <p class="text-xs text-outline">Manage and assign role permissions per PDF document. Controls which user roles can query each manual.</p>
+            </div>
+          </div>
+          <button id="btn-refresh-admin-doc-roles" class="flex items-center gap-1 text-xs text-primary font-semibold hover:underline">
+            <span class="material-symbols-outlined text-[16px]">refresh</span>
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        <!-- Documents RBAC Table -->
+        <div class="overflow-x-auto rounded-lg border border-outline-variant/30">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-surface-container text-outline font-code border-b border-outline-variant/30 uppercase">
+              <tr>
+                <th class="py-2.5 px-4">Document</th>
+                <th class="py-2.5 px-4">Doc ID</th>
+                <th class="py-2.5 px-4">Chunks</th>
+                <th class="py-2.5 px-4">Configured Role Access</th>
+                <th class="py-2.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-doc-roles-table-body" class="divide-y divide-outline-variant/20 font-body">
+              <tr>
+                <td colspan="5" class="py-6 text-center text-outline font-code">Loading documents and role permissions...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       MODALS
+       ========================================================================= -->
+
+  <!-- Add Source Modal -->
+  <div id="modal-add-source" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-lg rounded-xl shadow-2xl border border-outline-variant overflow-hidden flex flex-col">
+      <div class="p-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+        <h3 class="text-sm font-bold text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[20px]">add_link</span>
+          <span>Add New Web Knowledge Source</span>
+        </h3>
+        <button id="btn-close-add-source-modal" class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <form id="form-add-source" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-outline uppercase mb-1">Source Name *</label>
+          <input id="add-src-name" type="text" placeholder="e.g. FDA Pharmaceutical Guidance" class="w-full px-3 py-2 rounded bg-surface-container-low text-xs border border-outline-variant focus:outline-none focus:border-primary" required/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-outline uppercase mb-1">Seed URL * (SSRF Protected)</label>
+          <input id="add-src-url" type="url" placeholder="https://example.com/docs/guidance" class="w-full px-3 py-2 rounded bg-surface-container-low text-xs border border-outline-variant focus:outline-none focus:border-primary" required/>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-outline uppercase mb-1">Max Depth</label>
+            <input id="add-src-depth" type="number" value="3" min="0" max="10" class="w-full px-3 py-2 rounded bg-surface-container-low text-xs border border-outline-variant"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-outline uppercase mb-1">Page Limit</label>
+            <input id="add-src-limit" type="number" value="100" min="1" max="2000" class="w-full px-3 py-2 rounded bg-surface-container-low text-xs border border-outline-variant"/>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-outline uppercase mb-1">Include Path Regex (optional)</label>
+          <input id="add-src-include" type="text" placeholder="Leave blank to derive from URL path prefix" class="w-full px-3 py-2 rounded bg-surface-container-low text-xs border border-outline-variant font-code"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-outline uppercase mb-1">Refresh Interval (Days)</label>
+          <input id="add-src-refresh" type="number" value="14" min="1" class="w-full px-3 py-2 rounded bg-surface-container-low text-xs border border-outline-variant"/>
+        </div>
+        <div id="add-source-error" class="hidden p-3 rounded bg-error-container text-error text-xs font-semibold"></div>
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-outline-variant/30">
+          <button type="button" id="btn-cancel-add-source" class="px-4 py-2 rounded bg-surface-container text-xs font-semibold text-on-surface">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded bg-primary-container hover:bg-primary text-on-primary text-xs font-semibold shadow-xs">Save Source</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview Dry Run Modal -->
+  <div id="modal-preview-source" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-2xl rounded-xl shadow-2xl border border-outline-variant overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="p-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+        <h3 class="text-sm font-bold text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[20px]">preview</span>
+          <span id="preview-modal-title">Dry-Run Preview</span>
+        </h3>
+        <button id="btn-close-preview-modal" class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="flex items-center gap-3">
+          <span id="preview-modal-status" class="px-2.5 py-0.5 rounded text-xs font-code font-bold bg-primary-container text-on-primary">Running...</span>
+          <span id="preview-modal-counts" class="text-xs font-code text-outline"></span>
+        </div>
+        <div id="preview-modal-warning" class="hidden p-3 rounded bg-amber-500/15 text-amber-700 text-xs font-semibold"></div>
+        <div>
+          <span class="text-xs font-semibold text-outline uppercase tracking-wider font-code mb-2 block">Discovered Seed Pages:</span>
+          <ul id="preview-modal-links" class="divide-y divide-outline-variant/30 font-code text-xs space-y-2"></ul>
+        </div>
+      </div>
+      <div class="p-4 bg-surface-container-low border-t border-outline-variant flex justify-end">
+        <button id="btn-done-preview-modal" class="px-4 py-1.5 rounded bg-primary text-on-primary text-xs font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Chunks Purge Modal -->
+  <div id="clear-chunks-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-lg rounded-xl shadow-2xl border border-error/50 overflow-hidden flex flex-col">
+      <div class="p-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+        <h3 class="text-sm font-bold text-error flex items-center gap-2">
+          <span class="material-symbols-outlined text-error text-[20px]">delete_forever</span>
+          <span>Confirm Knowledge Base Purge</span>
+        </h3>
+        <button id="clear-chunks-modal-close-btn" class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-outline leading-relaxed">
+          This operation resets vector embeddings and chunk indexes. An automated backup will be created first. Uploaded PDF source files and chat histories remain untouched.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-on-surface mb-1">
+            Type <span class="font-code text-error font-bold">CLEAR</span> to confirm:
+          </label>
+          <input id="clear-chunks-confirm-input" type="text" placeholder="CLEAR" class="w-full px-3 py-2 rounded bg-surface-container-low text-sm font-code border border-outline-variant focus:outline-none focus:border-error"/>
+        </div>
+        <div id="clear-chunks-modal-error" class="hidden p-2 rounded bg-error-container text-error text-xs font-semibold"></div>
+      </div>
+      <div class="p-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-end gap-3">
+        <button id="clear-chunks-cancel-btn" class="px-4 py-1.5 rounded bg-surface-container text-xs font-semibold">Cancel</button>
+        <button id="clear-chunks-submit-btn" disabled class="px-4 py-1.5 rounded bg-error hover:bg-red-700 text-on-error text-xs font-semibold shadow-xs disabled:opacity-40">
+          Confirm Purge
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Chunk Modal -->
+  <div id="modal-edit-chunk" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-3xl rounded-xl shadow-2xl border border-outline-variant overflow-hidden flex flex-col">
+      <div class="p-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+        <div>
+          <h3 id="edit-chunk-modal-title" class="text-sm font-bold text-on-surface">Inspect &amp; Edit Staged Chunks</h3>
+          <p id="edit-chunk-modal-subtitle" class="text-xs text-outline truncate max-w-xl font-code mt-0.5"></p>
+        </div>
+        <button id="btn-close-edit-chunk-modal" class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <!-- Chunk selector bar -->
+        <div id="chunk-selector-container" class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded bg-surface-container-low border border-outline-variant/40">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-outline">Select Chunk:</span>
+            <select id="inspect-chunk-select" class="px-3 py-1.5 rounded bg-surface-container-lowest text-xs font-code border border-outline-variant/60 focus:outline-none focus:border-primary text-on-surface"></select>
+          </div>
+          <div id="inspect-chunk-badges" class="flex items-center gap-2 text-[11px] font-code text-outline">
+            <!-- Chunk metadata pills -->
+          </div>
+        </div>
+
+        <div id="edit-chunk-textarea-wrapper">
+          <textarea id="edit-chunk-textarea" rows="11" class="w-full p-3 rounded bg-surface-container-low text-xs font-code border border-outline-variant focus:outline-none focus:border-primary select-text leading-relaxed text-on-surface"></textarea>
+        </div>
+
+        <!-- Conflict Comparison Fallback (when no staged chunks or kind is contradiction) -->
+        <div id="conflict-inspection-view" class="hidden space-y-3">
+          <div class="p-3 rounded bg-error-container/10 border border-error/30 text-xs text-error font-code leading-relaxed" id="conflict-reason-text"></div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant max-h-60 overflow-y-auto whitespace-pre-wrap font-code text-xs text-outline select-text" id="conflict-preview-text"></div>
+        </div>
+      </div>
+      <div class="p-4 bg-surface-container-low border-t border-outline-variant flex justify-between items-center">
+        <span id="edit-chunk-status-note" class="text-xs text-outline font-code"></span>
+        <div class="flex items-center gap-3">
+          <button id="btn-cancel-edit-chunk" class="px-4 py-1.5 rounded bg-surface-container text-xs font-semibold">Close</button>
+          <button id="btn-save-edit-chunk" class="px-4 py-1.5 rounded bg-primary text-on-primary text-xs font-semibold">Save Chunk Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Document Role Permissions Modal -->
+  <div id="modal-admin-edit-doc-roles" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-lg rounded-xl shadow-2xl border border-outline-variant overflow-hidden flex flex-col">
+      <div class="p-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">lock_person</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-on-surface">Configure Document Access Roles</h3>
+            <span id="admin-doc-role-modal-filename" class="text-xs text-outline font-code block truncate max-w-xs">Loading...</span>
+          </div>
+        </div>
+        <button id="btn-close-admin-doc-roles-modal" class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[60vh] overflow-y-auto">
+        <p class="text-xs text-outline leading-relaxed">
+          Select which roles are permitted to access this document in diagnostic chat. Users without an authorized role cannot retrieve chunks or citations from this document.
+        </p>
+        <div id="admin-doc-role-checkboxes" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="p-4 bg-surface-container-low border-t border-outline-variant flex justify-between items-center">
+        <span id="admin-doc-role-modal-docid" class="text-xs text-outline font-code"></span>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-admin-doc-roles" class="px-4 py-1.5 rounded bg-surface-container text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors">Cancel</button>
+          <button id="btn-save-admin-doc-roles" class="px-4 py-1.5 rounded bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors shadow-xs">Save Access Roles</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boot Script -->
+  <script type="module" src="js/admin_page.js?v=3.2"></script>
+</body>
+</html>

@@ -204,7 +204,7 @@ class GraphContextProvider:
 
                 # Domain filter check on provenance chunk if domains provided
                 if active_domain_set and known_chunk_domains:
-                    chk_doms = set(known_chunk_domains.get(cid, []))
+                    chk_doms = set(known_chunk_domains.get(cid) or [])
                     if chk_doms and not (chk_doms & active_domain_set):
                         continue
 

@@ -142,28 +142,16 @@
     <!-- Bottom Navigation Section -->
     <div class="border-t border-outline-variant bg-surface-container-lowest p-space-sm shrink-0">
       <nav class="space-y-1">
-        <a id="nav-chat" href="#" class="flex items-center gap-space-sm px-space-md py-2 rounded-DEFAULT bg-surface-container text-on-surface font-semibold transition-colors">
-          <span class="material-symbols-outlined text-[18px]">chat</span>
+        <a id="nav-chat" href="#" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-DEFAULT bg-surface-container text-on-surface font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[20px] text-primary">chat</span>
           <span class="font-body-md text-body-md">Diagnostic Chat</span>
         </a>
-        <a id="nav-documents" href="#" class="flex items-center justify-between px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+        <a id="nav-admin" href="/admin" class="flex items-center justify-between px-space-md py-2.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" title="Open Dedicated Admin & Roles Portal">
           <div class="flex items-center gap-space-sm">
-            <span class="material-symbols-outlined text-[18px]">description</span>
-            <span class="font-body-md text-body-md">Documents</span>
+            <span class="material-symbols-outlined text-[20px] text-primary">admin_panel_settings</span>
+            <span class="font-body-md text-body-md font-semibold">Admin Portal</span>
           </div>
-          <span id="sidebar-docs-count" class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">0 PDFs</span>
-        </a>
-        <a id="nav-settings" href="#" class="flex items-center gap-space-sm px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
-          <span class="material-symbols-outlined text-[18px]">settings</span>
-          <span class="font-body-md text-body-md">Settings</span>
-        </a>
-        <!-- Disabled Review Queue Stub (per spec) -->
-        <a id="nav-review-queue" href="#" class="flex items-center justify-between px-space-md py-2 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
-          <div class="flex items-center gap-space-sm">
-            <span class="material-symbols-outlined text-[18px]">rate_review</span>
-            <span class="font-body-md text-body-md">Review Queue</span>
-          </div>
-          <span id="review-queue-count" class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface font-code-sm">0</span>
+          <span class="material-symbols-outlined text-[16px] text-outline">open_in_new</span>
         </a>
       </nav>
 
@@ -209,9 +197,6 @@
           <span id="active-model-header-badge" class="font-label-sm text-label-sm font-code-sm text-on-surface">Loading...</span>
           <span class="material-symbols-outlined text-outline text-[14px]">tune</span>
         </a>
-        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 text-on-primary">
-          <span class="material-symbols-outlined text-[18px]">person</span>
-        </div>
       </div>
     </header>
 
@@ -236,7 +221,15 @@
                   <span class="font-headline-sm text-headline-sm text-surface-bright truncate tracking-tight">Diagnostic Chat</span>
                 </div>
               </div>
-              <div class="flex items-center gap-space-sm">
+              <div class="flex items-center gap-space-sm flex-wrap">
+                <!-- Active Role Selector (RBAC Scoping) -->
+                <div class="flex items-center gap-1.5 px-space-sm py-1 rounded-DEFAULT bg-surface-container-highest/20 text-surface-bright" title="Active role determines which documents you are authorized to access.">
+                  <span class="material-symbols-outlined text-[16px] text-primary">badge</span>
+                  <span class="font-label-sm text-label-sm font-code-sm text-outline">Role:</span>
+                  <select id="chat-active-role" class="bg-surface-container text-surface-bright font-label-sm text-label-sm font-code-sm outline-none cursor-pointer rounded px-2 py-0.5 border border-outline-variant focus:ring-1 focus:ring-primary">
+                    <option value="">All Roles (Admin / Superuser)</option>
+                  </select>
+                </div>
                 <label for="grounded-mode-toggle" class="flex items-center gap-2 px-space-sm py-1 rounded-DEFAULT bg-surface-container-highest/20 text-surface-bright cursor-pointer select-none" title="ON: Grounded retrieval with citations from uploaded PDFs. OFF: Plain LLM chat.">
                   <input id="grounded-mode-toggle" type="checkbox" checked class="accent-primary-container w-3.5 h-3.5 cursor-pointer" />
                   <span class="font-label-sm text-label-sm font-code-sm tracking-wide">Grounded Mode</span>
@@ -260,11 +253,8 @@
             <div class="p-space-lg bg-inverse-surface space-y-2">
               <div class="relative rounded-lg bg-surface-container-highest/15 p-space-sm focus-within:bg-surface-container-highest/25 transition-all shadow-inner">
                 <div class="flex items-end gap-space-sm">
-                  <button class="h-10 w-10 rounded-lg bg-surface-container-highest/30 hover:bg-surface-container-highest/50 text-surface-bright flex items-center justify-center shrink-0 transition-colors" title="Upload document" type="button" onclick="window.app?.switchView('documents')">
-                    <span class="material-symbols-outlined text-[20px]">upload_file</span>
-                  </button>
                   <div class="flex-1 min-w-0">
-                    <textarea id="chat-input" class="w-full bg-transparent text-surface-bright placeholder-outline-variant font-body-md text-body-md resize-none outline-none focus:ring-0 leading-snug py-1 px-1" placeholder="Ask a question about an uploaded document..." rows="2"></textarea>
+                    <textarea id="chat-input" class="w-full bg-transparent text-surface-bright placeholder-outline-variant font-body-md text-body-md resize-none outline-none focus:ring-0 leading-snug py-1 px-1" placeholder="Ask a question about your authorized documents..." rows="2"></textarea>
                   </div>
                   <button id="send-btn" class="h-10 px-space-md rounded-lg bg-primary-container hover:bg-secondary text-on-primary flex items-center justify-center gap-2 font-headline-sm text-headline-sm font-medium transition-colors shrink-0 shadow-md disabled:opacity-50" type="button">
                     <span class="material-symbols-outlined text-[18px]">send</span>
@@ -306,7 +296,7 @@
                 </span>
               </div>
               <p class="font-body-md text-body-md text-outline">
-                Central storage and OCR registry for technical manuals, plant P&IDs, and equipment datasheets.
+                Central storage, OCR registry, and role-based access control for equipment manuals, standard operating procedures, and safety documentation.
               </p>
             </div>
             <div class="flex items-center gap-space-sm shrink-0">
@@ -331,6 +321,13 @@
               <p class="font-body-sm text-body-sm text-outline max-w-md mb-space-md">
                 Supports searchable & scanned PDF manuals. Automatically analyzed with Tier-1 hash dedup, Tier-2 fuzzy near-dup, layout regions, and sequential VLM captioning.
               </p>
+              <!-- Role selector for upload -->
+              <div class="w-full max-w-md p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/40 text-left mb-space-sm">
+                <span class="font-label-sm text-xs font-semibold text-outline block mb-1">ASSIGN INITIAL ACCESS ROLES</span>
+                <div id="upload-role-checkboxes" class="flex flex-wrap gap-2 text-xs">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
               <div class="flex items-center gap-space-sm font-code-sm text-code-sm text-outline">
                 <span class="px-2 py-0.5 rounded-DEFAULT bg-surface-container text-on-surface-variant font-label-sm text-label-sm">PDF (v1.4 - 2.0)</span>
                 <span class="px-2 py-0.5 rounded-DEFAULT bg-surface-container text-on-surface-variant font-label-sm text-label-sm">LIVE SSE PROGRESS</span>
@@ -385,6 +382,7 @@
                     <th class="py-space-sm px-space-md">Format / Type</th>
                     <th class="py-space-sm px-space-md">Status</th>
                     <th class="py-space-sm px-space-md text-right">Chunks</th>
+                    <th class="py-space-sm px-space-md">Allowed Roles</th>
                     <th class="py-space-sm px-space-md">Ingested Date</th>
                     <th class="py-space-sm px-space-lg text-right">Actions</th>
                   </tr>
@@ -393,74 +391,6 @@
                   <!-- Populated by documents.js -->
                 </tbody>
               </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- REVISION CANDIDATE MODAL (Exact Stitch Wireframe Match) -->
-        <div id="revision-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/60 backdrop-blur-sm">
-          <div class="bg-surface-container-lowest w-full max-w-3xl rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[921px] border border-outline-variant">
-            <div class="p-space-lg bg-surface-container-low flex items-start justify-between gap-space-md border-b border-outline-variant">
-              <div class="flex items-start gap-space-sm">
-                <div class="w-10 h-10 rounded-lg bg-surface-container text-tertiary flex items-center justify-center shrink-0">
-                  <span class="material-symbols-outlined text-[24px]">difference</span>
-                </div>
-                <div>
-                  <h3 class="font-headline-md text-headline-md text-on-surface">Potential Document Revision Detected</h3>
-                  <p class="font-body-sm text-body-sm text-outline mt-0.5">
-                    High semantic & layout similarity identified between the newly ingested file and an active record.
-                  </p>
-                </div>
-              </div>
-              <button id="revision-modal-close-btn" class="p-1.5 text-outline hover:text-on-surface rounded-DEFAULT hover:bg-surface-container transition-colors" type="button">
-                <span class="material-symbols-outlined text-[20px]">close</span>
-              </button>
-            </div>
-
-            <div class="p-space-lg overflow-y-auto space-y-space-lg">
-              <div class="p-space-md rounded-lg bg-surface-container-high/60 flex items-center justify-between gap-space-md">
-                <div class="flex items-center gap-space-sm">
-                  <span id="revision-similarity-score" class="px-2 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-code-sm text-code-sm font-semibold">94% Match</span>
-                  <span class="font-body-sm text-body-sm text-on-surface">Near-duplicate content threshold satisfied.</span>
-                </div>
-                <span class="font-code-sm text-code-sm text-outline shrink-0">Algorithm: Multilingual-E5</span>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-                <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between border border-outline-variant/40">
-                  <div class="space-y-space-sm">
-                    <div class="flex items-center justify-between">
-                      <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Existing Repository Record</span>
-                      <span class="px-2 py-0.5 rounded-DEFAULT bg-surface-container text-outline font-code-sm text-code-sm">Active Reference</span>
-                    </div>
-                    <p id="revision-existing-name" class="font-headline-sm text-headline-sm text-on-surface break-all">
-                      Existing Document
-                    </p>
-                  </div>
-                </div>
-
-                <div class="p-space-md rounded-xl bg-surface-container-high flex flex-col justify-between border border-primary/40">
-                  <div class="space-y-space-sm">
-                    <div class="flex items-center justify-between">
-                      <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Incoming Document</span>
-                      <span class="px-2 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-code-sm text-code-sm">Candidate Revision</span>
-                    </div>
-                    <p id="revision-incoming-name" class="font-headline-sm text-headline-sm text-on-surface break-all">
-                      Incoming Document
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Modal Action Buttons -->
-            <div class="p-space-lg bg-surface-container-low flex flex-col sm:flex-row items-center justify-end gap-space-sm border-t border-outline-variant">
-              <button id="revision-keep-both-btn" class="w-full sm:w-auto px-space-lg py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-headline-sm text-headline-sm" type="button">
-                This is a new document — keep both
-              </button>
-              <button id="revision-replace-btn" class="w-full sm:w-auto px-space-lg py-space-sm rounded-lg bg-primary-container hover:bg-primary text-on-primary transition-all font-headline-sm text-headline-sm shadow-sm active:translate-y-px" type="button">
-                This is a correction — replace
-              </button>
             </div>
           </div>
         </div>
@@ -773,51 +703,355 @@
       </div>
 
       <!-- =====================================================================
-           VIEW 4: HUMAN-IN-THE-LOOP OCR REVIEW QUEUE
+           VIEW 3: REVIEW QUEUE (Human-in-the-Loop Web & Document Verification)
            ===================================================================== -->
-      <div id="view-review-queue" class="hidden flex-col w-full text-on-surface">
-        <div class="p-space-lg space-y-space-lg max-w-[1440px] mx-auto w-full">
-          <!-- Top Stats Bar -->
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/40">
-            <div class="flex flex-col gap-space-xs">
-              <div class="flex items-center gap-space-md">
-                <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Review Queue</h2>
-                <span id="review-total-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-code-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  0 Pending
-                </span>
-              </div>
-              <p class="font-body-md text-body-md text-outline">
-                Review and verify extracted chunks before they are used for retrieval. Approve, reject, edit content, or re-classify block types.
-              </p>
+      <div id="view-review-queue" class="hidden flex flex-col w-full p-space-md xl:p-space-lg max-w-6xl mx-auto space-y-space-md">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-space-md p-space-md bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm">
+          <div class="flex items-center gap-space-sm">
+            <div class="w-10 h-10 rounded-lg bg-yellow-500/10 text-yellow-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]">rate_review</span>
             </div>
-            <!-- Stats Chips -->
-            <div class="flex items-center gap-space-sm shrink-0 flex-wrap">
-              <span class="review-stat-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant/40 font-code-sm text-code-sm">
-                <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
-                <span id="stat-pending">0</span> Pending
-              </span>
-              <span class="review-stat-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant/40 font-code-sm text-code-sm">
-                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-                <span id="stat-unverified">0</span> Unverified
-              </span>
-              <span class="review-stat-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant/40 font-code-sm text-code-sm">
-                <span class="w-2 h-2 rounded-full bg-green-500"></span>
-                <span id="stat-verified">0</span> Verified
-              </span>
-              <span class="review-stat-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant/40 font-code-sm text-code-sm">
-                <span class="w-2 h-2 rounded-full bg-red-500"></span>
-                <span id="stat-rejected">0</span> Rejected
-              </span>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface">Human Review Queue</h2>
+              <p class="font-body-sm text-body-sm text-outline">Verify staged web pages, inspect risk flags, and approve trusted content before indexing.</p>
             </div>
           </div>
+          <div class="flex items-center gap-space-sm flex-wrap">
+            <select id="filter-review-status" class="h-9 px-3 rounded-DEFAULT bg-surface-container-low text-on-surface font-code-sm text-code-sm border border-outline-variant">
+              <option value="pending">Status: Pending</option>
+              <option value="approved">Status: Approved</option>
+              <option value="rejected">Status: Rejected</option>
+              <option value="">Status: All</option>
+            </select>
+            <select id="filter-review-flag" class="h-9 px-3 rounded-DEFAULT bg-surface-container-low text-on-surface font-code-sm text-code-sm border border-outline-variant">
+              <option value="">Flag: All</option>
+              <option value="low_text">low_text</option>
+              <option value="many_removed_blocks">many_removed_blocks</option>
+              <option value="has_tables">has_tables</option>
+              <option value="ocr_low_conf">ocr_low_conf</option>
+              <option value="injection_suspect">injection_suspect</option>
+              <option value="doc_status_not_current">doc_status_not_current</option>
+              <option value="low_relevance">low_relevance</option>
+              <option value="new_domain_proposed">new_domain_proposed</option>
+              <option value="date_missing">date_missing</option>
+              <option value="large_page">large_page</option>
+            </select>
+            <button id="btn-refresh-review-queue" type="button" class="h-9 px-3 rounded-DEFAULT bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-headline-sm border border-outline-variant flex items-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">refresh</span>
+              <span>Refresh</span>
+            </button>
+            <button id="btn-bulk-approve-zero-risk" type="button" class="h-9 px-4 rounded-DEFAULT bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-headline-sm shadow-sm flex items-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">done_all</span>
+              <span>Bulk Approve (0 Risk)</span>
+            </button>
+          </div>
+        </div>
 
-          <!-- Document List / Chunk Review Area -->
-          <div id="review-queue-content" class="space-y-space-lg">
-            <!-- Populated by review-queue.js -->
+        <!-- Items Queue List Container -->
+        <div id="review-queue-items-list" class="space-y-space-md">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Modal: Detail View (Cleaned Markdown vs Raw Snapshot, Chunks, Inline Edit) -->
+        <div id="review-detail-modal" class="fixed inset-0 z-50 items-center justify-center p-space-md bg-inverse-surface/80 backdrop-blur-md" style="display: none;">
+          <div class="bg-surface-container-lowest w-full max-w-5xl h-[88vh] rounded-xl shadow-2xl overflow-hidden flex flex-col border border-outline-variant">
+            <!-- Modal Header -->
+            <div class="p-space-md bg-surface-container-low flex items-center justify-between border-b border-outline-variant shrink-0">
+              <div class="min-w-0 pr-4">
+                <h3 id="modal-item-title" class="font-headline-sm text-headline-sm text-on-surface truncate">Review Item</h3>
+                <p id="modal-item-subtitle" class="font-code-sm text-code-sm text-outline truncate"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <!-- Raw vs Extracted Toggle -->
+                <div class="flex items-center bg-surface-container rounded-DEFAULT p-0.5 border border-outline-variant">
+                  <button id="btn-toggle-extracted" class="px-2.5 py-1 rounded bg-surface-container-lowest text-primary font-code-sm text-xs font-bold shadow-xs">Cleaned Markdown</button>
+                  <button id="btn-toggle-raw" class="px-2.5 py-1 rounded text-outline hover:text-on-surface font-code-sm text-xs">Raw Snapshot</button>
+                </div>
+                <button id="btn-close-review-modal" type="button" class="p-1 rounded-lg text-outline hover:text-on-surface">
+                  <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="flex-1 overflow-y-auto p-space-md space-y-space-md">
+              <!-- Content Pane -->
+              <div id="modal-content-extracted-pane" class="p-space-md rounded-lg bg-surface-container-low border border-outline-variant font-body-sm text-xs leading-relaxed whitespace-pre-wrap select-text max-h-60 overflow-y-auto"></div>
+              <div id="modal-content-raw-pane" class="hidden p-space-md rounded-lg bg-surface-container-lowest border border-outline-variant font-code-sm text-xs leading-relaxed whitespace-pre-wrap select-text max-h-60 overflow-y-auto text-outline"></div>
+
+              <!-- Staged Chunks Section -->
+              <div class="space-y-space-sm pt-2 border-t border-outline-variant/60">
+                <h4 class="font-headline-sm text-headline-sm text-on-surface flex items-center justify-between">
+                  <span>Staged Chunks (<span id="modal-chunks-count">0</span>)</span>
+                  <span class="text-xs font-code-sm text-outline">Inline editable before approval</span>
+                </h4>
+                <div id="modal-chunks-list" class="space-y-space-sm">
+                  <!-- Staged chunk cards -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Action Footer -->
+            <div class="p-space-md bg-surface-container-low border-t border-outline-variant flex items-center justify-between shrink-0">
+              <div id="modal-risk-flags-summary" class="flex items-center gap-1.5 flex-wrap">
+                <!-- Flag chips -->
+              </div>
+              <div class="flex items-center gap-space-sm">
+                <button id="btn-modal-reject-item" type="button" class="px-4 py-2 rounded-lg bg-error/15 text-error hover:bg-error/25 font-headline-sm text-headline-sm transition-colors">
+                  Reject Page
+                </button>
+                <button id="btn-modal-approve-item" type="button" class="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-headline-sm shadow-sm transition-all">
+                  Approve Page &amp; Index Chunks
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Approve Confirmation Modal -->
+        <div id="bulk-approve-confirm-modal" class="fixed inset-0 z-50 items-center justify-center p-space-md bg-inverse-surface/80 backdrop-blur-md" style="display: none;">
+          <div class="bg-surface-container-lowest w-full max-w-md rounded-xl shadow-2xl p-space-lg border border-outline-variant space-y-space-md">
+            <div class="flex items-center gap-space-sm">
+              <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]">verified</span>
+              </div>
+              <div>
+                <h3 class="font-headline-sm text-headline-sm text-on-surface">Confirm Bulk Approval</h3>
+                <p class="font-body-sm text-body-sm text-outline">Zero-risk items only</p>
+              </div>
+            </div>
+            <p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              You are about to approve and index <strong id="bulk-approve-count-display">0</strong> items that have <span class="text-primary font-semibold">zero risk flags</span>.
+            </p>
+            <div class="p-space-sm rounded-lg bg-surface-container-low border border-outline-variant text-code-sm text-xs text-outline">
+              Items with any risk flags (injection suspect, low text, doc status not current, tables, etc.) are excluded and must be inspected individually.
+            </div>
+            <div class="flex items-center justify-end gap-space-sm pt-2">
+              <button id="btn-bulk-approve-cancel" type="button" class="px-4 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-headline-sm transition-colors">
+                Cancel
+              </button>
+              <button id="btn-bulk-approve-confirm" type="button" class="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-headline-sm shadow-sm transition-all">
+                Confirm Approval
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- =====================================================================
+           VIEW 5: WEB SOURCES MANAGEMENT
+           ===================================================================== -->
+      <div id="view-web-sources" class="hidden h-full flex flex-col p-6 overflow-y-auto space-y-6">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-outline-variant">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[24px] text-blue-500">travel_explore</span>
+              <h1 class="font-headline-lg text-headline-lg text-on-surface">Web Sources</h1>
+            </div>
+            <p class="font-body-md text-body-md text-outline mt-1">
+              Configure documentation crawl seeds, execute conditional GET refresh checks, and manage crawling status.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="btn-refresh-all-sources" type="button" class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-sm font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
+              <span class="material-symbols-outlined text-[16px]">sync</span>
+              Refresh All Active
+            </button>
+            <button id="btn-open-add-source-modal" type="button" class="px-4 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-sm font-semibold shadow-xs transition-colors flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">add</span>
+              Add Web Source
+            </button>
+          </div>
+        </div>
+
+        <!-- Sources List Container -->
+        <div id="web-sources-list" class="space-y-4">
+          <!-- Dynamically populated by web-sources.js -->
+        </div>
+
+        <!-- Add Source Modal -->
+        <div id="modal-add-source" class="fixed inset-0 z-50 items-center justify-center p-space-md bg-inverse-surface/80 backdrop-blur-md" style="display: none;">
+          <div class="bg-surface-container-lowest w-full max-w-xl rounded-xl shadow-2xl p-6 border border-outline-variant space-y-4">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[22px]">add_circle</span>
+                <h3 class="font-headline-sm text-base font-bold text-on-surface">Register New Web Source</h3>
+              </div>
+              <button id="btn-cancel-add-source" type="button" class="text-outline hover:text-on-surface">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            <form id="form-add-source" class="space-y-4">
+              <div>
+                <label class="block font-label-md text-xs font-semibold text-on-surface mb-1">Source Name</label>
+                <input id="input-source-name" type="text" required placeholder="e.g. Standard Operating Procedures" class="w-full px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-body-sm text-xs focus:border-primary focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block font-label-md text-xs font-semibold text-on-surface mb-1">Seed URLs (one per line)</label>
+                <textarea id="input-seed-urls" required rows="3" placeholder="https://internal.doc/index.html" class="w-full px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-code-sm text-xs focus:border-primary focus:outline-none leading-relaxed"></textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-label-md text-xs font-semibold text-on-surface mb-1">Scope Mode</label>
+                  <select id="select-scope-mode" class="w-full px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-body-sm text-xs focus:border-primary focus:outline-none">
+                    <option value="same_host">same_host (Domain root)</option>
+                    <option value="path_prefix">path_prefix (Subtree only)</option>
+                    <option value="allowlist">allowlist (Exact hosts)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-label-md text-xs font-semibold text-on-surface mb-1">Refresh Interval (Days)</label>
+                  <input id="input-refresh-days" type="number" min="1" max="365" value="14" class="w-full px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-body-sm text-xs focus:border-primary focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-label-md text-xs font-semibold text-on-surface mb-1">Max Pages Cap</label>
+                  <input id="input-max-pages" type="number" min="1" max="1000" value="200" class="w-full px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-body-sm text-xs focus:border-primary focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block font-label-md text-xs font-semibold text-on-surface mb-1">Max BFS Depth</label>
+                  <input id="input-max-depth" type="number" min="0" max="5" value="2" class="w-full px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-body-sm text-xs focus:border-primary focus:outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-label-md text-xs font-semibold text-on-surface mb-1">Relevance Keywords (optional, comma-separated)</label>
+                <input id="input-keywords" type="text" placeholder="maintenance, calibration, safety, inspection" class="w-full px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-body-sm text-xs focus:border-primary focus:outline-none" />
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/60">
+                <button type="submit" class="px-4 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-xs font-semibold shadow-xs">Register Source</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- REVISION CANDIDATE MODAL -->
+  <div id="revision-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/60 backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-3xl rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[921px] border border-outline-variant">
+      <div class="p-space-lg bg-surface-container-low flex items-start justify-between gap-space-md border-b border-outline-variant">
+        <div class="flex items-start gap-space-sm">
+          <div class="w-10 h-10 rounded-lg bg-surface-container text-tertiary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]">difference</span>
+          </div>
+          <div>
+            <h3 class="font-headline-md text-headline-md text-on-surface">Potential Document Revision Detected</h3>
+            <p class="font-body-sm text-body-sm text-outline mt-0.5">
+              High semantic &amp; layout similarity identified between the newly ingested file and an active record.
+            </p>
+          </div>
+        </div>
+        <button id="revision-modal-close-btn" class="p-1.5 text-outline hover:text-on-surface rounded-DEFAULT hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="p-space-lg overflow-y-auto space-y-space-lg">
+        <div class="p-space-md rounded-lg bg-surface-container-high/60 flex items-center justify-between gap-space-md">
+          <div class="flex items-center gap-space-sm">
+            <span id="revision-similarity-score" class="px-2 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-code-sm text-code-sm font-semibold">94% Match</span>
+            <span class="font-body-sm text-body-sm text-on-surface">Near-duplicate content threshold satisfied.</span>
+          </div>
+          <span class="font-code-sm text-code-sm text-outline shrink-0">Algorithm: Multilingual-E5</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between border border-outline-variant/40">
+            <div class="space-y-space-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Existing Repository Record</span>
+                <span class="px-2 py-0.5 rounded-DEFAULT bg-surface-container text-outline font-code-sm text-code-sm">Active Reference</span>
+              </div>
+              <p id="revision-existing-name" class="font-headline-sm text-headline-sm text-on-surface break-all">
+                Existing Document
+              </p>
+            </div>
+          </div>
+
+          <div class="p-space-md rounded-xl bg-surface-container-high flex flex-col justify-between border border-primary/40">
+            <div class="space-y-space-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Incoming Document</span>
+                <span class="px-2 py-0.5 rounded-DEFAULT bg-primary-container text-on-primary font-code-sm text-code-sm">Candidate Revision</span>
+              </div>
+              <p id="revision-incoming-name" class="font-headline-sm text-headline-sm text-on-surface break-all">
+                Incoming Document
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-space-lg bg-surface-container-low flex flex-col sm:flex-row items-center justify-end gap-space-sm border-t border-outline-variant">
+        <button id="revision-keep-both-btn" class="w-full sm:w-auto px-space-lg py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-headline-sm text-headline-sm" type="button">
+          This is a new document — keep both
+        </button>
+        <button id="revision-replace-btn" class="w-full sm:w-auto px-space-lg py-space-sm rounded-lg bg-primary-container hover:bg-primary text-on-primary transition-all font-headline-sm text-headline-sm shadow-sm active:translate-y-px" type="button">
+          This is a correction — replace
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLE-BASED ACCESS CONTROL (RBAC) DOCUMENT MODAL -->
+  <div id="role-editor-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/60 backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-lg rounded-xl shadow-2xl overflow-hidden flex flex-col border border-outline-variant">
+      <div class="p-space-md bg-surface-container-low flex items-center justify-between border-b border-outline-variant">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">lock</span>
+          </div>
+          <div>
+            <h3 class="font-headline-sm text-sm font-bold text-on-surface">PDF Document Role Permissions</h3>
+            <span id="role-editor-doc-name" class="font-code-sm text-xs text-outline block truncate max-w-xs">Loading...</span>
+          </div>
+        </div>
+        <button id="role-editor-close-btn" class="p-1 text-outline hover:text-on-surface rounded hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="p-space-lg space-y-4 max-h-[60vh] overflow-y-auto">
+        <p class="font-body-sm text-xs text-outline">
+          Select which enterprise roles are granted authorization to query and view citations from this document.
+        </p>
+        <div id="role-editor-checkboxes" class="space-y-2">
+          <!-- Rendered dynamically by documents.js -->
+        </div>
+
+        <!-- Quick Add Role -->
+        <div class="pt-3 border-t border-outline-variant/30 space-y-2">
+          <span class="font-label-sm text-xs text-outline font-code-sm block">CREATE NEW CUSTOM ROLE</span>
+          <div class="flex items-center gap-2">
+            <input id="modal-new-role-name" type="text" placeholder="e.g. Field Agronomist" class="flex-1 px-3 py-1.5 rounded bg-surface-container-low text-xs border border-outline-variant focus:outline-none focus:border-primary font-body-sm text-on-surface" />
+            <button id="modal-add-role-btn" type="button" class="px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-xs font-semibold border border-outline-variant shrink-0">
+              Add Role
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-space-md bg-surface-container-low flex items-center justify-end gap-2 border-t border-outline-variant">
+        <button id="role-editor-cancel-btn" type="button" class="px-4 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-xs">
+          Cancel
+        </button>
+        <button id="role-editor-save-btn" type="button" class="px-4 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-xs font-semibold shadow-xs">
+          Save Roles
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- GLOBAL DOCUMENT VIEWER MODAL WITH RETRIEVED CHUNK HIGHLIGHT -->
   <div id="document-viewer-modal" class="fixed inset-0 z-50 items-center justify-center p-space-md bg-inverse-surface/80 backdrop-blur-md" style="display: none;">
     <div class="bg-surface-container-lowest w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col border border-outline-variant">
@@ -866,6 +1100,6 @@
   </div>
 
   <!-- Boot Script with Cache Busting -->
-  <script type="module" src="js/app.js?v=2.3"></script>
+  <script type="module" src="js/app.js?v=3.0"></script>
 </body>
 </html>

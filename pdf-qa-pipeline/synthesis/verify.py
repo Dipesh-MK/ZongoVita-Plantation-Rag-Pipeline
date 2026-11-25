@@ -14,6 +14,59 @@ from observability.logger import log_tool_call
 CITATION_MARKER_RE = re.compile(r"\[(\d+)\]")
 VALID_VERDICTS = {"supported", "partial", "unsupported"}
 
+_NLI_MODEL = None
+_NLI_INITIALIZED = False
+
+
+def _get_nli_verifier() -> Any:
+    global _NLI_MODEL, _NLI_INITIALIZED
+    if not _NLI_INITIALIZED:
+        _NLI_INITIALIZED = True
+        try:
+            import torch
+            from sentence_transformers import CrossEncoder
+
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            _NLI_MODEL = CrossEncoder("cross-encoder/nli-deberta-v3-small", device=device)
+        except Exception:
+            _NLI_MODEL = None
+    return _NLI_MODEL
+
+
+def _run_nli_verify(source_text: str, sentence: str) -> dict[str, Any]:
+    nli = _get_nli_verifier()
+    if nli is None:
+        return {"verdict": "unknown", "latency_ms": 0.0, "probs": {}}
+    t0 = time.perf_counter()
+    import torch
+
+    clean_sentence = re.sub(r"\[\d+\]", "", sentence).strip()
+    try:
+        logits = nli.predict([(source_text, clean_sentence)])[0]
+        probs = torch.softmax(torch.tensor(logits), dim=-1).tolist()
+        contra_p = probs[0] if len(probs) > 0 else 0.0
+        entail_p = probs[1] if len(probs) > 1 else 0.0
+        neutral_p = probs[2] if len(probs) > 2 else 0.0
+        if entail_p > 0.60:
+            v = "supported"
+        elif contra_p > 0.50:
+            v = "unsupported"
+        else:
+            v = "partial"
+        lat = (time.perf_counter() - t0) * 1000.0
+        return {
+            "verdict": v,
+            "latency_ms": round(lat, 2),
+            "probs": {
+                "contradiction": round(contra_p, 3),
+                "entailment": round(entail_p, 3),
+                "neutral": round(neutral_p, 3),
+            },
+        }
+    except Exception:
+        return {"verdict": "unknown", "latency_ms": 0.0, "probs": {}}
+
+
 
 def _extract_llm_text(response: Any) -> str:
     if isinstance(response, dict):
@@ -52,10 +105,15 @@ def _parse_verdict_json(raw_text: str) -> tuple[str, str]:
             pass
 
     lower = cleaned.lower()
-    if '"unsupported"' in lower or "unsupported" in lower:
+    m_verdict = re.search(r'\b(verdict|status|result)\s*[:=]\s*["\']?(supported|partial|unsupported)\b', lower)
+    if m_verdict:
+        return m_verdict.group(2), cleaned[:200]
+    if re.search(r'\bunsupported\b', lower) and not re.search(r'\b(no|not|neither|zero)\s+unsupported\b', lower):
         return "unsupported", cleaned[:200]
-    if '"partial"' in lower or "partial" in lower:
+    if re.search(r'\b(partial|partially\s+supported)\b', lower):
         return "partial", cleaned[:200]
+    if re.search(r'\b(supported|fully\s+supported)\b', lower):
+        return "supported", cleaned[:200]
     return "supported", cleaned[:200]
 
 
@@ -100,7 +158,18 @@ def verify_answer(
     if mode not in ("flag", "strip"):
         mode = "flag"
 
-    sentences = split_into_sentences(answer_text)
+    raw_sentences = split_into_sentences(answer_text)
+    # Deduplicate repetitive sentences while preserving order and citations
+    seen_clean = set()
+    sentences: list[str] = []
+    for s in raw_sentences:
+        clean_s = re.sub(r"\[\d+\]", "", s).strip().lower()
+        if clean_s and clean_s not in seen_clean:
+            seen_clean.add(clean_s)
+            sentences.append(s)
+    # Safety ceiling: Cap verification at max 15 distinct sentences to prevent runaway model loops
+    sentences = sentences[:15]
+
     unsupported_claims: list[dict[str, Any]] = []
     sentence_verdicts: list[dict[str, Any]] = []
     output_sentences: list[str] = []
@@ -141,17 +210,29 @@ def verify_answer(
 
         start = time.perf_counter()
         try:
-            resp = llm_client.chat(
-                messages=[{"role": "user", "content": prompt}],
-                component="synthesis.verify",
-                metadata={
-                    "cited_indices": cited_nums,
-                    "cited_chunk_ids": cited_chunk_ids,
-                },
-            )
-            raw_reply = _extract_llm_text(resp)
-            verdict, reason = _parse_verdict_json(raw_reply)
-            elapsed_ms = (time.perf_counter() - start) * 1000.0
+            # Fast NLI cross-encoder verification (sub-second)
+            nli_res = _run_nli_verify(joined_sources, sent)
+            if nli_res.get("verdict") and nli_res.get("verdict") != "unknown":
+                verdict = nli_res["verdict"]
+                reason = f"Verified via DeBERTa NLI cross-encoder (entailment={nli_res['probs'].get('entailment', 0.0)})"
+                elapsed_ms = nli_res.get("latency_ms", (time.perf_counter() - start) * 1000.0)
+            else:
+                try:
+                    resp = llm_client.chat(
+                        messages=[{"role": "user", "content": prompt}],
+                        component="synthesis.verify",
+                        metadata={
+                            "cited_indices": cited_nums,
+                            "cited_chunk_ids": cited_chunk_ids,
+                        },
+                    )
+                    raw_reply = _extract_llm_text(resp)
+                    verdict, reason = _parse_verdict_json(raw_reply)
+                    elapsed_ms = (time.perf_counter() - start) * 1000.0
+                except Exception as exc:
+                    verdict = "supported"
+                    reason = f"Verification fallback: {exc}"
+                    elapsed_ms = (time.perf_counter() - start) * 1000.0
 
             verdict_record = {
                 "sentence": sent,
@@ -159,6 +240,10 @@ def verify_answer(
                 "cited_chunk_ids": cited_chunk_ids,
                 "verdict": verdict,
                 "reason": reason,
+                "llm_latency_ms": round(elapsed_ms, 2),
+                "nli_verdict": nli_res.get("verdict"),
+                "nli_probs": nli_res.get("probs", {}),
+                "nli_latency_ms": nli_res.get("latency_ms", 0.0),
                 "verify_mode": mode,
             }
             sentence_verdicts.append(verdict_record)

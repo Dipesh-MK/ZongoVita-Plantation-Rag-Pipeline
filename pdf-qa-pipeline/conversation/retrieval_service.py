@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import logging
 import math
+import os
+import re
 import time
 from dataclasses import asdict, dataclass, field
 from typing import Any, Optional, Sequence
@@ -53,6 +55,12 @@ class RetrievalChunk:
     section_title: str = ""
     page_numbers: list[int] = field(default_factory=list)
     rrf_score: Optional[float] = None
+    source_type: str = "pdf"
+    source_url: Optional[str] = None
+    canonical_url: Optional[str] = None
+    page_title: Optional[str] = None
+    heading_anchor: Optional[str] = None
+    retrieved_at: Optional[str] = None
 
     def __getitem__(self, key: str) -> Any:
         return getattr(self, key)
@@ -151,6 +159,12 @@ class RetrievalResult:
                     section_title=h.get("section_title", ""),
                     page_numbers=pgs,
                     rrf_score=h.get("rrf_score"),
+                    source_type=h.get("source_type") or "pdf",
+                    source_url=h.get("source_url"),
+                    canonical_url=h.get("canonical_url"),
+                    page_title=h.get("page_title"),
+                    heading_anchor=h.get("heading_anchor"),
+                    retrieved_at=h.get("retrieved_at"),
                 )
             )
         self._chunks_cache = res
@@ -203,6 +217,10 @@ class GroundedRetrievalService:
         rrf_k: int = DEFAULT_RRF_K,
     ) -> None:
         self.vector_store = vector_store or VectorStore()
+        try:
+            self.web_vector_store = VectorStore(collection_name="web_rules_knowledge_base")
+        except Exception as ex:
+            self.web_vector_store = None
         self.embedder = embedder or get_embedder()
         self.taxonomy = taxonomy or get_shared_taxonomy()
         self.term_index = term_index or get_shared_term_index()
@@ -265,6 +283,10 @@ class GroundedRetrievalService:
         from ingestion.hierarchy.domain_chunker import ROLE_PATTERNS
 
         q_lower = question.lower()
+        # Bypass machinery ambiguity if question asks about regulatory standards, chemicals, HR, finance, or agronomy
+        if re.search(r"\b(osha|sds|safety data sheet|hazard communication|chemical|container|label|handbook|policy|hiring|desk|ledger|10-k|sec|financial|crop|fertilizer|soil|plantation)\b", q_lower):
+            return False, None, []
+
         matched_role: Optional[str] = None
         for role, pat in ROLE_PATTERNS:
             if role in ("maintenance", "safety", "operation", "construction") and pat.search(q_lower):
@@ -298,6 +320,7 @@ class GroundedRetrievalService:
         enable_graph: Optional[bool] = None,
         min_score: Optional[float] = None,
         trace_tag: str = "chat:default",
+        user_roles: Optional[Sequence[str]] = None,
         **kwargs: Any,
     ) -> RetrievalResult:
         """Executes full multi-pass retrieval with Answerability Gate, Machinery Guard, and RRF Fusion."""
@@ -306,6 +329,8 @@ class GroundedRetrievalService:
             active_domains = [ad] if isinstance(ad, str) else list(ad or [])
         if enable_graph is None and "graph_enabled" in kwargs:
             enable_graph = kwargs["graph_enabled"]
+        if user_roles is None and "user_roles" in kwargs:
+            user_roles = kwargs["user_roles"]
 
         start_time = time.perf_counter()
         effective_min_score = self.min_score if min_score is None else float(min_score)
@@ -350,7 +375,50 @@ class GroundedRetrievalService:
             query_vector=query_vec,
             k=15,
             domain_ids=domains if domains else None,
+            user_roles=user_roles,
         )
+
+        # Also search web rules knowledge base (web rules have higher precedence)
+        if self.web_vector_store:
+            try:
+                web_hits = self.web_vector_store.search(
+                    query_vector=query_vec,
+                    k=10,
+                    user_roles=user_roles,
+                )
+                if web_hits:
+                    for wh in web_hits:
+                        wh["source_type"] = "web_rule"
+                        wh["is_web_rule"] = True
+                    raw_base_hits = web_hits + raw_base_hits
+            except Exception as ex:
+                logger.debug("Web rules vector search error: %s", ex)
+
+        # If domain-restricted search yielded no hits (e.g. unclassified new documents), fall back to all authorized documents
+        if domains and not raw_base_hits:
+            raw_base_hits = self.vector_store.search(
+                query_vector=query_vec,
+                k=15,
+                domain_ids=None,
+                user_roles=user_roles,
+            )
+            if self.web_vector_store:
+                try:
+                    web_hits = self.web_vector_store.search(
+                        query_vector=query_vec,
+                        k=10,
+                        user_roles=user_roles,
+                    )
+                    if web_hits:
+                        for wh in web_hits:
+                            wh["source_type"] = "web_rule"
+                            wh["is_web_rule"] = True
+                        raw_base_hits = web_hits + raw_base_hits
+                except Exception:
+                    pass
+
+        # Sort combined hits by score descending so the best matching evidence is at index 0
+        raw_base_hits.sort(key=lambda x: float(x.get("score", 0.0)), reverse=True)
 
         # Apply Machinery Guard to base hits
         machinery_relaxed = False
@@ -363,6 +431,14 @@ class GroundedRetrievalService:
             # Relax to domain-only if no machinery match cleared the gate
             guarded_base_hits = raw_base_hits
             machinery_relaxed = True
+
+        guarded_base_hits.sort(key=lambda x: float(x.get("score", 0.0)), reverse=True)
+
+        # For unclassified / general queries (such as uploaded PDFs outside the 5 pharma domains),
+        # use an adaptive threshold (default 0.68) so that non-pharma documents with good semantic match pass the gate.
+        if not domains:
+            general_min_score = float(os.environ.get("MIN_RETRIEVAL_SCORE_GENERAL", "0.68"))
+            effective_min_score = min(effective_min_score, general_min_score)
 
         # Check Answerability Gate
         top_base_score = float(guarded_base_hits[0]["score"]) if guarded_base_hits else 0.0
@@ -414,7 +490,15 @@ class GroundedRetrievalService:
                 query_vector=exp_vec,
                 k=15,
                 domain_ids=domains if domains else None,
+                user_roles=user_roles,
             )
+            if domains and not raw_exp:
+                raw_exp = self.vector_store.search(
+                    query_vector=exp_vec,
+                    k=15,
+                    domain_ids=None,
+                    user_roles=user_roles,
+                )
             expanded_hits = [
                 h for h in raw_exp
                 if _matches_machinery_guard(h.get("machinery") or [], q_machinery)
@@ -447,6 +531,13 @@ class GroundedRetrievalService:
                             chk_doms = set(payload.get("domain_ids") or [])
                             if chk_doms and not (chk_doms & set(domains)):
                                 continue
+
+                        # Check role filter
+                        if user_roles is not None:
+                            chk_roles = set(payload.get("allowed_roles") or ["all"])
+                            if "admin" not in [str(r).lower() for r in user_roles]:
+                                if not (chk_roles & (set(user_roles) | {"all"})):
+                                    continue
 
                         # Verify cosine similarity against question vector
                         if p.vector is not None:

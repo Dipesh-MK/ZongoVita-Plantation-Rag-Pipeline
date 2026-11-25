@@ -131,6 +131,9 @@ class VectorStore:
                 "machinery",
                 "chunk_role",
                 "block_type",
+                "allowed_roles",
+                "verification_status",
+                "doc_status",
             ):
                 try:
                     self.client.create_payload_index(
@@ -197,6 +200,62 @@ class VectorStore:
             )
         return len(point_ids_to_supersede)
 
+    def mark_canonical_url_superseded(
+        self,
+        canonical_url: str,
+        keep_chunk_ids: Optional[set[str]] = None,
+        *,
+        actor: str = "review",
+        reason: str = "supersede_canonical_url",
+    ) -> int:
+        """Marks existing active chunks for canonical_url as status='superseded' via payload update."""
+        count_before = self.count_active_chunks()
+        points, _ = self.client.scroll(
+            collection_name=self.collection_name,
+            scroll_filter=models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="canonical_url", match=models.MatchValue(value=canonical_url)
+                    ),
+                    models.FieldCondition(
+                        key="status", match=models.MatchValue(value="active")
+                    ),
+                ]
+            ),
+            limit=10000,
+            with_payload=True,
+            with_vectors=False,
+        )
+        point_ids_to_supersede = []
+        superseded_chunk_ids = []
+        for pt in points:
+            cid = (pt.payload or {}).get("chunk_id")
+            if keep_chunk_ids and cid in keep_chunk_ids:
+                continue
+            point_ids_to_supersede.append(pt.id)
+            if cid:
+                superseded_chunk_ids.append(str(cid))
+
+        if point_ids_to_supersede:
+            self.client.set_payload(
+                collection_name=self.collection_name,
+                payload={"status": "superseded"},
+                points=point_ids_to_supersede,
+            )
+            count_after = self.count_active_chunks()
+            log_data_change(
+                store="vector_store",
+                operation="supersede",
+                count_before=count_before,
+                count_after=count_after,
+                affected_count=len(point_ids_to_supersede),
+                affected_ids_sample=superseded_chunk_ids[:20],
+                actor=actor,
+                reason=reason,
+                component="retrieval.vector_store",
+            )
+        return len(point_ids_to_supersede)
+
     def upsert_chunks(
         self,
         chunks: Sequence[Chunk],
@@ -204,8 +263,10 @@ class VectorStore:
         doc_title: Optional[str] = None,
         supersede_existing_for_doc: bool = True,
         *,
+        explicit_doc_title: Optional[str] = None,
         actor: str = "ingestion",
         reason: str = "upsert_chunks",
+        skip_logging: bool = False,
     ) -> int:
         """Idempotently upserts chunks by chunk_id into Qdrant.
 
@@ -214,6 +275,8 @@ class VectorStore:
         """
         if not chunks:
             return 0
+
+        effective_title = doc_title or explicit_doc_title
 
         if supersede_existing_for_doc:
             by_doc: dict[str, set[str]] = {}
@@ -224,17 +287,23 @@ class VectorStore:
 
         count_before = self.count_active_chunks()
 
+        eff_embeddings = list(embeddings) if embeddings is not None else [ch.embedding for ch in chunks]
+        missing_indices = [i for i, v in enumerate(eff_embeddings) if v is None]
+        if missing_indices:
+            from retrieval.embedder import get_embedder
+            emb = get_embedder()
+            missing_texts = [chunks[i].embed_text or chunks[i].content for i in missing_indices]
+            computed_vecs = emb.encode_documents(missing_texts)
+            for m_idx, v in zip(missing_indices, computed_vecs):
+                eff_embeddings[m_idx] = v
+
         points: list[models.PointStruct] = []
         for idx, ch in enumerate(chunks):
-            vec = (
-                list(embeddings[idx])
-                if embeddings is not None
-                else (list(ch.embedding) if ch.embedding is not None else None)
-            )
+            vec = list(eff_embeddings[idx]) if eff_embeddings[idx] is not None else None
             if vec is None:
                 raise ValueError(f"Chunk {ch.chunk_id} is missing an embedding vector.")
 
-            resolved_doc_title = _infer_doc_title(ch, explicit_doc_title=doc_title)
+            resolved_doc_title = _infer_doc_title(ch, explicit_doc_title=effective_title)
             domain_val = list(ch.domain_ids) if ch.domain_ids else None
             mach_val = list(ch.machinery) if ch.machinery else []
             tags_val = list(ch.topic_tags) if ch.topic_tags else []
@@ -267,6 +336,17 @@ class VectorStore:
                 "prev_chunk_id": ch.prev_chunk_id,
                 "next_chunk_id": ch.next_chunk_id,
                 "image_path": ch.image_path,
+                "allowed_roles": list(getattr(ch, "allowed_roles", None) or ["all"]),
+                "source_type": getattr(ch, "source_type", None) or "pdf",
+                "source_url": getattr(ch, "source_url", None),
+                "canonical_url": getattr(ch, "canonical_url", None),
+                "page_title": getattr(ch, "page_title", None),
+                "section_path": getattr(ch, "section_path", None),
+                "heading_anchor": getattr(ch, "heading_anchor", None),
+                "retrieved_at": ch.retrieved_at.isoformat() if getattr(ch, "retrieved_at", None) else None,
+                "content_hash": getattr(ch, "content_hash", None),
+                "doc_status": getattr(ch, "doc_status", None),
+                "doc_class": getattr(ch, "doc_class", None),
             }
 
             points.append(
@@ -297,11 +377,13 @@ class VectorStore:
 
     def search(
         self,
-        query_vector: Sequence[float],
+        query_vector: Optional[Sequence[float]] = None,
         k: int = 8,
         domain_ids: Optional[Sequence[str]] = None,
         doc_ids: Optional[Sequence[str]] = None,
         block_types: Optional[Sequence[str]] = None,
+        user_roles: Optional[Sequence[str]] = None,
+        query_text: Optional[str] = None,
     ) -> list[dict[str, Any]]:
         """Queries Qdrant with cosine similarity.
 
@@ -309,18 +391,54 @@ class VectorStore:
           - status == "active"
           - verification_status != "rejected"
         """
+        if query_vector is None:
+            if query_text:
+                from retrieval.embedder import get_embedder
+                embedder = get_embedder()
+                query_vector = embedder.embed_query(query_text)
+            else:
+                raise ValueError("Must provide either query_vector or query_text to search()")
+
         must_conditions: list[Any] = [
             models.FieldCondition(
                 key="status",
                 match=models.MatchValue(value="active"),
             )
         ]
+
+        include_legacy_pending = os.environ.get("RETRIEVAL_INCLUDE_LEGACY_PENDING", "true").lower() in ("true", "1", "yes")
         must_not_conditions: list[Any] = [
             models.FieldCondition(
                 key="verification_status",
                 match=models.MatchValue(value="rejected"),
-            )
+            ),
+            models.FieldCondition(
+                key="verification_status",
+                match=models.MatchValue(value="staged"),
+            ),
+            models.FieldCondition(
+                key="verification_status",
+                match=models.MatchValue(value="unverified"),
+            ),
         ]
+        if not include_legacy_pending:
+            must_not_conditions.append(
+                models.FieldCondition(
+                    key="verification_status",
+                    match=models.MatchValue(value="pending"),
+                )
+            )
+
+        include_statuses_raw = os.environ.get("RETRIEVAL_INCLUDE_STATUSES", "current,draft,unknown")
+        include_statuses = {s.strip().lower() for s in include_statuses_raw.split(",") if s.strip()}
+        for st in ("archived", "withdrawn", "superseded"):
+            if st not in include_statuses:
+                must_not_conditions.append(
+                    models.FieldCondition(
+                        key="doc_status",
+                        match=models.MatchValue(value=st),
+                    )
+                )
 
         if doc_ids:
             must_conditions.append(
@@ -345,6 +463,24 @@ class VectorStore:
                     match=models.MatchAny(any=list(block_types)),
                 )
             )
+
+        if user_roles is not None:
+            roles_lower = [str(r).strip().lower() for r in user_roles if str(r).strip()]
+            if "admin" not in roles_lower:
+                valid_roles = set(user_roles) | {"all", "All", "ALL"}
+                for r in user_roles:
+                    r_str = str(r).strip()
+                    valid_roles.add(r_str)
+                    valid_roles.add(r_str.lower())
+                    valid_roles.add(r_str.capitalize())
+                    valid_roles.add(r_str.title())
+                    valid_roles.add(r_str.upper())
+                must_conditions.append(
+                    models.FieldCondition(
+                        key="allowed_roles",
+                        match=models.MatchAny(any=list(valid_roles)),
+                    )
+                )
 
         q_filter = models.Filter(
             must=must_conditions,

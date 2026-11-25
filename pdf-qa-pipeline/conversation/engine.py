@@ -70,6 +70,9 @@ FILLER_PHRASES = [
 ]
 
 
+from dataclasses import asdict, dataclass, field
+
+
 @dataclass
 class Citation:
     chunk_id: str
@@ -92,6 +95,7 @@ class ConverseResult:
     state_summary: dict[str, Any]
     trace_id: str
     timings: dict[str, float]
+    sentence_verdicts: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -156,7 +160,10 @@ class ConversationEngine:
         *,
         graph_enabled: Optional[bool] = None,
         step_callback: Optional[Callable[[str], None]] = None,
+        user_roles: Optional[Sequence[str]] = None,
+        user_role: Optional[str] = None,
     ) -> ConverseResult:
+        effective_roles = list(user_roles) if user_roles else ([user_role] if user_role else None)
         lock = _get_session_lock(session_id)
         with lock:
             if step_callback:
@@ -226,6 +233,7 @@ class ConversationEngine:
                                 start_total=start_total,
                                 from_state="awaiting_confirmation",
                                 is_popped_continue=True,
+                                user_roles=effective_roles,
                             )
 
                     elif intent == "decline_done":
@@ -304,6 +312,19 @@ class ConversationEngine:
                             trace_id=trace_id,
                         )
 
+                # Check for meta / capability questions before dense retrieval
+                if self.router.is_capability_query(user_message):
+                    return self._generate_capability_response(
+                        session_id=session_id,
+                        turn_id=turn_id,
+                        message_id=message_id,
+                        user_message=user_message,
+                        user_roles=effective_roles,
+                        trace_id=trace_id,
+                        start_total=start_total,
+                        step_callback=step_callback,
+                    )
+
                 # 3. Memory packet & Condensation
                 t0 = time.perf_counter()
                 mem_packet = self.state_manager.get_memory_packet(session_id)
@@ -362,6 +383,7 @@ class ConversationEngine:
                     timings_accum=timings,
                     flags_accum=flags,
                     step_callback=step_callback,
+                    user_roles=effective_roles,
                 )
 
     def _process_subquestion(
@@ -382,6 +404,7 @@ class ConversationEngine:
         timings_accum: Optional[dict[str, float]] = None,
         flags_accum: Optional[list[str]] = None,
         step_callback: Optional[Callable[[str], None]] = None,
+        user_roles: Optional[Sequence[str]] = None,
     ) -> ConverseResult:
         timings = dict(timings_accum or {})
         flags = list(flags_accum or [])
@@ -405,6 +428,7 @@ class ConversationEngine:
             graph_enabled=graph_enabled,
             session_id=session_id,
             trace_id=trace_id,
+            user_roles=user_roles,
         )
         timings["retrieval_ms"] = (time.perf_counter() - t0) * 1000.0
 
@@ -472,12 +496,15 @@ class ConversationEngine:
             if any(did and did != "general" for did in t.get("domain_ids", []))
         ]
 
+        has_retrieval_evidence = bool(ret_res.hits and any(float(h.get("score", 0.0)) >= 0.68 for h in ret_res.hits))
+
         term_domain_match = bool(
             domain_id
             or ret_res.active_domains
             or ret_res.question_machinery
             or matched_terms
             or has_taxonomy_match
+            or has_retrieval_evidence
         )
 
 
@@ -588,6 +615,12 @@ class ConversationEngine:
                 "page_numbers": chunk.page_numbers,
                 "text": chunk.text,
                 "content": chunk.text,
+                "source_type": getattr(chunk, "source_type", None) or "pdf",
+                "source_url": getattr(chunk, "source_url", None),
+                "canonical_url": getattr(chunk, "canonical_url", None),
+                "page_title": getattr(chunk, "page_title", None),
+                "heading_anchor": getattr(chunk, "heading_anchor", None),
+                "retrieved_at": getattr(chunk, "retrieved_at", None),
             }
 
         # Build prompt messages
@@ -624,10 +657,18 @@ class ConversationEngine:
                 messages=llm_messages,
                 component="conversation.answer",
                 metadata={"session_id": session_id, "tag": f"chat:{session_id}"},
-                options={"temperature": 0.1, "num_ctx": self.num_ctx},
+                options={
+                    "temperature": 0.1,
+                    "num_ctx": self.num_ctx,
+                    "num_predict": 512,
+                    "repeat_penalty": 1.1,
+                },
             )
             if isinstance(resp, dict):
-                raw_answer = str(resp.get("message", {}).get("content", "")).strip()
+                msg = resp.get("message")
+                if not msg and "choices" in resp and resp["choices"]:
+                    msg = resp["choices"][0].get("message")
+                raw_answer = str(msg.get("content", "") if isinstance(msg, dict) else (msg or "")).strip()
             else:
                 msg = getattr(resp, "message", None)
                 raw_answer = str(getattr(msg, "content", "") if msg else resp).strip()
@@ -763,6 +804,12 @@ class ConversationEngine:
                     "content": c_text,
                     "index": idx,
                     "source_index": idx,
+                    "source_type": s.get("source_type", "pdf"),
+                    "source_url": s.get("source_url"),
+                    "canonical_url": s.get("canonical_url"),
+                    "page_title": s.get("page_title"),
+                    "heading_anchor": s.get("heading_anchor"),
+                    "retrieved_at": s.get("retrieved_at"),
                 })
                 cited_chunk_ids.append(s["chunk_id"])
 
@@ -812,6 +859,7 @@ class ConversationEngine:
             llm_messages=llm_messages,
             tokens=prompt_tokens,
             truncated=truncated,
+            sentence_verdicts=verify_res.get("sentence_verdicts", []),
         )
 
     def _finalize_outcome(
@@ -834,6 +882,7 @@ class ConversationEngine:
         llm_messages: Optional[list[dict[str, Any]]] = None,
         tokens: int = 0,
         truncated: bool = False,
+        sentence_verdicts: Optional[list[dict[str, Any]]] = None,
     ) -> ConverseResult:
         # Check pending queue to append CLOSING LINE offer
         pending_items = self.state_manager.get_pending_queue(session_id)
@@ -914,6 +963,133 @@ class ConversationEngine:
             state_summary=self.state_manager.get_session_state(session_id),
             trace_id=trace_id,
             timings=timings,
+            sentence_verdicts=sentence_verdicts or [],
+        )
+
+    def _get_accessible_docs_for_roles(self, user_roles: Optional[Sequence[str]]) -> list[dict[str, Any]]:
+        db_path = Path(__file__).resolve().parents[2] / "pdf-qa-webapp" / "backend" / "data" / "webapp.db"
+        if not db_path.exists():
+            return []
+        effective = set(r.strip().lower() for r in (user_roles or ["all"]) if r and r.strip())
+        if not effective:
+            effective = {"all"}
+        is_admin = "admin" in effective or "all" in effective
+        docs: list[dict[str, Any]] = []
+        try:
+            import sqlite3
+            with sqlite3.connect(str(db_path)) as conn:
+                conn.row_factory = sqlite3.Row
+                rows = conn.execute("SELECT filename, doc_type, allowed_roles FROM documents WHERE status = 'active'").fetchall()
+                for r in rows:
+                    raw_roles = r["allowed_roles"]
+                    try:
+                        allowed = set(x.strip().lower() for x in json.loads(raw_roles)) if raw_roles else {"all"}
+                    except Exception:
+                        allowed = {"all"}
+                    if is_admin or "all" in allowed or bool(effective.intersection(allowed)):
+                        docs.append({
+                            "filename": r["filename"],
+                            "doc_type": r["doc_type"],
+                            "allowed_roles": list(allowed),
+                        })
+        except Exception as e:
+            logger.warning("Failed to query documents for capability prompt: %s", e)
+        return docs
+
+    def _generate_capability_response(
+        self,
+        session_id: str,
+        turn_id: str,
+        message_id: str,
+        user_message: str,
+        user_roles: Optional[Sequence[str]],
+        trace_id: str,
+        start_total: float,
+        step_callback: Optional[Callable[[str], None]] = None,
+    ) -> ConverseResult:
+        if step_callback:
+            step_callback("Consulting role-based capability directory...")
+
+        roles_list = [r.strip() for r in (user_roles or ["all"]) if r and r.strip()]
+        if not roles_list:
+            roles_list = ["all"]
+        role_label = ", ".join(roles_list)
+
+        accessible_docs = self._get_accessible_docs_for_roles(roles_list)
+        if accessible_docs:
+            docs_lines = []
+            for d in accessible_docs:
+                clean_name = d["filename"].replace("_", " ").replace(".pdf", "").title()
+                docs_lines.append(f"- **{clean_name}** (`{d['filename']}`)")
+            docs_summary = "\n".join(docs_lines)
+        else:
+            docs_summary = "General standard operating procedures and regulatory guidelines."
+
+        system_prompt = (
+            "You are ZongoVita, an enterprise AI assistant for grounded technical documentation, Standard Operating Procedures (SOPs), and regulatory compliance.\n"
+            "The user is asking about your capabilities, identity, or what they can ask you.\n\n"
+            f"Active User Role: {role_label}\n"
+            "Documents and manuals accessible to this user's role in the system:\n"
+            f"{docs_summary}\n\n"
+            "Guidelines for your response:\n"
+            "1. Introduce yourself as ZongoVita, the grounded documentation and technical assistant.\n"
+            f"2. Acknowledge the user's active role ({role_label}) and explain that document access is governed by Role-Based Access Control (RBAC).\n"
+            "3. Clearly list the specific documents, manuals, and domains they can currently search and query based on their role permissions.\n"
+            "4. Provide 3 to 4 realistic, high-value example questions they can ask right now based on those accessible documents.\n"
+            "5. Mention that all your answers are strictly grounded in the ingested files with verifiable inline citations.\n"
+            "6. Keep the response organized, engaging, and professional using clear markdown bullet points."
+        )
+
+        try:
+            resp = llm_client.chat(
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_message},
+                ],
+                component="conversation.capability",
+                metadata={"session_id": session_id, "tag": f"chat:{session_id}" if session_id else "chat"},
+                options={"temperature": 0.3},
+            )
+            answer = (resp.get("content") or "").strip()
+            if not answer:
+                answer = (
+                    f"Hello! I am ZongoVita, your grounded documentation assistant.\n\n"
+                    f"You are currently operating under the **{role_label}** role. You have access to:\n"
+                    f"{docs_summary}\n\n"
+                    f"You can ask me technical, operational, or regulatory questions grounded in these materials."
+                )
+        except Exception as exc:
+            logger.error("Capability LLM call failed: %s", exc)
+            answer = (
+                f"Hello! I am ZongoVita, your grounded technical documentation assistant.\n\n"
+                f"Under your active role (**{role_label}**), you have access to the following indexed documents:\n"
+                f"{docs_summary}\n\n"
+                f"Feel free to ask questions regarding procedures, standards, and equipment covered in these manuals."
+            )
+
+        turn_rec = TurnRecord(
+            turn_id=turn_id,
+            session_id=session_id,
+            message_id=message_id,
+            user_message=user_message,
+            condensed_question=user_message,
+            assistant_message=answer,
+            outcome_type="capability_answered",
+        )
+        self.state_manager.record_turn(turn_rec)
+
+        elapsed_total = (time.perf_counter() - start_total) * 1000.0
+        return ConverseResult(
+            answer=answer,
+            outcome_type="capability_answered",
+            citations=[],
+            retrieved=[],
+            domains_answered=[],
+            pending=[asdict(p) for p in self.state_manager.get_pending_queue(session_id)],
+            flags=["capability_overview"],
+            state_summary=self.state_manager.get_session_state(session_id),
+            trace_id=trace_id,
+            timings={"total_ms": elapsed_total},
         )
 
 
@@ -934,6 +1110,8 @@ def converse(
     *,
     graph_enabled: Optional[bool] = None,
     step_callback: Optional[Callable[[str], None]] = None,
+    user_roles: Optional[Sequence[str]] = None,
+    user_role: Optional[str] = None,
 ) -> ConverseResult:
     """Public programmatic conversation entrypoint."""
     engine = get_conversation_engine()
@@ -943,4 +1121,6 @@ def converse(
         user_message=user_message,
         graph_enabled=graph_enabled,
         step_callback=step_callback,
+        user_roles=user_roles,
+        user_role=user_role,
     )

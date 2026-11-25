@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any, AsyncGenerator, Optional
 
 import pymupdf
-from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect, status
+from fastapi import APIRouter, Body, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect, status
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -120,7 +120,7 @@ def _extract_text_fast(pdf_path: str | Path) -> str:
 
 
 async def _assemble_chunks_with_progress(
-    pdf_path: str, doc_id: str
+    pdf_path: str, doc_id: str, allowed_roles: list[str] | None = None
 ) -> AsyncGenerator[dict[str, Any], list[Chunk]]:
     """Yields live progress updates while generating chunks.
 
@@ -299,8 +299,10 @@ async def _assemble_chunks_with_progress(
                 }
                 await asyncio.sleep(0.01)
 
+            roles_to_set = list(allowed_roles or ["all"])
             for ch, vec in zip(refined_chunks, all_vecs):
                 ch.embedding = vec
+                ch.allowed_roles = roles_to_set
 
             vstore = VectorStore()
             await asyncio.to_thread(
@@ -354,6 +356,10 @@ async def upload_document(
     stream: bool = Query(
         default=False,
         description="Set to true to stream live ingestion progress as Server-Sent Events (SSE)",
+    ),
+    roles: Optional[str] = Form(
+        default=None,
+        description="JSON array or comma-separated list of allowed roles",
     ),
 ):
     """Uploads a PDF, runs deduplication checks, and handles ingestion.
@@ -476,16 +482,27 @@ async def upload_document(
     shutil.move(str(temp_save_path), str(final_pdf_path))
     file_hash = dedup_service.hasher.compute(file_bytes)
 
+    # Parse allowed_roles list
+    role_list = ["all"]
+    if roles:
+        try:
+            parsed = json.loads(roles)
+            role_list = parsed if isinstance(parsed, list) else [str(parsed)]
+        except Exception:
+            role_list = [r.strip() for r in roles.split(",") if r.strip()]
+    if not role_list:
+        role_list = ["all"]
+
     from graph import build_graph
 
     # If streaming progress requested via SSE
     if stream:
         async def progress_stream() -> AsyncGenerator[str, None]:
-            yield f"data: {json.dumps({'type': 'start', 'doc_id': doc_id, 'filename': file.filename})}\n\n"
+            yield f"data: {json.dumps({'type': 'start', 'doc_id': doc_id, 'filename': file.filename, 'roles': role_list})}\n\n"
 
             chunks: list[Chunk] = []
             is_scanned = False
-            async for event in _assemble_chunks_with_progress(str(final_pdf_path), doc_id):
+            async for event in _assemble_chunks_with_progress(str(final_pdf_path), doc_id, allowed_roles=role_list):
                 if event.get("type") == "chunks_assembled":
                     chunks = event.get("chunks", [])
                     is_scanned = event.get("is_scanned", False)
@@ -501,20 +518,21 @@ async def upload_document(
                 status="active",
                 chunk_count=len(chunks),
                 doc_type="scanned" if is_scanned else "digital",
+                allowed_roles=role_list,
             )
             chat_store.save_chunks(chunks)
 
             # Trigger non-blocking knowledge graph build in background
             asyncio.create_task(asyncio.to_thread(build_graph, chunks))
 
-            yield f"data: {json.dumps({'type': 'complete', 'doc_id': doc_id, 'chunks_count': len(chunks), 'is_scanned': is_scanned, 'message': 'Document ingested successfully. Chunks are ready for review.'})}\n\n"
+            yield f"data: {json.dumps({'type': 'complete', 'doc_id': doc_id, 'chunks_count': len(chunks), 'roles': role_list, 'is_scanned': is_scanned, 'message': 'Document ingested successfully. Chunks are ready for review.'})}\n\n"
 
         return StreamingResponse(progress_stream(), media_type="text/event-stream")
 
     # Non-streaming fallback: runs assembly and returns final result
     chunks: list[Chunk] = []
     is_scanned = False
-    async for event in _assemble_chunks_with_progress(str(final_pdf_path), doc_id):
+    async for event in _assemble_chunks_with_progress(str(final_pdf_path), doc_id, allowed_roles=role_list):
         if event.get("type") == "chunks_assembled":
             chunks = event.get("chunks", [])
             is_scanned = event.get("is_scanned", False)
@@ -527,6 +545,7 @@ async def upload_document(
         status="active",
         chunk_count=len(chunks),
         doc_type="scanned" if is_scanned else "digital",
+        allowed_roles=role_list,
     )
     chat_store.save_chunks(chunks)
 
@@ -721,6 +740,35 @@ async def get_document_file(doc_id: str):
         filename=filename,
         content_disposition_type="inline",
     )
+
+
+@router.patch("/{doc_id}/roles")
+async def update_document_roles_endpoint(
+    doc_id: str,
+    payload: dict[str, Any] = Body(...),
+) -> dict[str, Any]:
+    """Updates assigned roles for a document in SQLite and Qdrant chunk payloads."""
+    roles = payload.get("roles")
+    if roles is None or not isinstance(roles, list):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Payload must include a 'roles' list.",
+        )
+    chat_store.update_document_roles(doc_id, roles)
+    try:
+        from qdrant_client import models as qmodels
+        from retrieval.vector_store import VectorStore
+        vstore = VectorStore()
+        vstore.client.set_payload(
+            collection_name=vstore.collection_name,
+            payload={"allowed_roles": roles},
+            points=qmodels.Filter(
+                must=[qmodels.FieldCondition(key="doc_id", match=qmodels.MatchValue(value=doc_id))]
+            ),
+        )
+    except Exception:
+        pass
+    return {"status": "updated", "doc_id": doc_id, "allowed_roles": roles}
 
 
 @router.delete("")
