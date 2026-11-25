@@ -72,6 +72,8 @@ class AdminPage {
     this.btnBulkApproveAll = document.getElementById("btn-bulk-approve-all");
     this.reviewFilterButtons = document.querySelectorAll(".review-filter-btn");
     this.rowTimers = {};
+    this.syncingSources = new Set();
+    this._toastTimeout = null;
 
     // Edit Chunk Modal
     this.modalEditChunk = document.getElementById("modal-edit-chunk");
@@ -367,6 +369,15 @@ class AdminPage {
       }
 
       if (!this.sourcesTableBody) return;
+
+      // Clean up previous active row timer intervals before re-rendering!
+      Object.keys(this.rowTimers).forEach((name) => {
+        if (this.rowTimers[name]?.intervalId) {
+          clearInterval(this.rowTimers[name].intervalId);
+        }
+      });
+      this.rowTimers = {};
+
       this.sourcesTableBody.innerHTML = "";
 
       if (sources.length === 0) {
@@ -394,7 +405,7 @@ class AdminPage {
           const schedules = this._getSavedSchedules();
           let sched = schedules[s.name];
           if (!sched) {
-            // Default: auto-repeating every 3 hours as requested
+            // Default: 3h preset, but enabled: false until user activates it
             sched = {
               days: 0,
               hours: 3,
@@ -402,18 +413,21 @@ class AdminPage {
               secs: 0,
               totalSec: 10800,
               repeat: true,
-              enabled: true,
-              nextRun: Date.now() + 10800 * 1000,
+              enabled: false,
+              nextRun: null,
             };
             this._saveSchedule(s.name, sched);
           }
 
           const isTimerActive = !!sched.enabled;
-          let remaining = Math.max(0, Math.floor(((sched.nextRun || (Date.now() + sched.totalSec * 1000)) - Date.now()) / 1000));
-          if (remaining <= 0 && isTimerActive) {
-            remaining = sched.totalSec;
-            sched.nextRun = Date.now() + sched.totalSec * 1000;
-            this._saveSchedule(s.name, sched);
+          let remaining = sched.totalSec || 10800;
+          if (isTimerActive && sched.nextRun) {
+            remaining = Math.max(0, Math.floor((sched.nextRun - Date.now()) / 1000));
+            if (remaining <= 0) {
+              remaining = sched.totalSec || 10800;
+              sched.nextRun = Date.now() + remaining * 1000;
+              this._saveSchedule(s.name, sched);
+            }
           }
           const activeFormatted = this._formatCountdown(remaining);
 
@@ -552,13 +566,14 @@ class AdminPage {
 
   startRowTimer(sourceName, tr, existingSched = null, initialRemaining = null) {
     const safeName = this._safeId(sourceName);
-    const daysInput = tr.querySelector(".row-timer-days");
-    const hoursInput = tr.querySelector(".row-timer-hours");
-    const minsInput = tr.querySelector(".row-timer-mins");
-    const secInput = tr.querySelector(".row-timer-sec");
-    const repeatCheck = tr.querySelector(".row-timer-repeat");
-    const ctrlDiv = tr.querySelector(`#row-ctrl-${safeName}`);
-    const activeDiv = tr.querySelector(`#row-active-${safeName}`);
+    const rowEl = tr || document.querySelector(`#row-ctrl-${safeName}`)?.closest("tr");
+    const daysInput = rowEl ? rowEl.querySelector(".row-timer-days") : null;
+    const hoursInput = rowEl ? rowEl.querySelector(".row-timer-hours") : null;
+    const minsInput = rowEl ? rowEl.querySelector(".row-timer-mins") : null;
+    const secInput = rowEl ? rowEl.querySelector(".row-timer-sec") : null;
+    const repeatCheck = rowEl ? rowEl.querySelector(".row-timer-repeat") : null;
+    const ctrlDiv = document.querySelector(`#row-ctrl-${safeName}`);
+    const activeDiv = document.querySelector(`#row-active-${safeName}`);
     const digitsSpan = activeDiv ? activeDiv.querySelector(".row-timer-digits") : null;
 
     let sched = existingSched;
@@ -583,19 +598,27 @@ class AdminPage {
         nextRun: Date.now() + totalSec * 1000,
       };
       this._saveSchedule(sourceName, sched);
+    } else {
+      sched.enabled = true;
+      if (!sched.nextRun || sched.nextRun <= Date.now()) {
+        sched.nextRun = Date.now() + (sched.totalSec || 10800) * 1000;
+      }
+      this._saveSchedule(sourceName, sched);
     }
 
-    const totalSec = sched.totalSec;
+    const totalSec = sched.totalSec || 10800;
     const repeat = sched.repeat !== false;
     let remaining = initialRemaining !== null ? initialRemaining : totalSec;
 
-    if (this.rowTimers[sourceName]) {
+    if (this.rowTimers[sourceName]?.intervalId) {
       clearInterval(this.rowTimers[sourceName].intervalId);
     }
 
     if (ctrlDiv) ctrlDiv.classList.add("hidden");
     if (activeDiv) activeDiv.classList.remove("hidden");
     if (digitsSpan) digitsSpan.textContent = this._formatCountdown(remaining);
+
+    let isTriggering = false;
 
     const intervalId = setInterval(async () => {
       remaining -= 1;
@@ -609,21 +632,32 @@ class AdminPage {
       }
 
       if (remaining <= 0) {
-        if (currentDigits) currentDigits.textContent = "Syncing...";
-        try {
-          await this.runSync(sourceName);
-        } catch (err) {
-          console.error("Auto recurring sync failed for", sourceName, err);
-        }
+        if (isTriggering) return;
+        isTriggering = true;
 
+        if (currentDigits) currentDigits.textContent = "Syncing...";
+
+        // Reset timer immediately for next cycle if repeating, or cancel
         if (sched && sched.repeat !== false) {
           remaining = totalSec;
           sched.nextRun = Date.now() + totalSec * 1000;
           this._saveSchedule(sourceName, sched);
           if (this.rowTimers[sourceName]) this.rowTimers[sourceName].remaining = remaining;
-          if (currentDigits) currentDigits.textContent = this._formatCountdown(remaining);
         } else {
           this.cancelRowTimer(sourceName);
+        }
+
+        try {
+          await this.runSync(sourceName, false); // Automated sync: no blocking confirm dialog!
+        } catch (err) {
+          console.error("Auto recurring sync failed for", sourceName, err);
+        } finally {
+          isTriggering = false;
+          const freshActive = document.querySelector(`#row-active-${safeName}`);
+          const freshDigits = freshActive ? freshActive.querySelector(".row-timer-digits") : null;
+          if (freshDigits && sched && sched.repeat !== false) {
+            freshDigits.textContent = this._formatCountdown(remaining);
+          }
         }
       }
     }, 1000);
@@ -639,6 +673,7 @@ class AdminPage {
     const sched = this._getSavedSchedules()[sourceName];
     if (sched) {
       sched.enabled = false;
+      sched.nextRun = null;
       this._saveSchedule(sourceName, sched);
     }
     const safeName = this._safeId(sourceName);
@@ -772,8 +807,19 @@ class AdminPage {
     if (this.modalPreviewSource) this.modalPreviewSource.classList.add("hidden");
   }
 
-  async runSync(name) {
-    if (!confirm(`Trigger live sync for source '${name}' now?`)) return;
+  async runSync(name, isManual = true) {
+    if (this.syncingSources.has(name)) {
+      this.showToast(`Sync for '${name}' is already in progress.`, "warning");
+      return;
+    }
+
+    if (isManual) {
+      if (!confirm(`Trigger live sync for source '${name}' now?`)) return;
+    }
+
+    this.syncingSources.add(name);
+    this.showToast(`Starting live sync for '${name}'...`, "info");
+
     try {
       const res = await api.syncAdminSource(name);
       await Promise.allSettled([
@@ -785,12 +831,16 @@ class AdminPage {
       ]);
 
       if (res && (res.status === "removal_skipped" || res.warning || (res.counts && res.counts.crawled === 0))) {
-        alert(`Sync Notice: ${res.warning || "0 pages were crawled during this run. The false-removal guard was triggered."}`);
+        this.showToast(`Sync Notice (${name}): ${res.warning || "0 pages were crawled. The false-removal guard was triggered."}`, "warning");
       } else if (res && res.counts && (res.counts.changed > 0 || res.counts.staged_chunks > 0)) {
-        alert(`Sync Complete: ${res.counts.changed || 0} page(s) changed, ${res.counts.staged_chunks || 0} chunk(s) staged. Go to Tab 2 (Changes) to view diffs and Tab 3 (Review Queue) to approve.`);
+        this.showToast(`Sync Complete (${name}): ${res.counts.changed || 0} page(s) changed, ${res.counts.staged_chunks || 0} chunk(s) staged. Check Tab 2 (Changes) and Tab 3 (Review).`, "success");
+      } else {
+        this.showToast(`Sync Complete (${name}): Content is up to date.`, "info");
       }
     } catch (err) {
-      alert(`Sync trigger failed: ${err.message}`);
+      this.showToast(`Sync trigger failed (${name}): ${err.message}`, "error");
+    } finally {
+      this.syncingSources.delete(name);
     }
   }
 
@@ -798,9 +848,10 @@ class AdminPage {
     if (!confirm(`Are you sure you want to delete source '${name}'?`)) return;
     try {
       await api.deleteAdminSource(name, true);
+      this.showToast(`Deleted source '${name}'.`, "success");
       await this.loadSources();
     } catch (err) {
-      alert(`Delete failed: ${err.message}`);
+      this.showToast(`Delete failed: ${err.message}`, "error");
     }
   }
 
@@ -1045,7 +1096,7 @@ class AdminPage {
       this._displayChunk(chunks[0]);
       this.modalEditChunk.classList.remove("hidden");
     } catch (err) {
-      alert(`Failed to load chunks: ${err.message}`);
+      this.showToast(`Failed to load chunks: ${err.message}`, "error");
     }
   }
 
@@ -1093,22 +1144,24 @@ class AdminPage {
         const found = this.currentInspectedChunks.find((c) => c.chunk_id === this.editingChunkId);
         if (found) found.content = newContent;
       }
+      this.showToast("Chunk edits saved successfully.", "success");
       if (this.editChunkStatusNote) {
         this.editChunkStatusNote.textContent = `Chunk saved at ${new Date().toLocaleTimeString()}`;
       }
       await this.loadReviewItems();
     } catch (err) {
-      alert(`Failed to edit chunk: ${err.message}`);
+      this.showToast(`Failed to edit chunk: ${err.message}`, "error");
     }
   }
 
   async approveItem(itemId) {
     try {
       await api.approveAdminReviewItem(itemId);
+      this.showToast(`Approved item #${itemId}.`, "success");
       await this.loadReviewItems();
       await this.loadDataCounts();
     } catch (err) {
-      alert(`Approval failed: ${err.message}`);
+      this.showToast(`Approval failed: ${err.message}`, "error");
     }
   }
 
@@ -1117,9 +1170,10 @@ class AdminPage {
     if (reason === null) return;
     try {
       await api.rejectAdminReviewItem(itemId, reason);
+      this.showToast(`Rejected item #${itemId}.`, "info");
       await this.loadReviewItems();
     } catch (err) {
-      alert(`Rejection failed: ${err.message}`);
+      this.showToast(`Rejection failed: ${err.message}`, "error");
     }
   }
 
@@ -1127,11 +1181,11 @@ class AdminPage {
     if (!confirm("Bulk approve all unflagged pending review items (Decision D4)?")) return;
     try {
       const res = await api.bulkApproveAdminUnflagged();
-      alert(`Bulk approval complete: ${res.approved_items_count} items approved, ${res.indexed_chunks_count} chunks indexed.`);
+      this.showToast(`Bulk approval complete: ${res.approved_items_count} items approved, ${res.indexed_chunks_count} chunks indexed.`, "success");
       await this.loadReviewItems();
       await this.loadDataCounts();
     } catch (err) {
-      alert(`Bulk approve failed: ${err.message}`);
+      this.showToast(`Bulk approve failed: ${err.message}`, "error");
     }
   }
 
@@ -1139,11 +1193,11 @@ class AdminPage {
     if (!confirm("Force approve ALL pending review items (including flagged items)?")) return;
     try {
       const res = await api.bulkApproveAdminAll();
-      alert(`Bulk approval complete: ${res.approved_items_count} items approved, ${res.indexed_chunks_count} chunks indexed.`);
+      this.showToast(`Bulk approval complete: ${res.approved_items_count} items approved, ${res.indexed_chunks_count} chunks indexed.`, "success");
       await this.loadReviewItems();
       await this.loadDataCounts();
     } catch (err) {
-      alert(`Bulk approve failed: ${err.message}`);
+      this.showToast(`Bulk approve failed: ${err.message}`, "error");
     }
   }
 
@@ -1189,7 +1243,7 @@ class AdminPage {
         include_web: includeWeb,
       });
       this.closeClearModal();
-      alert("Purge completed successfully with automated backup created.");
+      this.showToast("Purge completed successfully with automated backup created.", "success");
       await this.loadDataCounts();
       await this.loadSources();
     } catch (err) {
@@ -1238,9 +1292,10 @@ class AdminPage {
       await api.createRole(name, desc);
       this.newRoleNameInput.value = "";
       this.newRoleDescInput.value = "";
+      this.showToast(`Role '${name}' created successfully.`, "success");
       await this.loadRoles();
     } catch (err) {
-      alert(`Failed to add role: ${err.message}`);
+      this.showToast(`Failed to add role: ${err.message}`, "error");
     }
   }
 
@@ -1248,9 +1303,10 @@ class AdminPage {
     if (!confirm(`Delete custom role '${roleName}'?`)) return;
     try {
       await api.deleteRole(roleName);
+      this.showToast(`Deleted role '${roleName}'.`, "info");
       await this.loadRoles();
     } catch (err) {
-      alert(`Failed to delete role: ${err.message}`);
+      this.showToast(`Failed to delete role: ${err.message}`, "error");
     }
   }
 
@@ -1261,13 +1317,13 @@ class AdminPage {
   startCountdownScrape() {
     const sourceName = this.timedScrapeSourceSelect ? this.timedScrapeSourceSelect.value : "";
     if (!sourceName) {
-      alert("Please select a target web source for the timed scrape.");
+      this.showToast("Please select a target web source for the timed scrape.", "warning");
       return;
     }
 
     const sec = parseInt(this.timedScrapeDelayInput.value, 10) || 30;
     if (sec < 3) {
-      alert("Please enter a delay of at least 3 seconds.");
+      this.showToast("Please enter a delay of at least 3 seconds.", "warning");
       return;
     }
 
@@ -1320,8 +1376,9 @@ class AdminPage {
 
         try {
           await api.triggerAdminSync(sourceName);
+          this.showToast(`Timed scrape initiated for '${sourceName}'.`, "success");
         } catch (err) {
-          alert(`Timed scrape trigger error: ${err.message}`);
+          this.showToast(`Timed scrape trigger error: ${err.message}`, "error");
         }
 
         setTimeout(() => {
@@ -1359,7 +1416,7 @@ class AdminPage {
     e.preventDefault();
     const file = this.adminPdfUploadInput?.files?.[0];
     if (!file) {
-      alert("Please select a PDF file to upload.");
+      this.showToast("Please select a PDF file to upload.", "warning");
       return;
     }
 
@@ -1554,9 +1611,9 @@ class AdminPage {
       await api.updateDocumentRoles(this.currentAdminEditingDocId, rolesToSave);
       this.closeAdminDocRoleModal();
       await this.loadAdminDocRoles();
-      alert(`Updated document role access to: [${rolesToSave.join(", ")}].`);
+      this.showToast(`Updated document role access to: [${rolesToSave.join(", ")}].`, "success");
     } catch (err) {
-      alert(`Failed to update document roles: ${err.message}`);
+      this.showToast(`Failed to update document roles: ${err.message}`, "error");
     }
   }
 
@@ -1569,6 +1626,39 @@ class AdminPage {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#039;");
+  }
+
+  showToast(message, type = "info") {
+    let toast = document.getElementById("admin-global-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "admin-global-toast";
+      document.body.appendChild(toast);
+    }
+    const bgMap = {
+      success: "bg-emerald-600 text-white",
+      error: "bg-rose-600 text-white",
+      warning: "bg-amber-600 text-white",
+      info: "bg-slate-800 text-white border border-slate-700",
+    };
+    const iconMap = {
+      success: "check_circle",
+      error: "error",
+      warning: "warning",
+      info: "info",
+    };
+    toast.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-lg shadow-2xl text-xs font-semibold transition-all transform duration-300 pointer-events-auto ${bgMap[type] || bgMap.info}`;
+    toast.innerHTML = `
+      <span class="material-symbols-outlined text-[18px]">${iconMap[type] || "info"}</span>
+      <span>${this._escape(message)}</span>
+    `;
+    requestAnimationFrame(() => {
+      toast.classList.remove("translate-y-10", "opacity-0");
+    });
+    clearTimeout(this._toastTimeout);
+    this._toastTimeout = setTimeout(() => {
+      toast.classList.add("translate-y-10", "opacity-0");
+    }, 4500);
   }
 }
 
