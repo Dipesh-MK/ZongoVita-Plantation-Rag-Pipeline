@@ -261,6 +261,33 @@ class StateManager:
             timestamp=row["timestamp"],
         )
 
+    def get_recent_turns(self, session_id: str, limit: int = 5) -> list[TurnRecord]:
+        conn = self._get_conn()
+        rows = conn.execute(
+            """
+            SELECT * FROM turns
+            WHERE session_id = ?
+            ORDER BY timestamp DESC LIMIT ?;
+            """,
+            (session_id, limit),
+        ).fetchall()
+        return [
+            TurnRecord(
+                turn_id=row["turn_id"],
+                session_id=row["session_id"],
+                message_id=row["message_id"],
+                user_message=row["user_message"],
+                condensed_question=row["condensed_question"] or "",
+                assistant_message=row["assistant_message"] or "",
+                outcome_type=row["outcome_type"] or "",
+                domains=json.loads(row["domains"] or "[]"),
+                machinery=json.loads(row["machinery"] or "[]"),
+                chunk_ids_cited=json.loads(row["chunk_ids_cited"] or "[]"),
+                timestamp=row["timestamp"],
+            )
+            for row in rows
+        ]
+
     def record_turn(self, turn: TurnRecord) -> None:
         conn = self._get_conn()
         with conn:

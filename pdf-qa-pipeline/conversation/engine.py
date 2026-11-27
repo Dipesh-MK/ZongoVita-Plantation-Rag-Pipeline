@@ -69,6 +69,22 @@ FILLER_PHRASES = [
     re.compile(r"^(?:as an ai|as an assistant)[,!.\s]+", re.IGNORECASE),
 ]
 
+NEGATIVE_REFUSAL_RE = re.compile(
+    r"(?:"
+    r"cannot be derived from (?:these|the) (?:documents|sources)|"
+    r"not related to the question|"
+    r"(?:sources|documents|provided text) (?:do not|does not|cannot) (?:discuss|mention|contain|provide|address)|"
+    r"not mentioned in (?:the|these) (?:documents|sources)|"
+    r"not found in (?:the|these) (?:documents|sources)|"
+    r"no information (?:is provided|found|available) in (?:the|these) (?:documents|sources)|"
+    r"answer cannot be found|"
+    r"neither of the sources|"
+    r"none of the (?:sources|documents) (?:contain|mention|discuss)|"
+    r"unable to answer (?:based on|from) (?:the|these) (?:sources|documents)"
+    r")",
+    re.IGNORECASE,
+)
+
 
 from dataclasses import asdict, dataclass, field
 
@@ -203,6 +219,40 @@ class ConversationEngine:
 
                 # 2. Check state machine: awaiting_confirmation handling
                 if cur_state == "awaiting_confirmation":
+                    # Check if responding to an ambiguous machinery prompt
+                    if cur_state_data.get("active_ambiguity_group_id"):
+                        recent_turns = self.state_manager.get_recent_turns(session_id, limit=2)
+                        trimmed_user = user_message.strip()
+                        if recent_turns and len(trimmed_user.split()) <= 6 and not any(w in trimmed_user.lower() for w in ("cancel", "stop", "nevermind", "quit")):
+                            prev_q = recent_turns[0].condensed_question or recent_turns[0].user_message
+                            merged_q = f"{prev_q} regarding {trimmed_user}"
+                            logger.info("Resolved ambiguity question: %s", merged_q)
+                            self.state_manager.transition_state(
+                                session_id=session_id,
+                                to_state="idle",
+                                reason="ambiguity_resolved",
+                                intent="ambiguity_choice",
+                                turn_id=turn_id,
+                                trace_id=trace_id,
+                            )
+                            return self._process_subquestion(
+                                session_id=session_id,
+                                turn_id=turn_id,
+                                message_id=message_id,
+                                user_message=user_message,
+                                sub_q_text=merged_q,
+                                domain_id=None,
+                                bridge_terms=[],
+                                graph_enabled=graph_enabled,
+                                trace_id=trace_id,
+                                start_total=start_total,
+                                from_state="idle",
+                                timings_accum=timings,
+                                flags_accum=flags,
+                                step_callback=step_callback,
+                                user_roles=effective_roles,
+                            )
+
                     intent = self.router.classify_confirmation_intent(user_message)
                     logger.info("Awaiting confirmation intent classified: %s", intent)
 
@@ -710,6 +760,33 @@ class ConversationEngine:
         if filler_stripped:
             logger.info("Stripped conversational filler phrases from answer.")
 
+        # Check for natural language negative refusal
+        if NEGATIVE_REFUSAL_RE.search(cleaned_answer) and "does not specify" not in cleaned_answer.lower():
+            logger.info("Natural language negative refusal detected; returning not_in_documents with no citations.")
+            answer = TEMPLATE_NOT_FOUND
+            outcome_type = "not_in_documents"
+            flags.append("not_in_documents")
+            return self._finalize_outcome(
+                session_id=session_id,
+                turn_id=turn_id,
+                message_id=message_id,
+                user_message=user_message,
+                condensed_question=sub_q_text,
+                answer=answer,
+                outcome_type=outcome_type,
+                citations=[],
+                retrieved_chunks=ret_res.chunks,
+                domains=[domain_id] if domain_id else [],
+                machinery=ret_res.question_machinery,
+                flags=flags,
+                timings=timings,
+                trace_id=trace_id,
+                start_total=start_total,
+                llm_messages=llm_messages,
+                tokens=prompt_tokens,
+                truncated=truncated,
+            )
+
         # 3. Numeric verification
         num_ok = self._check_numbers_in_chunks(cleaned_answer, chunk_texts)
         if not num_ok:
@@ -754,20 +831,24 @@ class ConversationEngine:
             )
 
         # 5. Extract citations actually referenced in verified answer
-        referenced_indices = set(int(x) for x in re.findall(r"\[(\d+)\]", verified_text))
-        if not referenced_indices and sources_by_idx:
-            # Check lexical overlap against retrieved sources
-            ans_lower = verified_text.lower()
-            for s_idx, s_info in sources_by_idx.items():
-                s_words = [w for w in re.findall(r"\b\w{4,}\b", (s_info.get("text") or "").lower())]
-                overlap = sum(1 for w in s_words if w in ans_lower)
-                if overlap >= 3:
-                    referenced_indices.add(s_idx)
-            if not referenced_indices and 1 in sources_by_idx:
-                referenced_indices.add(1)
-            # Append citation marker to the answer text
-            marker_str = "".join(f"[{i}]" for i in sorted(list(referenced_indices)))
-            verified_text = f"{verified_text.rstrip('. ')} {marker_str}."
+        if NEGATIVE_REFUSAL_RE.search(verified_text) and "does not specify" not in verified_text.lower():
+            referenced_indices = set()
+            verified_text = re.sub(r"\s*\[\d+\]+", "", verified_text)
+        else:
+            referenced_indices = set(int(x) for x in re.findall(r"\[(\d+)\]", verified_text))
+            if not referenced_indices and sources_by_idx:
+                # Check lexical overlap against retrieved sources
+                ans_lower = verified_text.lower()
+                for s_idx, s_info in sources_by_idx.items():
+                    s_words = [w for w in re.findall(r"\b\w{4,}\b", (s_info.get("text") or "").lower())]
+                    overlap = sum(1 for w in s_words if w in ans_lower)
+                    if overlap >= 3:
+                        referenced_indices.add(s_idx)
+                if not referenced_indices and 1 in sources_by_idx:
+                    referenced_indices.add(1)
+                # Append citation marker to the answer text
+                marker_str = "".join(f"[{i}]" for i in sorted(list(referenced_indices)))
+                verified_text = f"{verified_text.rstrip('. ')} {marker_str}."
         citations: list[dict[str, Any]] = []
         cited_chunk_ids: list[str] = []
         for idx in sorted(list(referenced_indices)):
@@ -814,7 +895,10 @@ class ConversationEngine:
                 cited_chunk_ids.append(s["chunk_id"])
 
         outcome_type = "answered"
-        if unknown_mentions:
+        if not citations and (NEGATIVE_REFUSAL_RE.search(verified_text) or not verified_text):
+            outcome_type = "not_in_documents"
+            flags.append("not_in_documents")
+        elif unknown_mentions:
             outcome_type = "premise_corrected"
             flags.append("false_premise_corrected")
         elif "does not specify" in verified_text.lower() or "not specified" in verified_text.lower():

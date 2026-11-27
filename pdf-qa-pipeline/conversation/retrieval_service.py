@@ -299,16 +299,34 @@ class GroundedRetrievalService:
         # Find ambiguity groups for this role in Qdrant chunks
         all_active = self.vector_store.scroll_all_active_chunks(limit=500)
         group_id: Optional[str] = None
-        candidate_machinery: set[str] = set()
 
+        # Distinctive query keywords (excluding generic question scaffolding words)
+        distinctive_terms = [
+            w for w in re.findall(r"\b[a-zA-Z0-9_-]{3,}\b", q_lower)
+            if w not in (
+                "what", "when", "where", "which", "should", "would", "could", "have",
+                "with", "from", "about", "steps", "procedures", "procedure", "maintenance",
+                "safety", "operation", "manual", "protocol", "the", "for", "and", "are",
+                "tell", "how", "many", "must", "they", "this", "that"
+            )
+        ]
+
+        matching_machinery: set[str] = set()
         for ch in all_active:
             if ch.get("chunk_role") == matched_role and ch.get("ambiguity_group_id"):
                 group_id = ch.get("ambiguity_group_id")
-                for m in ch.get("machinery") or []:
-                    candidate_machinery.add(m)
+                c_text = (ch.get("text") or "").lower()
+                # If distinctive terms exist, chunk must match at least one distinctive term
+                if distinctive_terms:
+                    if any(t in c_text for t in distinctive_terms):
+                        for m in ch.get("machinery") or []:
+                            matching_machinery.add(m)
+                else:
+                    for m in ch.get("machinery") or []:
+                        matching_machinery.add(m)
 
-        if candidate_machinery and len(candidate_machinery) >= 2:
-            return True, group_id, sorted(list(candidate_machinery))
+        if matching_machinery and len(matching_machinery) >= 2:
+            return True, group_id, sorted(list(matching_machinery))
 
         return False, None, []
 
@@ -437,7 +455,7 @@ class GroundedRetrievalService:
         # For unclassified / general queries (such as uploaded PDFs outside the 5 pharma domains),
         # use an adaptive threshold (default 0.68) so that non-pharma documents with good semantic match pass the gate.
         if not domains:
-            general_min_score = float(os.environ.get("MIN_RETRIEVAL_SCORE_GENERAL", "0.68"))
+            general_min_score = float(os.environ.get("MIN_RETRIEVAL_SCORE_GENERAL", "0.78"))
             effective_min_score = min(effective_min_score, general_min_score)
 
         # Check Answerability Gate

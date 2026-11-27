@@ -343,3 +343,131 @@ def test_snapshots_and_restart_persistence(tmp_path: Path):
     assert snap["tokens"] == 150
     assert snap["flags"] == ["cross_domain_split"]
     assert snap["state_after"] == "awaiting_confirmation"
+
+
+def test_negative_refusal_suppresses_citations(temp_state_db):
+    """When LLM returns a natural language refusal, citations are stripped and not_in_documents is returned."""
+    mock_retriever = MagicMock()
+    fake_chunk = RetrievalChunk(
+        chunk_id="chunk-os-1",
+        text="Workplace safety requires clear evacuation routes [1].",
+        score=0.82,
+        source="vector",
+        domain_ids=[],
+        machinery=[],
+        chunk_role="safety",
+        doc_title="OSHA Guide",
+        section_title="Emergency Routes",
+        page_numbers=[1],
+    )
+    mock_retriever.retrieve.return_value = RetrievalResult(
+        chunks=[fake_chunk],
+        active_domains=[],
+        question_machinery=[],
+        machinery_filter_relaxed=False,
+        gate_passed=True,
+        is_answerable=True,
+        top_score=0.82,
+    )
+    mock_retriever.vector_store.client.get_collection.return_value.points_count = 100
+
+    engine = ConversationEngine(
+        retrieval_service=mock_retriever,
+        state_manager=temp_state_db,
+    )
+
+    with patch("observability.llm_client.chat") as mock_chat:
+        mock_chat.return_value = {
+            "message": {
+                "content": "The sources listed are focused on workplace emergencies. Therefore, the answer cannot be derived from these documents [1]."
+            }
+        }
+
+        res = engine.converse(
+            session_id="sess_neg_refusal",
+            message_id="msg_neg_1",
+            user_message="Why do employee desks have wheels?",
+        )
+
+        assert res.outcome_type == "not_in_documents"
+        assert res.answer == TEMPLATE_NOT_FOUND
+        assert len(res.citations) == 0
+        assert "not_in_documents" in res.flags
+
+
+def test_ambiguity_confirmation_resolution(temp_state_db):
+    """When in awaiting_confirmation with active ambiguity group, user response resolves context and proceeds."""
+    mock_retriever = MagicMock()
+    fake_chunk = RetrievalChunk(
+        chunk_id="chunk-chiller-1",
+        text="Chiller maintenance requires checking refrigerant pressure [1].",
+        score=0.91,
+        source="vector",
+        domain_ids=["chiller_utilities"],
+        machinery=["Chiller"],
+        chunk_role="maintenance",
+        doc_title="Chiller Manual",
+        section_title="Pressure Check",
+        page_numbers=[5],
+    )
+    mock_retriever.retrieve.return_value = RetrievalResult(
+        chunks=[fake_chunk],
+        active_domains=["chiller_utilities"],
+        question_machinery=["Chiller"],
+        machinery_filter_relaxed=False,
+        gate_passed=True,
+        is_answerable=True,
+        top_score=0.91,
+    )
+    mock_retriever.vector_store.client.get_collection.return_value.points_count = 100
+
+    engine = ConversationEngine(
+        retrieval_service=mock_retriever,
+        state_manager=temp_state_db,
+    )
+
+    # Prime state in awaiting_confirmation with ambiguity group
+    temp_state_db.transition_state(
+        session_id="sess_ambig",
+        to_state="awaiting_confirmation",
+        reason="ambiguity_detected",
+        intent="ambiguity_clarify",
+        active_ambiguity_group_id="maintenance_equip",
+    )
+    temp_state_db.record_turn(TurnRecord(
+        turn_id="turn_ambig_prev",
+        session_id="sess_ambig",
+        message_id="msg_ambig_prev",
+        user_message="What are the maintenance procedures?",
+        condensed_question="What are the maintenance procedures?",
+        assistant_message="Which machine are you referring to: Air Cooler, Chiller, Powder Blender, Pump, or Water Cooler?",
+        outcome_type="ambiguity_prompt",
+        domains=[],
+        machinery=[],
+    ))
+
+    with patch("observability.llm_client.chat") as mock_chat, \
+         patch("synthesis.verify.verify_answer") as mock_verify:
+
+        mock_chat.return_value = {
+            "message": {"content": "Chiller maintenance requires checking refrigerant pressure [1]."}
+        }
+        mock_verify.return_value = {
+            "answer": "Chiller maintenance requires checking refrigerant pressure [1].",
+            "verified": True,
+        }
+
+        res = engine.converse(
+            session_id="sess_ambig",
+            message_id="msg_ambig_user_resp",
+            user_message="chiller",
+        )
+
+        assert res.outcome_type == "answered"
+        assert len(res.citations) == 1
+        assert res.citations[0]["chunk_id"] == "chunk-chiller-1"
+        # State should now be idle
+        state = temp_state_db.get_session_state("sess_ambig")
+        assert state["state"] == "idle"
+        assert state["active_ambiguity_group_id"] is None
+
