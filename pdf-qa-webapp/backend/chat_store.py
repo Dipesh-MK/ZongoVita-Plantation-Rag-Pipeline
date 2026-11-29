@@ -636,6 +636,41 @@ class ChatStore:
             conn.execute("UPDATE documents SET allowed_roles = ? WHERE doc_id = ?", (roles_json, doc_id))
         return True
 
+    def delete_document(self, doc_id: str, *, actor: str = "ui", reason: str = "delete_document") -> bool:
+        """Permanently deletes a document and all its chunks from SQLite."""
+        chunks_before = self.count_chunks()
+        docs_before = self.count_documents()
+        with self._get_connection() as conn:
+            cur1 = conn.execute("DELETE FROM chunks WHERE doc_id = ?", (doc_id,))
+            deleted_chunks = cur1.rowcount
+            cur2 = conn.execute("DELETE FROM documents WHERE doc_id = ?", (doc_id,))
+            deleted_docs = cur2.rowcount
+        if deleted_docs > 0:
+            log_data_change(
+                store="documents",
+                operation="delete",
+                count_before=docs_before,
+                count_after=self.count_documents(),
+                affected_count=deleted_docs,
+                affected_ids_sample=[doc_id],
+                actor=actor,
+                reason=reason,
+                component="webapp.chat_store",
+            )
+            if deleted_chunks > 0:
+                log_data_change(
+                    store="chunks",
+                    operation="delete",
+                    count_before=chunks_before,
+                    count_after=self.count_chunks(),
+                    affected_count=deleted_chunks,
+                    actor=actor,
+                    reason=reason,
+                    component="webapp.chat_store",
+                )
+            return True
+        return False
+
     # -------------------------------------------------------------------------
     # Roles Management
     # -------------------------------------------------------------------------

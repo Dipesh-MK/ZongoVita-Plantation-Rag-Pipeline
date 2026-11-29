@@ -25,6 +25,7 @@ if str(PIPELINE_ROOT) not in sys.path:
     sys.path.insert(0, str(PIPELINE_ROOT))
 
 from chat_store import chat_store
+from graph.store import SQLiteGraphStore
 from maintenance.clear_chunks import (
     IngestionInProgressError,
     clear_all_chunks,
@@ -446,17 +447,69 @@ async def list_review_items(
     kind_filter: Optional[str] = Query(None, alias="kind"),
 ) -> Dict[str, Any]:
     """Returns review items (web & pdf) with flags, diff summaries, and staged counts."""
-    rdb = ReviewDB()
-    items = rdb.list_review_items(status=status_filter)
-    if kind_filter:
-        items = [it for it in items if it.kind == kind_filter]
-
     out = []
-    for it in items:
-        staged = rdb.get_staged_chunks(it.item_id)
-        d = it.to_dict()
-        d["staged_chunks_count"] = len(staged)
-        out.append(d)
+
+    # 1. Web crawl items from ReviewDB
+    if not kind_filter or kind_filter in ("web", "web_page", "all"):
+        rdb = ReviewDB()
+        items = rdb.list_review_items(status=status_filter)
+        for it in items:
+            staged = rdb.get_staged_chunks(it.item_id)
+            d = it.to_dict()
+            d["staged_chunks_count"] = len(staged)
+            out.append(d)
+
+    # 2. Ingested PDF documents from chat_store
+    if not kind_filter or kind_filter in ("pdf", "web_pdf_page", "all"):
+        try:
+            pdf_docs = chat_store.list_documents()
+            for doc in pdf_docs:
+                doc_id = doc["doc_id"]
+                chunks = chat_store.get_chunks(doc_id)
+                if not chunks:
+                    continue
+                pending_count = sum(1 for c in chunks if c.get("verification_status") in ("pending", "unverified"))
+                rejected_count = sum(1 for c in chunks if c.get("verification_status") == "rejected")
+                total_count = len(chunks)
+
+                if pending_count > 0:
+                    doc_review_status = "pending"
+                elif total_count > 0 and rejected_count == total_count:
+                    doc_review_status = "rejected"
+                else:
+                    doc_review_status = "approved"
+
+                if status_filter and doc_review_status != status_filter:
+                    continue
+
+                flags = []
+                if any(c.get("ocr_confidence") is not None and c.get("ocr_confidence", 1.0) < 0.75 for c in chunks):
+                    flags.append("ocr_low_conf")
+
+                item_id = f"pdf_{doc_id}"
+                out.append({
+                    "item_id": item_id,
+                    "kind": "pdf",
+                    "source_id": doc_id,
+                    "url_or_page": f"/documents/{doc_id}/file",
+                    "version": doc.get("version", 1),
+                    "status": doc_review_status,
+                    "flags": flags,
+                    "reviewer": None,
+                    "note": f"Ingested PDF: {doc.get('filename')}",
+                    "created_at": doc.get("uploaded_at") or datetime.now(timezone.utc).isoformat(),
+                    "decided_at": None,
+                    "page_title": doc.get("filename", "Manual"),
+                    "doc_status": "current",
+                    "doc_class": doc.get("doc_type", "digital"),
+                    "raw_content_preview": "\n\n".join(c.get("content", "") for c in chunks[:3])[:2000],
+                    "cleaned_markdown": "\n\n".join(c.get("content", "") for c in chunks[:5]),
+                    "content_hash": doc.get("file_hash", ""),
+                    "diff_summary": None,
+                    "staged_chunks_count": pending_count if doc_review_status == "pending" else total_count,
+                })
+        except Exception as exc:
+            logger.warning("Error fetching PDF review items from chat_store: %s", exc)
 
     return {"items": out, "count": len(out)}
 
@@ -464,6 +517,76 @@ async def list_review_items(
 @router.get("/review/items/{item_id}", dependencies=[Depends(verify_admin_access)])
 async def get_review_item_details(item_id: str) -> Dict[str, Any]:
     """Returns full item metadata and its staged chunks."""
+    if item_id.startswith("pdf_") or chat_store.get_document(item_id):
+        doc_id = item_id[4:] if item_id.startswith("pdf_") else item_id
+        doc = chat_store.get_document(doc_id)
+        if not doc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Review item '{item_id}' not found.",
+            )
+        chunks = chat_store.get_chunks(doc_id)
+        pending_count = sum(1 for c in chunks if c.get("verification_status") in ("pending", "unverified"))
+        rejected_count = sum(1 for c in chunks if c.get("verification_status") == "rejected")
+        total_count = len(chunks)
+
+        if pending_count > 0:
+            doc_review_status = "pending"
+        elif total_count > 0 and rejected_count == total_count:
+            doc_review_status = "rejected"
+        else:
+            doc_review_status = "approved"
+
+        flags = []
+        if any(c.get("ocr_confidence") is not None and c.get("ocr_confidence", 1.0) < 0.75 for c in chunks):
+            flags.append("ocr_low_conf")
+
+        item_dict = {
+            "item_id": item_id,
+            "kind": "pdf",
+            "source_id": doc_id,
+            "url_or_page": f"/documents/{doc_id}/file",
+            "version": doc.get("version", 1),
+            "status": doc_review_status,
+            "flags": flags,
+            "reviewer": None,
+            "note": f"Ingested PDF: {doc.get('filename')}",
+            "created_at": doc.get("uploaded_at") or datetime.now(timezone.utc).isoformat(),
+            "decided_at": None,
+            "page_title": doc.get("filename", "Manual"),
+            "doc_status": "current",
+            "doc_class": doc.get("doc_type", "digital"),
+            "raw_content_preview": "\n\n".join(c.get("content", "") for c in chunks[:3])[:2000],
+            "cleaned_markdown": "\n\n".join(c.get("content", "") for c in chunks[:5]),
+            "content_hash": doc.get("file_hash", ""),
+            "diff_summary": None,
+            "staged_chunks_count": len(chunks),
+        }
+
+        formatted_chunks = []
+        for idx, c in enumerate(chunks):
+            formatted_chunks.append({
+                "chunk_id": c["chunk_id"],
+                "item_id": item_id,
+                "content": c.get("content", ""),
+                "text": c.get("content", ""),
+                "section_path": f"Page {c.get('page', 0) + 1} • {c.get('block_type', 'text').capitalize()}",
+                "section_title": f"Page {c.get('page', 0) + 1}",
+                "chunk_role": c.get("block_type", "text"),
+                "tokens_estimate": max(1, len(c.get("content", "")) // 4),
+                "verification_status": c.get("verification_status", "pending"),
+                "status": c.get("status", "active"),
+                "page": c.get("page", 0),
+                "block_type": c.get("block_type", "text"),
+                "heading_anchor": f"page-{c.get('page', 0) + 1}",
+            })
+
+        return {
+            "item": item_dict,
+            "chunks": formatted_chunks,
+            "staged_count": len(formatted_chunks),
+        }
+
     rdb = ReviewDB()
     item = rdb.get_review_item(item_id)
     if not item:
@@ -486,6 +609,31 @@ async def approve_review_item(
     reviewer: str = "admin",
 ) -> Dict[str, Any]:
     """Approves a review item and indexes its staged chunks into vector storage."""
+    if item_id.startswith("pdf_") or chat_store.get_document(item_id):
+        doc_id = item_id[4:] if item_id.startswith("pdf_") else item_id
+        doc = chat_store.get_document(doc_id)
+        if not doc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"PDF document '{doc_id}' not found.",
+            )
+        count = chat_store.bulk_approve_document_chunks(doc_id)
+        try:
+            SQLiteGraphStore().bulk_verify_doc_edges(doc_id)
+        except Exception as ex:
+            logger.warning("Could not bulk verify graph edges for %s: %s", doc_id, ex)
+        try:
+            VectorStore().bulk_verify_doc_chunks(doc_id)
+        except Exception as ex:
+            logger.warning("Could not bulk verify vector chunks for %s: %s", doc_id, ex)
+
+        return {
+            "status": "approved",
+            "item_id": item_id,
+            "indexed_chunks": count,
+            "collection": "pdf_chunks",
+        }
+
     rdb = ReviewDB()
     item = rdb.get_review_item(item_id)
     if not item:
@@ -534,6 +682,23 @@ async def reject_review_item(
     reason: str = "Rejected in admin review queue",
 ) -> Dict[str, Any]:
     """Rejects a review item and records its hash so re-crawl does not re-queue it."""
+    if item_id.startswith("pdf_") or chat_store.get_document(item_id):
+        doc_id = item_id[4:] if item_id.startswith("pdf_") else item_id
+        doc = chat_store.get_document(doc_id)
+        if not doc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"PDF document '{doc_id}' not found.",
+            )
+        chunks = chat_store.get_chunks(doc_id)
+        for c in chunks:
+            chat_store.update_chunk(c["chunk_id"], {"verification_status": "rejected"})
+            try:
+                VectorStore().update_chunk_payload(c["chunk_id"], {"verification_status": "rejected"})
+            except Exception as ex:
+                logger.warning("Could not update chunk in vector store: %s", ex)
+        return {"status": "rejected", "item_id": item_id, "reason": reason}
+
     rdb = ReviewDB()
     item = rdb.get_review_item(item_id)
     if not item:
@@ -599,6 +764,30 @@ async def bulk_approve_unflagged(
             rdb.update_item_status(it.item_id, status="approved", reviewer=reviewer)
             approved_items += 1
 
+    # Also bulk approve pending PDF documents from chat_store
+    try:
+        pdf_docs = chat_store.list_documents()
+        for doc in pdf_docs:
+            doc_id = doc["doc_id"]
+            chunks = chat_store.get_chunks(doc_id)
+            pending_chunks = [c for c in chunks if c.get("verification_status") in ("pending", "unverified")]
+            if pending_chunks:
+                has_low_ocr = any(c.get("ocr_confidence") is not None and c.get("ocr_confidence", 1.0) < 0.75 for c in chunks)
+                if include_flagged or not has_low_ocr:
+                    cnt = chat_store.bulk_approve_document_chunks(doc_id)
+                    try:
+                        SQLiteGraphStore().bulk_verify_doc_edges(doc_id)
+                    except Exception:
+                        pass
+                    try:
+                        VectorStore().bulk_verify_doc_chunks(doc_id)
+                    except Exception:
+                        pass
+                    approved_items += 1
+                    total_chunks_indexed += cnt
+    except Exception as ex:
+        logger.warning("Error bulk approving PDF docs from chat_store: %s", ex)
+
     return {
         "status": "success",
         "approved_items_count": approved_items,
@@ -613,15 +802,33 @@ class EditChunkRequest(BaseModel):
 @router.patch("/review/chunks/{chunk_id}", dependencies=[Depends(verify_admin_access)])
 async def edit_staged_chunk(chunk_id: str, req: EditChunkRequest) -> Dict[str, Any]:
     """Edits chunk content prior to approval."""
+    # Check if chunk exists in chat_store (for ingested PDFs)
+    chunk = chat_store.get_chunk(chunk_id)
+    if chunk:
+        chat_store.update_chunk(chunk_id, {"content": req.content})
+        try:
+            SQLiteGraphStore().update_chunk_verification_status(
+                chunk_id=chunk_id,
+                verification_status=chunk.get("verification_status"),
+                content=req.content,
+            )
+        except Exception as e:
+            logger.warning("Failed syncing chunk update to Knowledge Graph: %s", e)
+        try:
+            VectorStore().update_chunk_payload(chunk_id, {"content": req.content})
+        except Exception as e:
+            logger.warning("Failed syncing chunk update to VectorStore: %s", e)
+        return {"status": "updated", "chunk_id": chunk_id}
+
     rdb = ReviewDB()
     with rdb._get_connection() as conn:
         row = conn.execute("SELECT payload, item_id FROM staged_chunks WHERE chunk_id = ?", (chunk_id,)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail=f"Chunk '{chunk_id}' not found.")
-        chunk = Chunk.model_validate_json(row["payload"])
-        chunk.content = req.content
-        chunk.content_hash = ""
-        rdb.update_staged_chunk(chunk_id, chunk)
+        chunk_obj = Chunk.model_validate_json(row["payload"])
+        chunk_obj.content = req.content
+        chunk_obj.content_hash = ""
+        rdb.update_staged_chunk(chunk_id, chunk_obj)
 
     return {"status": "updated", "chunk_id": chunk_id}
 
@@ -648,11 +855,29 @@ async def get_data_counts() -> Dict[str, Any]:
     except Exception as e:
         logger.warning("Could not count web_rules_knowledge_base: %s", e)
 
-    # 2. ReviewDB counts
+    # 2. ReviewDB counts + PDF review counts
     rdb = ReviewDB()
     review_pending = len(rdb.list_review_items(status="pending"))
     review_approved = len(rdb.list_review_items(status="approved"))
     review_rejected = len(rdb.list_review_items(status="rejected"))
+
+    try:
+        pdf_docs = chat_store.list_documents()
+        for doc in pdf_docs:
+            chunks = chat_store.get_chunks(doc["doc_id"])
+            if not chunks:
+                continue
+            p_cnt = sum(1 for c in chunks if c.get("verification_status") in ("pending", "unverified"))
+            r_cnt = sum(1 for c in chunks if c.get("verification_status") == "rejected")
+            t_cnt = len(chunks)
+            if p_cnt > 0:
+                review_pending += 1
+            elif t_cnt > 0 and r_cnt == t_cnt:
+                review_rejected += 1
+            else:
+                review_approved += 1
+    except Exception as ex:
+        logger.warning("Error getting PDF review counts: %s", ex)
 
     # 3. CrawlDB counts
     cdb = CrawlDB()

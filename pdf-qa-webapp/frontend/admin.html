@@ -336,10 +336,19 @@
       <!-- Filters & Items List -->
       <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
         <div class="p-3 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between flex-wrap gap-2">
-          <div class="flex items-center gap-3">
-            <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded bg-primary-container text-on-primary" data-status="pending">Pending</button>
-            <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface" data-status="approved">Approved</button>
-            <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface" data-status="rejected">Rejected</button>
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-outline font-semibold">Status:</span>
+              <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded bg-primary-container text-on-primary" data-status="pending">Pending</button>
+              <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface" data-status="approved">Approved</button>
+              <button class="review-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface" data-status="rejected">Rejected</button>
+            </div>
+            <div class="flex items-center gap-1.5 border-l border-outline-variant/60 pl-3">
+              <span class="text-xs text-outline font-semibold">Source:</span>
+              <button class="review-kind-filter-btn text-xs font-semibold px-2.5 py-1 rounded bg-primary-container text-on-primary" data-kind="all">All</button>
+              <button class="review-kind-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface" data-kind="pdf">PDF Chunks</button>
+              <button class="review-kind-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface" data-kind="web">Web Rules</button>
+            </div>
           </div>
           <span id="review-items-count-badge" class="font-code text-xs text-outline">0 items</span>
         </div>

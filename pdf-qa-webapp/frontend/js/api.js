@@ -183,6 +183,15 @@ export const api = {
     return res.json();
   },
 
+  async deleteDocument(docId) {
+    const res = await fetch(`${API_BASE}/documents/${encodeURIComponent(docId)}`, {
+      method: "DELETE",
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || "Failed to delete document");
+    return data;
+  },
+
   /**
    * Uploads PDF with live SSE progress callback.
    */

@@ -771,6 +771,75 @@ async def update_document_roles_endpoint(
     return {"status": "updated", "doc_id": doc_id, "allowed_roles": roles}
 
 
+@router.delete("/{doc_id}")
+async def delete_document(doc_id: str) -> dict[str, Any]:
+    """Permanently deletes an individual document from SQLite, VectorStore, Knowledge Graph, and disk."""
+    doc = chat_store.get_document(doc_id)
+    if not doc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Document '{doc_id}' not found.",
+        )
+    filename = doc.get("filename", doc_id)
+
+    # 1. Delete from SQLite webapp.db
+    chat_store.delete_document(doc_id)
+
+    # 2. Delete from Qdrant VectorStore
+    deleted_vectors = 0
+    try:
+        from qdrant_client import models as qmodels
+        from retrieval.vector_store import VectorStore
+        vs = VectorStore()
+        points, _ = vs.client.scroll(
+            collection_name=vs.collection_name,
+            scroll_filter=qmodels.Filter(
+                must=[qmodels.FieldCondition(key="doc_id", match=qmodels.MatchValue(value=doc_id))]
+            ),
+            limit=10000,
+            with_payload=False,
+            with_vectors=False,
+        )
+        if points:
+            vs.client.delete(
+                collection_name=vs.collection_name,
+                points_selector=qmodels.PointIdsList(points=[p.id for p in points]),
+            )
+            deleted_vectors = len(points)
+    except Exception as e:
+        logger.warning("Could not delete vectors for doc %s: %s", doc_id, e)
+
+    # 3. Delete from Knowledge Graph
+    deleted_edges = 0
+    try:
+        from graph.store import SQLiteGraphStore
+        gstore = SQLiteGraphStore()
+        with gstore._get_connection() as gconn:
+            cur_e = gconn.execute("DELETE FROM edges WHERE doc_id = ?", (doc_id,))
+            deleted_edges = cur_e.rowcount
+            gconn.execute("DELETE FROM chunk_sources WHERE doc_id = ?", (doc_id,))
+            gconn.execute("DELETE FROM nodes WHERE node_id NOT IN (SELECT src_node_id FROM edges UNION SELECT dst_node_id FROM edges)")
+    except Exception as e:
+        logger.warning("Could not delete graph data for doc %s: %s", doc_id, e)
+
+    # 4. Remove physical PDF file from UPLOAD_DIR
+    matched_files = list(UPLOAD_DIR.glob(f"{doc_id}_*")) + list(UPLOAD_DIR.glob(f"*{doc_id}*"))
+    for f in matched_files:
+        try:
+            f.unlink()
+        except Exception:
+            pass
+
+    return {
+        "status": "deleted",
+        "doc_id": doc_id,
+        "filename": filename,
+        "deleted_vectors": deleted_vectors,
+        "deleted_edges": deleted_edges,
+        "message": f"Permanently deleted document '{filename}' and associated chunks, vectors, and graph edges.",
+    }
+
+
 @router.delete("")
 @router.post("/clear")
 async def clear_all_documents() -> dict[str, Any]:

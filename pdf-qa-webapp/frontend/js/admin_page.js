@@ -71,6 +71,8 @@ class AdminPage {
     this.btnBulkApproveUnflagged = document.getElementById("btn-bulk-approve-unflagged");
     this.btnBulkApproveAll = document.getElementById("btn-bulk-approve-all");
     this.reviewFilterButtons = document.querySelectorAll(".review-filter-btn");
+    this.reviewKindFilterButtons = document.querySelectorAll(".review-kind-filter-btn");
+    this.currentReviewKind = "all";
     this.rowTimers = {};
     this.syncingSources = new Set();
     this._toastTimeout = null;
@@ -198,6 +200,16 @@ class AdminPage {
         this.loadReviewItems();
       });
     });
+    this.reviewKindFilterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.reviewKindFilterButtons.forEach((b) => {
+          b.className = "review-kind-filter-btn text-xs font-semibold px-2.5 py-1 rounded text-outline hover:text-on-surface";
+        });
+        btn.className = "review-kind-filter-btn text-xs font-semibold px-2.5 py-1 rounded bg-primary-container text-on-primary";
+        this.currentReviewKind = btn.dataset.kind;
+        this.loadReviewItems();
+      });
+    });
 
     // Edit Chunk Modal
     if (this.btnCloseEditChunk) this.btnCloseEditChunk.addEventListener("click", () => this.closeEditChunkModal());
@@ -255,6 +267,14 @@ class AdminPage {
       this.loadRoles(),
       this.loadAdminDocRoles(),
     ]);
+
+    const hash = window.location.hash.replace("#", "");
+    if (hash) {
+      const targetBtn = Array.from(this.tabButtons).find((btn) => btn.dataset.tab === hash);
+      if (targetBtn) {
+        this.switchTab(hash, targetBtn);
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -930,16 +950,22 @@ class AdminPage {
   async loadReviewItems() {
     if (!this.reviewItemsContainer) return;
     try {
-      const data = await api.listAdminReviewItems(this.currentReviewStatus);
+      const kindParam = this.currentReviewKind === "all" ? null : this.currentReviewKind;
+      const data = await api.listAdminReviewItems(this.currentReviewStatus, kindParam);
       const items = data.items || [];
-      if (this.navReviewCount) this.navReviewCount.textContent = String(items.length);
-      if (this.reviewItemsCountBadge) this.reviewItemsCountBadge.textContent = `${items.length} items (${this.currentReviewStatus})`;
+      if (this.navReviewCount && this.currentReviewStatus === "pending" && (!kindParam || kindParam === "all")) {
+        this.navReviewCount.textContent = String(items.length);
+      }
+      if (this.reviewItemsCountBadge) {
+        const kindLabel = kindParam ? `, ${kindParam.toUpperCase()}` : "";
+        this.reviewItemsCountBadge.textContent = `${items.length} items (${this.currentReviewStatus}${kindLabel})`;
+      }
 
       this.reviewItemsContainer.innerHTML = "";
       if (items.length === 0) {
         this.reviewItemsContainer.innerHTML = `
           <div class="p-8 text-center text-outline text-xs font-code">
-            No items in review queue for status '${this.currentReviewStatus}'.
+            No items in review queue for status '${this.currentReviewStatus}'${kindParam ? ` and kind '${kindParam}'` : ""}.
           </div>
         `;
         return;
@@ -988,6 +1014,11 @@ class AdminPage {
           previewHtml = this._escape(rawText.slice(0, 1500));
         }
 
+        const sourceLabel = isWeb
+          ? `URL: ${this._escape(it.url_or_page)}`
+          : `Document: ${this._escape(it.page_title || it.url_or_page)}`;
+        const openLinkText = isWeb ? "Open original" : "View PDF";
+
         card.innerHTML = `
           <div class="flex items-start justify-between gap-4">
             <div class="space-y-1 min-w-0">
@@ -997,9 +1028,9 @@ class AdminPage {
                 ${flagsHtml}
               </div>
               <div class="text-xs font-code text-outline truncate flex items-center gap-1">
-                <span>URL: ${this._escape(it.url_or_page)}</span>
+                <span>${sourceLabel}</span>
                 <a href="${this._escape(it.url_or_page)}" target="_blank" class="text-primary hover:underline flex items-center gap-0.5 ml-2 font-bold">
-                  <span>Open original</span>
+                  <span>${openLinkText}</span>
                   <span class="material-symbols-outlined text-[13px]">open_in_new</span>
                 </a>
               </div>
@@ -1021,7 +1052,7 @@ class AdminPage {
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs font-code border-t border-outline-variant/20">
             <div>
-              <span class="text-outline text-[11px] block font-semibold mb-1">Raw Content Preview (Current Full Page)</span>
+              <span class="text-outline text-[11px] block font-semibold mb-1">${isWeb ? "Raw Content Preview (Current Full Page)" : "Initial Extracted Content Preview"}</span>
               <div class="p-2.5 rounded bg-surface-container-lowest max-h-48 overflow-y-auto whitespace-pre-wrap select-text text-outline border border-outline-variant/30 leading-relaxed">${this._escape((it.raw_content_preview || "").slice(0, 1000))}</div>
             </div>
             <div>
@@ -1511,13 +1542,20 @@ class AdminPage {
           <td class="py-3 px-4 font-code text-xs font-bold text-on-surface">${doc.chunk_count ?? doc.chunks_count ?? "-"}</td>
           <td class="py-3 px-4 flex flex-wrap gap-1 items-center">${rolesHtml}</td>
           <td class="py-3 px-4 text-right">
-            <button class="btn-edit-doc-roles px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-xs text-primary font-semibold transition-colors shadow-xs" data-id="${doc.doc_id}">
-              Edit Permissions
-            </button>
+            <div class="flex items-center justify-end gap-2">
+              <button class="btn-edit-doc-roles px-3 py-1 rounded bg-surface-container hover:bg-surface-container-high text-xs text-primary font-semibold transition-colors shadow-xs" data-id="${doc.doc_id}">
+                Edit Permissions
+              </button>
+              <button class="btn-delete-doc px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-xs text-error font-semibold transition-colors shadow-xs flex items-center gap-1" data-id="${doc.doc_id}" title="Permanently delete document, chunks, and embeddings">
+                <span class="material-symbols-outlined text-[14px]">delete</span>
+                <span>Delete</span>
+              </button>
+            </div>
           </td>
         `;
 
         tr.querySelector(".btn-edit-doc-roles").addEventListener("click", () => this.openAdminDocRoleModal(doc));
+        tr.querySelector(".btn-delete-doc").addEventListener("click", () => this.deleteAdminDocument(doc));
         this.adminDocRolesTableBody.appendChild(tr);
       });
     } catch (err) {
@@ -1614,6 +1652,21 @@ class AdminPage {
       this.showToast(`Updated document role access to: [${rolesToSave.join(", ")}].`, "success");
     } catch (err) {
       this.showToast(`Failed to update document roles: ${err.message}`, "error");
+    }
+  }
+
+  async deleteAdminDocument(doc) {
+    if (!confirm(`Are you sure you want to permanently delete document "${doc.filename}"?\n\nThis will remove the document, all extracted chunks, vector embeddings, and graph connections.`)) {
+      return;
+    }
+    try {
+      await api.deleteDocument(doc.doc_id);
+      this.showToast(`Permanently deleted document "${doc.filename}".`, "success");
+      await this.loadAdminDocRoles();
+      await this.loadReviewItems();
+      await this.loadDataCounts();
+    } catch (err) {
+      this.showToast(`Failed to delete document: ${err.message}`, "error");
     }
   }
 
