@@ -1,0 +1,27 @@
+services:
+  zongovita:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zongovita-platform
+    ports:
+      - "8000:8000"   # Main Diagnostic Chat UI & Admin Portal (/admin)
+      - "8088:8088"   # Mock Regulatory Agency Test Site
+      - "8101:8101"   # Observability Log Viewer
+      - "8102:8102"   # Knowledge Graph Visualizer
+      - "8103:8103"   # Pipeline State & Memory Viewer
+      - "8104:8104"   # Benchmark & Dataset Viewer
+    environment:
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - EMBEDDER_DEVICE=${EMBEDDER_DEVICE:-cpu}
+      - HF_HOME=/root/.cache/huggingface
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - zongovita_hf_cache:/root/.cache/huggingface
+      - ./pdf-qa-pipeline/data:/app/pdf-qa-pipeline/data
+      - ./pdf-qa-webapp/backend/data:/app/pdf-qa-webapp/backend/data
+    restart: unless-stopped
+
+volumes:
+  zongovita_hf_cache:

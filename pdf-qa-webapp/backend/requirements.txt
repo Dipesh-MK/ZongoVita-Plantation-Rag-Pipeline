@@ -7,5 +7,5 @@ pydantic>=2.9.0
 sse-starlette>=2.1.0
 
 # Notes:
-# Core ingestion libraries (pymupdf, pytesseract, tiktoken, sentence-transformers, ollama)
-# are imported directly from the sibling ../pdf-qa-pipeline/ directory and its virtual environment.
+# Core ingestion, retrieval, OCR, and graph libraries live in ../pdf-qa-pipeline/
+# Install both together via: pip install -r ../pdf-qa-pipeline/requirements.txt -r requirements.txt

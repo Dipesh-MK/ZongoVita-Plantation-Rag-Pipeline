@@ -73,69 +73,97 @@ cd ZongoVita-Plantation-Rag-Pipeline
 
 ### Step 2: Configure Environment and Dependencies
 
-Set up a Python 3.10+ virtual environment and install dependencies:
+Set up a Python 3.10–3.13 virtual environment and install cross-platform dependencies (Linux CUDA packages are decoupled into `requirements-cuda.txt` so Windows and macOS install cleanly):
 
+**macOS / Linux:**
 ```bash
-# Create and activate Python virtual environment
 python3 -m venv venv
 source venv/bin/activate
 
-# Install pipeline and webapp dependencies
 pip install -r pdf-qa-pipeline/requirements.txt
 pip install -r pdf-qa-webapp/backend/requirements.txt
+
+# Optional on Linux NVIDIA GPU systems:
+# pip install -r pdf-qa-pipeline/requirements-cuda.txt
+
+# Optional system OCR binary (fallback uses rapidocr-onnxruntime automatically if omitted):
+# macOS: brew install tesseract
+# Ubuntu/Debian: sudo apt-get install -y tesseract-ocr
 ```
 
-### Step 3: Pull Local Inference Models
+**Windows (PowerShell):**
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
 
-Ensure Ollama is installed on your host system, then pull the required embedding and reasoning models:
+pip install -r pdf-qa-pipeline\requirements.txt
+pip install -r pdf-qa-webapp\backend\requirements.txt
+```
+
+### Step 3: Pull Local Inference Models (Optional if Using Cloud API Keys)
+
+Ensure Ollama is installed on your host system, then pull the reasoning model (or connect OpenRouter / Groq / OpenAI-compatible APIs directly inside the web UI):
 
 ```bash
-# Dense embedding model (768-dimensional, 8192 context window)
-ollama pull nomic-embed-text
-
-# Default local LLM reasoning model
+# Default local LLM reasoning model (recommended for 16 GB systems)
 ollama pull llama3.1:8b
 ```
 
-### Step 4: Launch Entire Platform via zongovitaStart.bs
+Embedders auto-select the optimal compute backend (`cuda` on NVIDIA GPUs, `mps` on Apple Silicon M1/M2/M3/M4, or `cpu`), overridable via `EMBEDDER_DEVICE=cpu`.
 
-Make the launch script executable and start the complete ecosystem:
+### Step 4: Launch Entire Platform
 
-```bash
-chmod +x ./zongovitaStart.bs
-./zongovitaStart.bs
-```
+Start the complete ecosystem with a single command on any OS:
 
-The script performs automated port checks, starts the background services, monitors their initialization, and routes logs to `.zongo_logs/`:
+* **Linux / macOS:**
+  ```bash
+  chmod +x ./zongovitaStart.bs
+  ./zongovitaStart.bs
+  ```
+* **Windows:**
+  ```cmd
+  zongovitaStart.bat
+  ```
+* **Direct Cross-Platform Python Launcher (Any OS):**
+  ```bash
+  python start_zongovita.py
+  ```
+* **Multi-Arch Docker Compose (Linux amd64 / Apple Silicon arm64):**
+  ```bash
+  docker compose up --build
+  ```
+  *(Containerized deployment connects automatically to native host Ollama at `OLLAMA_BASE_URL=http://host.docker.internal:11434`, preserving Apple Metal / host GPU acceleration.)*
+
+The unified launcher performs automated socket port checks, starts Ollama (if local), launches all six services, and routes logs to `.zongo_logs/`:
 
 ```
 ================================================================================
- Starting ZongoVita Services
+ Starting ZongoVita Services (Linux / x86_64)
  Python binary: /path/to/venv/bin/python
+ Ollama endpoint: http://localhost:11434
  Log directory: /path/to/ZongoVita-Plantation-Rag-Pipeline/.zongo_logs
 ================================================================================
--> Ollama server already running on port 11434.
--> Starting Main Chat Website on http://localhost:8000 ...
--> Starting Mock Regulatory Site on http://127.0.0.1:8088 ...
--> Starting Observability Log Viewer on http://127.0.0.1:8101 ...
--> Starting Knowledge Graph Visualizer on http://127.0.0.1:8102 ...
--> Starting Live State & Memory Visualizer on http://127.0.0.1:8103 ...
--> Starting Dataset Viewer on http://127.0.0.1:8104 ...
+-> Starting Main Chat Website & API on port 8000...
+-> Starting Mock Regulatory Test Site on port 8088...
+-> Starting Observability Log Viewer on port 8101...
+-> Starting Knowledge Graph Visualizer on port 8102...
+-> Starting Live State & Memory Viewer on port 8103...
+-> Starting Dataset Viewer (1,425 Qs) on port 8104...
 
 ================================================================================
  All ZongoVita Services are Running!
 ================================================================================
- 1. Diagnostic Chatbot:            http://localhost:8000     [PID: 15073]
+ 1. Diagnostic Chatbot:            http://localhost:8000
     Admin & Configuration Portal:  http://localhost:8000/admin
- 2. Mock Regulatory Test Site:     http://localhost:8088     [PID: 15074]
- 3. Observability Log Viewer:      http://127.0.0.1:8101     [PID: 15075]
- 4. Knowledge Graph Visualizer:    http://127.0.0.1:8102     [PID: 15076]
- 5. Live State & Memory Viewer:    http://127.0.0.1:8103     [PID: 15077]
- 6. Dataset Viewer (1,425 Qs):     http://127.0.0.1:8104     [PID: 15078]
+ - Mock Regulatory Test Site       http://127.0.0.1:8088
+ - Observability Log Viewer        http://127.0.0.1:8101
+ - Knowledge Graph Visualizer      http://127.0.0.1:8102
+ - Live State & Memory Viewer      http://127.0.0.1:8103
+ - Dataset Viewer (1,425 Qs)       http://127.0.0.1:8104
 ================================================================================
 ```
 
-Pressing `Ctrl+C` triggers an automated graceful shutdown trap that terminates all child processes cleanly.
+Pressing `Ctrl+C` triggers graceful cross-platform termination across all child services.
 
 ---
 
@@ -364,20 +392,21 @@ The platform is built on an enterprise-grade stack with zero external cloud depe
 * **Communication:** Real-Time Server-Sent Events (`EventSource`) for progressive token streaming and live crawl progress.
 
 ### Backend & API Layer
-* **Framework:** FastAPI (Python 3.10+) running with high-performance `uvicorn` ASGI workers.
-* **Database & Persistence:** SQLite with Write-Ahead Logging (WAL mode) for atomic concurrent read/write transactions (`chat_store.db`, `web_kb.db`, `pdf_kb.db`).
-* **Web Scraping:** SSRF-safe crawling pipeline powered by `trafilatura` and `urllib.robotparser`.
+* **Framework:** FastAPI (Python 3.10–3.13) running with high-performance `uvicorn` ASGI workers.
+* **Cross-Platform Launcher:** Pure-Python service orchestrator ([`start_zongovita.py`](start_zongovita.py)) with OS wrappers ([`zongovitaStart.bs`](zongovitaStart.bs) for Linux/macOS, [`zongovitaStart.bat`](zongovitaStart.bat) for Windows) and multi-arch [`Dockerfile`](Dockerfile) / [`docker-compose.yml`](docker-compose.yml).
+* **Database & Persistence:** SQLite with Write-Ahead Logging (WAL mode) for atomic concurrent read/write transactions (`webapp.db`, `state.db`, `review.db`).
+* **Web Scraping & OCR:** SSRF-safe crawling via `trafilatura` and `urllib.robotparser`; scanned PDF OCR with automatic OS Tesseract detection and pure-Python `rapidocr-onnxruntime` fallback.
 
 ### Hybrid Retrieval & Vector Engine
 * **Dense Vector Database:** Qdrant (in-memory and embedded disk collections with cosine distance metric).
-* **Embeddings:** `nomic-embed-text` (768 dimensions, 8,192 token context window).
+* **Embeddings:** `intfloat/multilingual-e5-large` (1024 dimensions) and `nomic-embed-text` with automatic device selection (`cuda` for NVIDIA GPUs, `mps` for Apple Silicon Metal, or `cpu`).
 * **Lexical Search:** BM25 (Rank-BM25) with domain tokenization, Porter stemming, and stopword pruning.
 * **Graph Engine:** NetworkX graph traversal computing personalized PageRank and shortest-path entity relations.
 * **Fusion Algorithm:** Reciprocal Rank Fusion (RRF, $k=60$) blending lexical, dense, and graph ranks.
 
 ### LLM Inference & Resilience Matrix
-* **Primary Local Inference:** Ollama running `llama3.1:8b`.
-* **Multi-Provider Fallbacks:** Automated failover to Groq Cloud (`llama-3.3-70b-versatile`) and Google Gemini (`gemini-1.5-flash` / `gemini-2.0-flash`).
+* **Primary Local Inference:** Ollama (`OLLAMA_BASE_URL` configurable for localhost, `host.docker.internal`, or remote servers) running `llama3.1:8b` or `qwen2.5:7b`.
+* **Multi-Provider Fallbacks:** Automated failover to OpenRouter, Groq Cloud, or any OpenAI-compatible API endpoint.
 * **Guardrails:** Premise Guard pre-flight verification, strict citation grounding, and anti-hallucination validation.
 
 ---
@@ -430,14 +459,15 @@ server {
 
 ## Test Execution & Verification
 
-Execute the automated test suite covering unit tests, integration pipelines, and RAG triad metrics:
+Execute the automated test suites covering pipeline stages, cross-platform compatibility, and FastAPI webapp features:
 
 ```bash
-# Run full automated test suite
-pytest pdf-qa-pipeline/tests/ -v
+# Run all tests configured in pyproject.toml (pipeline + cross-platform + webapp features)
+pytest -v
 
-# Run with test coverage measurement
-pytest pdf-qa-pipeline/tests/ --cov=pdf-qa-pipeline --cov-report=term-missing
+# Or target specific suites
+pytest pdf-qa-pipeline/tests/test_cross_platform.py pdf-qa-webapp/tests/test_webapp_features.py -v
+pytest pdf-qa-pipeline/tests/ -v
 ```
 
 ### Test Suite Summary

@@ -22,7 +22,15 @@ from observability.logger import log_llm_call
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WEBAPP_DB_PATH = REPO_ROOT / "pdf-qa-webapp" / "backend" / "data" / "webapp.db"
-DEFAULT_OLLAMA_URL = "http://localhost:11434"
+def _resolve_default_ollama_url() -> str:
+    raw = os.environ.get("OLLAMA_BASE_URL") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
+    raw = raw.strip().rstrip("/")
+    if not raw.startswith(("http://", "https://")):
+        raw = f"http://{raw}"
+    return raw
+
+
+DEFAULT_OLLAMA_URL = _resolve_default_ollama_url()
 DEFAULT_OPENROUTER_URL = "https://openrouter.ai/api/v1"
 DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1"
 
@@ -85,7 +93,7 @@ def get_active_llm_config() -> dict[str, Any]:
         elif provider == "openrouter":
             default_url = DEFAULT_OPENROUTER_URL
         else:
-            default_url = DEFAULT_OLLAMA_URL
+            default_url = _resolve_default_ollama_url()
         base_url = os.environ.get("LLM_BASE_URL") or default_url
         return {
             "provider": provider,
@@ -109,13 +117,13 @@ def get_active_llm_config() -> dict[str, Any]:
                     "provider": (row["provider"] or "ollama").lower(),
                     "model": row["model"],
                     "api_key": row["api_key"],
-                    "base_url": row["base_url"] or DEFAULT_OLLAMA_URL,
+                    "base_url": row["base_url"] or _resolve_default_ollama_url(),
                 }
         except Exception:
             pass
 
     # Fallback: query local Ollama /api/tags dynamically
-    base_url = os.environ.get("OLLAMA_HOST", DEFAULT_OLLAMA_URL)
+    base_url = _resolve_default_ollama_url()
     try:
         with httpx.Client(timeout=2.0) as client:
             resp = client.get(f"{base_url.rstrip('/')}/api/tags")
@@ -260,7 +268,7 @@ def chat(
     elif resolved_provider == "openrouter":
         resolved_base_url = DEFAULT_OPENROUTER_URL
     else:
-        resolved_base_url = active_cfg.get("base_url") or DEFAULT_OLLAMA_URL
+        resolved_base_url = active_cfg.get("base_url") or _resolve_default_ollama_url()
     resolved_api_key = api_key if api_key is not None else (
         active_cfg.get("api_key") or os.environ.get("LLM_API_KEY") or os.environ.get("GROQ_API_KEY")
     )
@@ -277,7 +285,7 @@ def chat(
 
         if resolved_provider == "ollama":
             # Use ollama client (supports custom host if base_url differs from default)
-            if resolved_base_url and resolved_base_url != DEFAULT_OLLAMA_URL:
+            if resolved_base_url and resolved_base_url != "http://localhost:11434":
                 client = ollama.Client(host=resolved_base_url)
                 response = client.chat(model=resolved_model, messages=messages, **kwargs)
             else:
@@ -508,7 +516,7 @@ async def stream_chat(
 
     resolved_provider = (provider or active_cfg.get("provider") or "ollama").lower()
     resolved_model = model or active_cfg.get("model") or ""
-    resolved_base_url = base_url or active_cfg.get("base_url") or DEFAULT_OLLAMA_URL
+    resolved_base_url = base_url or active_cfg.get("base_url") or _resolve_default_ollama_url()
     resolved_api_key = api_key if api_key is not None else active_cfg.get("api_key")
 
     logged_input = {

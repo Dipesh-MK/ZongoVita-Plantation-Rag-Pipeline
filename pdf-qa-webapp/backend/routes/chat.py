@@ -182,7 +182,7 @@ async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
     user_msg_id = user_msg_record["message_id"]
 
     # 3. Retrieve active LLM config dynamically from single source of truth
-    from routes.llm import get_current_active_llm
+    from routes.llm import get_current_active_llm, get_ollama_default_url
     active_llm = await get_current_active_llm()
     if not active_llm:
         raise HTTPException(
@@ -192,7 +192,7 @@ async def send_chat_message(req: SendMessageRequest) -> StreamingResponse:
 
     provider = active_llm["provider"].lower()
     model = active_llm["model"]
-    base_url = active_llm.get("base_url") or "http://localhost:11434"
+    base_url = active_llm.get("base_url") or get_ollama_default_url()
     api_key = active_llm.get("api_key")
 
     # 4. Fetch session history for context

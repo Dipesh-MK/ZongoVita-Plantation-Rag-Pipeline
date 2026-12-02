@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
-PIPELINE_ROOT = Path(__file__).resolve().parents[2] / "pdf-qa-pipeline"
+PIPELINE_ROOT = Path(__file__).resolve().parents[3] / "pdf-qa-pipeline"
 if str(PIPELINE_ROOT) not in sys.path:
     sys.path.insert(0, str(PIPELINE_ROOT))
 

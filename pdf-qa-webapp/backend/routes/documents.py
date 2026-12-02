@@ -37,7 +37,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 # Ensure pipeline root is in sys.path
-PIPELINE_ROOT = str(Path(__file__).resolve().parents[2] / "pdf-qa-pipeline")
+PIPELINE_ROOT = str(Path(__file__).resolve().parents[3] / "pdf-qa-pipeline")
 if PIPELINE_ROOT not in sys.path:
     sys.path.insert(0, PIPELINE_ROOT)
 
@@ -718,7 +718,7 @@ async def get_document_file(doc_id: str):
         fn = doc["filename"]
         matched_files = list(UPLOAD_DIR.glob(f"*{fn}*"))
         if not matched_files:
-            pipe_upload = Path(__file__).resolve().parents[2] / "pdf-qa-pipeline" / "data" / "uploads"
+            pipe_upload = Path(__file__).resolve().parents[3] / "pdf-qa-pipeline" / "data" / "uploads"
             if pipe_upload.exists():
                 matched_files = list(pipe_upload.glob(f"*{fn}*")) or list(pipe_upload.glob("*.pdf"))
     if not matched_files:

@@ -12,6 +12,7 @@ Imports from ../pdf-qa-pipeline/:
 """
 
 import logging
+import os
 from typing import Any, Optional
 import httpx
 from fastapi import APIRouter, HTTPException, status
@@ -23,7 +24,16 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-OLLAMA_DEFAULT_BASE_URL = "http://localhost:11434"
+
+def get_ollama_default_url() -> str:
+    raw = os.environ.get("OLLAMA_BASE_URL") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
+    raw = raw.strip().rstrip("/")
+    if not raw.startswith(("http://", "https://")):
+        raw = f"http://{raw}"
+    return raw
+
+
+OLLAMA_DEFAULT_BASE_URL = get_ollama_default_url()
 OPENROUTER_DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 
 
@@ -71,16 +81,17 @@ async def get_current_active_llm() -> Optional[dict[str, Any]]:
         return config
 
     # Dynamically probe local Ollama at request time
+    ollama_url = get_ollama_default_url()
     try:
         async with httpx.AsyncClient(timeout=2.0) as client:
-            resp = await client.get(f"{OLLAMA_DEFAULT_BASE_URL}/api/tags")
+            resp = await client.get(f"{ollama_url}/api/tags")
             if resp.status_code == 200:
                 models = [m.get("name") for m in resp.json().get("models", []) if m.get("name")]
                 if models:
                     return chat_store.save_llm_config(
                         provider="ollama",
                         model=models[0],
-                        base_url=OLLAMA_DEFAULT_BASE_URL,
+                        base_url=ollama_url,
                     )
     except Exception as e:
         logger.debug("Failed auto-probing Ollama for active LLM: %s", e)
@@ -103,11 +114,12 @@ async def list_available_llms() -> dict[str, Any]:
     """
     ollama_online = False
     ollama_models = []
+    ollama_url = get_ollama_default_url()
 
     # 1. Probe local Ollama instance
     try:
         async with httpx.AsyncClient(timeout=2.5) as client:
-            resp = await client.get(f"{OLLAMA_DEFAULT_BASE_URL}/api/tags")
+            resp = await client.get(f"{ollama_url}/api/tags")
             if resp.status_code == 200:
                 ollama_online = True
                 data = resp.json()
@@ -131,14 +143,14 @@ async def list_available_llms() -> dict[str, Any]:
     return {
         "ollama": {
             "online": ollama_online,
-            "base_url": OLLAMA_DEFAULT_BASE_URL,
+            "base_url": ollama_url,
             "models": ollama_models,
         },
         "supported_providers": [
             {
                 "id": "ollama",
                 "name": "Local Ollama",
-                "default_base_url": OLLAMA_DEFAULT_BASE_URL,
+                "default_base_url": ollama_url,
                 "requires_api_key": False,
             },
             {
@@ -180,7 +192,7 @@ async def connect_llm(req: ConnectRequest) -> dict[str, Any]:
 
     # Determine default base URLs if not provided
     if provider == "ollama":
-        base_url = base_url or OLLAMA_DEFAULT_BASE_URL
+        base_url = base_url or get_ollama_default_url()
     elif provider == "openrouter":
         base_url = base_url or OPENROUTER_DEFAULT_BASE_URL
         if not api_key:

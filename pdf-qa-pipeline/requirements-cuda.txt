@@ -1,0 +1,5 @@
+# Optional NVIDIA CUDA runtime dependencies for Linux GPU systems
+-r requirements.txt
+nvidia-cuda-runtime-cu12; sys_platform == "linux"
+nvidia-cublas-cu12; sys_platform == "linux"
+nvidia-cudnn-cu12; sys_platform == "linux"

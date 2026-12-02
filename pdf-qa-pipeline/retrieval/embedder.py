@@ -30,8 +30,10 @@ def _detect_device() -> str:
             # Need at least ~1.5 GB free VRAM to load multilingual-e5-large comfortably
             if free_mem >= 1.5 * 1024 * 1024 * 1024:
                 return "cuda"
-            else:
-                return "cpu"
+            return "cpu"
+        mps_backend = getattr(torch.backends, "mps", None)
+        if mps_backend is not None and mps_backend.is_available():
+            return "mps"
     except Exception:
         pass
     return "cpu"
