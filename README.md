@@ -128,11 +128,26 @@ Start the complete ecosystem with a single command on any OS:
   ```bash
   python start_zongovita.py
   ```
-* **Multi-Arch Docker Compose (Linux amd64 / Apple Silicon arm64):**
+* **Pull & Run Prebuilt Multi-Arch Docker Image (Any OS: Apple Silicon / Windows / Linux):**
   ```bash
-  docker compose up --build
+  docker pull ghcr.io/dipesh-mk/zongovita-plantation-rag-pipeline:latest
+
+  docker run -d --name zongovita-platform \
+    -p 8000:8000 -p 8088:8088 -p 8101:8101 -p 8102:8102 -p 8103:8103 -p 8104:8104 \
+    --add-host=host.docker.internal:host-gateway \
+    -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+    -v zongovita_hf_cache:/root/.cache/huggingface \
+    -v zongovita_pipeline_data:/app/pdf-qa-pipeline/data \
+    -v zongovita_webapp_data:/app/pdf-qa-webapp/backend/data \
+    ghcr.io/dipesh-mk/zongovita-plantation-rag-pipeline:latest
   ```
-  *(Containerized deployment connects automatically to native host Ollama at `OLLAMA_BASE_URL=http://host.docker.internal:11434`, preserving Apple Metal / host GPU acceleration.)*
+* **Or Run via Docker Compose (Pulls GHCR Image or Builds Locally):**
+  ```bash
+  docker compose up -d
+  # Or force local build from source:
+  docker compose up --build -d
+  ```
+  *(Containerized deployment connects automatically to native host Ollama at `OLLAMA_BASE_URL=http://host.docker.internal:11434`, preserving Apple Metal / host GPU acceleration, or works with OpenRouter / Groq API keys in the UI.)*
 
 The unified launcher performs automated socket port checks, starts Ollama (if local), launches all six services, and routes logs to `.zongo_logs/`:
 

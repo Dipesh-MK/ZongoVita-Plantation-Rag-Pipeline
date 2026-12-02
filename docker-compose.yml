@@ -1,5 +1,6 @@
 services:
   zongovita:
+    image: ghcr.io/dipesh-mk/zongovita-plantation-rag-pipeline:latest
     build:
       context: .
       dockerfile: Dockerfile
@@ -19,9 +20,11 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - zongovita_hf_cache:/root/.cache/huggingface
-      - ./pdf-qa-pipeline/data:/app/pdf-qa-pipeline/data
-      - ./pdf-qa-webapp/backend/data:/app/pdf-qa-webapp/backend/data
+      - zongovita_pipeline_data:/app/pdf-qa-pipeline/data
+      - zongovita_webapp_data:/app/pdf-qa-webapp/backend/data
     restart: unless-stopped
 
 volumes:
   zongovita_hf_cache:
+  zongovita_pipeline_data:
+  zongovita_webapp_data:
